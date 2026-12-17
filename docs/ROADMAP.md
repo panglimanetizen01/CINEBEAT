@@ -141,4 +141,4 @@ A feature is done only when implementation, automated tests, relevant manual val
 - Threading: ContentResolver reads, bounded file copy, and decoder probing run on `Dispatchers.IO`.
 - URI policy: provider URI is transient and not persisted; no SAF permission grant is retained under accepted Strategy B.
 - Size policy: no fixed product-wide size ceiling is introduced; copy remains fixed-buffer streaming and device storage is the practical limit.
-- Remaining gates: exact-commit CI, full-stream success/truncation fixtures, manual provider/device validation, user-visible progress, malformed-media fixtures, and low-storage/process-death recovery.
+- Remaining gates: exact-commit CI after the JUnit test-method correction, full-stream success/truncation fixtures, manual provider/device validation, user-visible progress, malformed-media fixtures, and low-storage/process-death recovery.
