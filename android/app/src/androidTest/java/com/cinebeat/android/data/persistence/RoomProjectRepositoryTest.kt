@@ -63,7 +63,7 @@ class RoomProjectRepositoryTest {
             databaseName,
         ).build()
         try {
-            RoomProjectRepository(firstDatabase.projectDao()).save(
+            RoomProjectRepository(firstDatabase).save(
                 projectJson("durable-project", "Durable project"),
             )
         } finally {
@@ -76,7 +76,7 @@ class RoomProjectRepositoryTest {
             databaseName,
         ).build()
         try {
-            val loaded = RoomProjectRepository(reopenedDatabase.projectDao())
+            val loaded = RoomProjectRepository(reopenedDatabase)
                 .findById("durable-project")
             assertEquals("Durable project", loaded?.name)
         } finally {
@@ -307,6 +307,49 @@ class RoomProjectRepositoryTest {
         assertEquals(imported.mediaAssetId, link?.mediaAssetId)
         assertEquals(MediaAssetEntity.STATE_READY, database.mediaAssetDao().findAsset(imported.mediaAssetId)?.state)
         store.delete(imported.fileName)
+    }
+
+
+    @Test
+    fun decoderFailureRemovesPrivateCopyAndIncompleteRegistryRow() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        repository.save(projectJsonWithAssetReferences("decoder-failure-project", "Decoder failure project", null, "asset"))
+        val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
+        var copiedFileName: String? = null
+        val documentImporter = com.cinebeat.android.media.SelectedMediaDocumentImporter { _, maximumBytes, id ->
+            val stored = store.copy(ByteArrayInputStream(byteArrayOf(9, 8, 7, 6)), maximumBytes, id)
+            copiedFileName = stored.fileName
+            com.cinebeat.android.media.ImportedMediaFile(
+                mediaAssetId = id,
+                fileName = stored.fileName,
+                displayName = "invalid.mp3",
+                declaredMimeType = "audio/mpeg",
+                providerSizeBytes = null,
+                copiedSizeBytes = stored.sizeBytes,
+            )
+        }
+        val importer = com.cinebeat.android.media.RoomMediaAssetImporter(
+            documentImporter,
+            database,
+            store,
+            validator = com.cinebeat.android.media.AudioMediaValidator {
+                throw com.cinebeat.android.media.AudioMediaValidationException("Invalid audio payload")
+            },
+        )
+
+        assertThrows(com.cinebeat.android.media.AudioMediaValidationException::class.java) {
+            runBlocking {
+                importer.import(
+                    projectId = "decoder-failure-project",
+                    projectAssetId = "asset",
+                    uri = Uri.parse("content://test.provider/document/invalid"),
+                    maximumBytes = 16,
+                )
+            }
+        }
+
+        assertTrue(database.mediaAssetDao().listAssets().isEmpty())
+        assertFalse(store.resolve(copiedFileName!!).exists())
     }
 
     @Test

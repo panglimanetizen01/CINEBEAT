@@ -40,6 +40,7 @@ Coverage:
 - Repeated audio/timeline references are deduplicated per project.
 - Deleting one project preserves an asset still referenced by another project; deleting the final project reference marks the asset `CLEANUP_PENDING`.
 - A v1-to-v2 migration instrumentation test preserves the old project row and canonical JSON.
+- File-backed persistence tests use the database-aware repository constructor and verify data after close/reopen.
 - Invalid input is rejected before database writes.
 - Corrupt stored JSON fails closed and the row remains available for recovery.
 
