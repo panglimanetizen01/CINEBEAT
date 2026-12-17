@@ -27,7 +27,7 @@ function integer(value, path, minimum = 0) {
 }
 function dateTime(value, path) {
   const result = string(value, path, 1, 64);
-  const pattern = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?(Z|([+-])(\\d{2}):(\\d{2}))$/;
+  const pattern = /^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]+))?(Z|([+-])([0-9]{2}):([0-9]{2}))$/;
   const match = pattern.exec(result);
   if (!match) fail(path, "must be an RFC 3339 date-time");
   const [, year, month, day, hour, minute, second, , , offsetHour, offsetMinute] = match;
