@@ -9,20 +9,33 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cinebeat.android.data.persistence.CinebeatDatabase
+import com.cinebeat.android.data.persistence.RoomProjectRepository
+import com.cinebeat.android.project.ProjectLifecycle
+import com.cinebeat.android.project.ProjectV1
 import com.cinebeat.android.publishing.CapabilityRegistry
 import com.cinebeat.android.publishing.CapabilityRegistryJson
 import com.cinebeat.android.publishing.DeliveryType
@@ -32,6 +45,8 @@ import com.cinebeat.android.publishing.PreflightReport
 import com.cinebeat.android.publishing.evaluateDestinations
 import java.time.Duration
 import java.time.Instant
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,12 +56,17 @@ class MainActivity : ComponentActivity() {
                 CapabilityRegistryJson.decode(it)
             }
         }
+        val projectLifecycle = ProjectLifecycle(
+            repository = RoomProjectRepository(CinebeatDatabase.getInstance(applicationContext)),
+            preferences = getSharedPreferences(ProjectLifecycle.PREFERENCES_NAME, MODE_PRIVATE),
+        )
         setContent {
             MaterialTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     CinebeatHome(
                         registry = registryResult.getOrNull(),
                         registryError = registryResult.exceptionOrNull()?.message,
+                        projectLifecycle = projectLifecycle,
                     )
                 }
             }
@@ -58,6 +78,7 @@ class MainActivity : ComponentActivity() {
 private fun CinebeatHome(
     registry: CapabilityRegistry?,
     registryError: String?,
+    projectLifecycle: ProjectLifecycle,
 ) {
     val reports = remember(registry) {
         registry?.let { capabilityRegistry ->
@@ -97,17 +118,12 @@ private fun CinebeatHome(
         verticalArrangement = Arrangement.spacedBy(14.dp),
         horizontalAlignment = Alignment.Start,
     ) {
-        Text(
-            "CINEBEAT",
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        Text("CINEBEAT", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         Text("Your music. Your story.", style = MaterialTheme.typography.headlineSmall)
-        Text(
-            "Offline-first music video creation starts here.",
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        Text("Offline-first music video creation starts here.", style = MaterialTheme.typography.bodyLarge)
+
+        ProjectLifecyclePanel(projectLifecycle)
+
         Text(
             "PUBLISHING READINESS",
             style = MaterialTheme.typography.labelLarge,
@@ -118,7 +134,6 @@ private fun CinebeatHome(
             "Read-only preflight from the canonical provider registry. Routes remain disabled until implementation, official evidence, and the free-only policy are verified.",
             style = MaterialTheme.typography.bodyMedium,
         )
-
         if (registry == null) {
             Text(
                 "Capability registry unavailable: ${registryError ?: "unknown error"}",
@@ -126,11 +141,8 @@ private fun CinebeatHome(
                 style = MaterialTheme.typography.bodySmall,
             )
         } else {
-            reports.forEach { report ->
-                CapabilityReportCard(report)
-            }
+            reports.forEach { report -> CapabilityReportCard(report) }
         }
-
         Text(
             "No account is connected. This screen performs no OAuth, network request, dispatch, or upload.",
             style = MaterialTheme.typography.bodySmall,
@@ -147,24 +159,164 @@ private fun CinebeatHome(
 }
 
 @Composable
+private fun ProjectLifecyclePanel(lifecycle: ProjectLifecycle) {
+    var projects by remember { mutableStateOf<List<ProjectV1>>(emptyList()) }
+    var activeProject by remember { mutableStateOf<ProjectV1?>(null) }
+    var newProjectName by remember { mutableStateOf("") }
+    var renameProjectName by remember { mutableStateOf("") }
+    var isBusy by remember { mutableStateOf(false) }
+    var isLoaded by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    suspend fun reloadProjects() {
+        projects = lifecycle.listProjects()
+        activeProject = lifecycle.activeProject()
+        renameProjectName = activeProject?.name.orEmpty()
+    }
+
+    LaunchedEffect(lifecycle) {
+        isBusy = true
+        try {
+            reloadProjects()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            errorMessage = error.message ?: "Unable to load projects."
+        } finally {
+            isBusy = false
+            isLoaded = true
+        }
+    }
+
+    fun launchAction(action: suspend () -> Unit) {
+        scope.launch {
+            isBusy = true
+            errorMessage = null
+            try {
+                action()
+                reloadProjects()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                errorMessage = error.message ?: "Project operation failed."
+            } finally {
+                isBusy = false
+            }
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("PROJECTS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(
+            "Projects are stored locally. Opening a project sets the active editing context on this device.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        OutlinedTextField(
+            value = newProjectName,
+            onValueChange = { newProjectName = it },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !isBusy,
+            singleLine = true,
+            label = { Text("New project name") },
+        )
+        Button(
+            onClick = { launchAction { lifecycle.createProject(newProjectName).also { newProjectName = "" } } },
+            enabled = !isBusy && newProjectName.isNotBlank(),
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("Create project") }
+
+        if (!isLoaded && isBusy) {
+            Text("Loading projects…", style = MaterialTheme.typography.bodySmall)
+        } else if (projects.isEmpty()) {
+            Text(
+                "No projects yet. Create one to start an editing session.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        activeProject?.let { active ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("ACTIVE PROJECT", style = MaterialTheme.typography.labelMedium)
+                    Text(active.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Project ID: ${active.projectId}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = renameProjectName,
+                        onValueChange = { renameProjectName = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !isBusy,
+                        singleLine = true,
+                        label = { Text("Rename active project") },
+                    )
+                    Button(
+                        onClick = { launchAction { lifecycle.renameProject(active.projectId, renameProjectName) } },
+                        enabled = !isBusy && renameProjectName.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Save project name") }
+                }
+            }
+        }
+
+        projects.forEach { project ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Text(project.name, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            if (project.projectId == activeProject?.projectId) "Currently active" else "Saved locally",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    TextButton(
+                        onClick = {
+                            launchAction {
+                                checkNotNull(lifecycle.openProject(project.projectId)) {
+                                    "This project no longer exists. Refresh the project list."
+                                }
+                            }
+                        },
+                        enabled = !isBusy && project.projectId != activeProject?.projectId,
+                    ) {
+                        Text(if (project.projectId == activeProject?.projectId) "Active" else "Open")
+                    }
+                }
+            }
+        }
+
+        errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+@Composable
 private fun CapabilityReportCard(report: PreflightReport) {
     val destinationName = when (report.platform.name.lowercase()) {
         "youtube" -> "YouTube video"
         "tiktok" -> "TikTok video"
         "instagram" -> "Instagram video"
         "facebook" -> "Facebook video"
-        "spotify" -> if (report.deliveryType == DeliveryType.SPOTIFY_AUDIO_RELEASE) {
-            "Spotify audio release"
-        } else {
-            "Spotify music video"
-        }
+        "spotify" -> if (report.deliveryType == DeliveryType.SPOTIFY_AUDIO_RELEASE) "Spotify audio release" else "Spotify music video"
         else -> report.platform.name
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(14.dp),

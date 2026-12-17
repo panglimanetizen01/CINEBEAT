@@ -13,6 +13,7 @@ Verify Android project metadata persistence, canonical Project Format v1 documen
 - Entities: `ProjectEntity` (`projects`), `MediaAssetEntity` (`media_assets`), and `ProjectAssetLinkEntity` (`project_asset_links`).
 - DAOs: `ProjectDao` and `MediaAssetDao`.
 - Repository: `RoomProjectRepository` validates canonical Project Format v1 and transactionally reconciles project-scoped asset links.
+- Application boundary: `ProjectLifecycle` creates, lists, opens/selects, and renames projects. It persists only the active project ID in private SharedPreferences; project documents remain in Room.
 - `CinebeatApplication` invokes `MediaAssetRecovery` on an IO application scope at startup; recovery preserves files that still have project references and retries pending cleanup.
 - Canonical project payload: strict Project Format v1 JSON validated and serialized by `ProjectFormatV1Json`.
 - Exported Room schema directory: `android/app/schemas`.
@@ -28,8 +29,9 @@ cd android
 ./gradlew --no-daemon :app:connectedDebugAndroidTest
 ```
 
-Test source:
-`android/app/src/androidTest/java/com/cinebeat/android/data/persistence/RoomProjectRepositoryTest.kt`
+Test sources:
+- `android/app/src/androidTest/java/com/cinebeat/android/data/persistence/RoomProjectRepositoryTest.kt`
+- `android/app/src/androidTest/java/com/cinebeat/android/project/ProjectLifecycleTest.kt`
 
 Coverage:
 - Save and reload preserve the decoded canonical project model.
@@ -43,6 +45,7 @@ Coverage:
 - File-backed persistence tests use the database-aware repository constructor and verify data after close/reopen.
 - Invalid input is rejected before database writes.
 - Corrupt stored JSON fails closed and the row remains available for recovery.
+- Project lifecycle instrumentation verifies create/name normalization/persistence/active selection, open selection, rename identity/timestamp preservation, stale active-ID cleanup, and blank-name rejection.
 
 ## CI coverage
 
@@ -73,6 +76,7 @@ Do not use `fallbackToDestructiveMigration` or silently discard user projects.
 ## Known gaps
 
 - Backup/export and restore of the Room database are not implemented.
+- User-facing project deletion is intentionally not exposed until a recoverable deletion/undo policy is defined; repository delete semantics remain covered separately.
 - Media asset file import, Room-backed importer orchestration, and startup recovery wiring are implemented under LAB-04; end-to-end picker UI and device recovery validation remain open.
 - The v1-to-v2 migration test passed on exact HEAD `698fdcc5fdf535e8da5811099bee325265afc61a` in GitHub Actions run #242. The generated schema v2 from that run is byte-identical to the committed repository file (blob SHA `d2245a98a02ab125d02a7bd189ba4c1f1b6808a1`).
 - Real-device long-duration, low-storage, process-death, and database-corruption recovery validation remains open.
@@ -105,3 +109,8 @@ Run [#236](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/5012215002
 ## Exact-HEAD verification — GitHub Actions run #242
 
 Run [#242](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50126084359) on `698fdcc5fdf535e8da5811099bee325265afc61a` completed SUCCESS. The Android job passed assemble, JVM unit tests, Desktop/Android interchange, and API 36 connected instrumentation. The JUnit artifact (ID `17150253765`) records 19/19 `RoomProjectRepositoryTest` cases, including `migrationFromV1PreservesProjectRowsAndCanonicalJson`, with zero failures/errors/skips. The three additional instrumentation tests also passed. The same artifact contains generated Room schema v2; its Git blob SHA matches the committed schema file exactly: `d2245a98a02ab125d02a7bd189ba4c1f1b6808a1`. CircleCI Android passed its assemble/JVM scope but does not run emulator instrumentation. LAB-03 remains `partial` for backup/restore and real-device recovery scope.
+
+
+## Android project lifecycle implementation slice
+
+The initial user-facing project lifecycle is implemented through `ProjectLifecycle` and the Compose project panel in `MainActivity`. It supports create, list, open/select, and rename. The active project ID is persisted in private SharedPreferences; project content remains canonical Room data. Five new instrumentation tests cover the application boundary. Deletion UI is intentionally excluded until an undo/recovery policy is defined. The test lab remains `partial` because database backup/restore and real-device recovery requirements remain open. Do not promote this lab based only on the project-session tests.

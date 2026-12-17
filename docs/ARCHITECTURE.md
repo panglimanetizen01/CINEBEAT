@@ -33,6 +33,15 @@ Planned boundaries:
 
 The Android build pins the Compose Compiler Gradle plugin at 2.4.10; `android/settings.gradle.kts` resolves its plugin ID directly to JetBrains' published `org.jetbrains.kotlin:compose-compiler-gradle-plugin` implementation artifact through Gradle's plugin resolution strategy. This avoids relying on a separate plugin marker lookup while retaining the same compiler version. The current app is a Compose shell with a read-only publishing readiness panel backed by the canonical registry and Kotlin preflight evaluator. The panel does not connect accounts, perform OAuth, make network requests, dispatch jobs, or upload media. Room 2.8.5 is integrated through KSP 2.3.15. `CinebeatDatabase` owns the version-2 SQLite database; `ProjectDao` stores project metadata and the canonical Project Format v1 JSON document, while `MediaAssetDao` stores internal media records and project-scoped asset links. `RoomProjectRepository` validates/normalizes documents through `ProjectFormatV1Json` and reconciles asset references in the same Room transaction. Reads fail closed with `CorruptProjectRecordException` and preserve the invalid row for recovery instead of silently deleting it. The exported Room schema is maintained under `android/app/schemas`. Room schema v2 adds media registry and project-scoped asset links through `MIGRATION_1_2`; the old v1 project rows are preserved. The migration instrumentation test and generated schema v2 must pass/appear in exact-commit CI before promotion. No destructive-migration fallback is configured. Media3 remains unintegrated.
 
+### Android project lifecycle and active session
+
+- `ProjectLifecycle` is the application-layer boundary for creating, listing, opening, and renaming Android projects; Compose screens call this boundary rather than owning Room operations.
+- `RoomProjectRepository` remains the source of truth for canonical Project Format v1 documents and deterministic project listing.
+- `ProjectLifecycle` stores only the active `projectId` in private `SharedPreferences`; the project document and all editor data remain in Room. A stale selection is cleared when its project record no longer exists.
+- New projects start as valid empty Project Format v1 documents with a generated stable ID, UTC creation timestamp, zero timeline duration, and no tracks. Names are trimmed and limited to 1–80 characters, matching the canonical document contract.
+- Rename preserves project identity and creation timestamp, updates `updatedAt`, and persists through the repository's canonical validation/upsert path.
+- No delete control is exposed in this initial UI slice. Deletion remains deferred until a recoverable user-facing deletion/undo policy is defined; the existing repository delete primitive is not surfaced directly to users.
+
 ### Android persistence contract
 
 - Table `projects` is keyed by the stable `projectId` from Project Format v1.

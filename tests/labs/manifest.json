@@ -74,7 +74,9 @@
         "android/app/src/main/java/com/cinebeat/android/data/persistence/MediaAssetEntity.kt",
         "android/app/src/main/java/com/cinebeat/android/data/persistence/ProjectAssetLinkEntity.kt",
         "android/app/src/main/java/com/cinebeat/android/data/persistence/MediaAssetDao.kt",
-        "android/app/src/main/java/com/cinebeat/android/media/MediaAssetRecovery.kt"
+        "android/app/src/main/java/com/cinebeat/android/media/MediaAssetRecovery.kt",
+        "android/app/src/main/java/com/cinebeat/android/project/ProjectLifecycle.kt",
+        "android/app/src/androidTest/java/com/cinebeat/android/project/ProjectLifecycleTest.kt"
       ],
       "ciJobs": [
         "GitHub Actions Android job: connectedDebugAndroidTest on API 36 Google APIs emulator"
@@ -83,7 +85,8 @@
         "Room v1-to-v2 migration instrumentation and generated schema v2 were verified on exact HEAD 698fdcc5fdf535e8da5811099bee325265afc61a by GitHub Actions run #242; generated schema is byte-identical to the committed file.",
         "Database backup/export and restore are not implemented.",
         "Real-device process-death, low-storage, long-duration, database-corruption recovery validation, and database backup/export/restore remain open; Room media cleanup recovery is wired at application startup.",
-        "GitHub Actions run #242 on 698fdcc5fdf535e8da5811099bee325265afc61a completed SUCCESS: 19 Room instrumentation tests and 38 JVM tests passed; all connected instrumentation suites passed 23/23. Schema v2 artifact matches committed schema."
+        "GitHub Actions run #242 on 698fdcc5fdf535e8da5811099bee325265afc61a completed SUCCESS: 19 Room instrumentation tests and 38 JVM tests passed; all connected instrumentation suites passed 23/23. Schema v2 artifact matches committed schema.",
+        "Initial user-facing Android project create/open/rename and persisted active-project selection are implemented; five API 36 instrumentation tests cover the application lifecycle boundary. Project deletion UI is deferred pending recoverable undo semantics."
       ]
     },
     {

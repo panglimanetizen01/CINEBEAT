@@ -21,7 +21,7 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 - [ ] SAF document picker UI wired to a selected project-scoped asset reference; the Android content-URI importer boundary exists, but user-facing selection and import progress/error states are not connected.
 - [ ] Complete Android media import: bounded app-private copy, metadata policy, Room v2 media registry/project-scoped links, importer state machine, initial platform-decoder probe, and startup cleanup recovery are implemented. GitHub Actions run #242 on exact HEAD passed 23 connected instrumentation tests (19 Room, 3 private-store, 1 decoder-probe) and confirmed generated schema v2 parity. Remaining gates: SAF picker UI, full-stream decoder validation, malformed/hostile media fixtures, low-storage/process-death recovery tests, and real-device/provider validation. Strategy B intentionally does not retain persisted SAF URI grants.
 - [ ] Media3 playback with lifecycle-safe resource handling.
-- [ ] Project create/open/rename/delete UI and recovery behavior; Room repository persistence/list/find/delete primitives exist, but the user-facing project lifecycle and selected-project boundary are not wired into MainActivity.
+- [x] Initial Android project create/open/rename UI and persisted active-project selection; `ProjectLifecycle` coordinates the Room repository and stores only the active project ID in private SharedPreferences. Five API 36 instrumentation tests cover create/persist/select, open selection, rename metadata, stale selection cleanup, and invalid names. Project delete UI remains deferred until recoverable deletion/undo semantics are defined.
 
 ## Phase 2 — Audio analysis
 
@@ -121,3 +121,13 @@ A feature is done only when implementation, automated tests, relevant manual val
 - CircleCI workflow [2fece1b9-fed3-4531-8895-d8b38ff25f88](https://app.circleci.com/workflow/2fece1b9-fed3-4531-8895-d8b38ff25f88): 6/6 status contexts SUCCESS (test-lab-catalog, publishing-contract, desktop, android, native-audio, project-interchange-verify). CircleCI Android does not run emulator instrumentation; that evidence is supplied by GitHub Actions.
 - Android artifact ID `17150253765`: 38 JVM tests and 23 connected instrumentation tests passed with zero failures/errors/skips. Room v1-to-v2 migration passed. Generated schema v2 matches the committed Git blob byte-for-byte (blob SHA `d2245a98a02ab125d02a7bd189ba4c1f1b6808a1`).
 - The Room migration/schema validation gate is complete for this exact HEAD. LAB-03 and LAB-04 remain partial for their other documented gaps. Next dependency: implement a user-facing project create/open/select lifecycle before connecting the SAF picker to a valid project-scoped asset reference.
+
+
+## Android project lifecycle slice — implementation checkpoint
+
+- Application boundary: `android/app/src/main/java/com/cinebeat/android/project/ProjectLifecycle.kt`.
+- Presentation: `MainActivity.kt` now exposes create, list, open/select, and rename flows; Room remains the project-document source of truth.
+- Active session: private SharedPreferences stores only the selected `projectId`; stale IDs are cleared when the corresponding Room row is missing.
+- Validation: project names are trimmed and constrained to 1–80 characters; create uses an empty canonical Project Format v1 document; rename preserves ID and creation time and updates `updatedAt`.
+- Deletion is intentionally not exposed until undo/recovery semantics are designed. The existing repository delete primitive remains unchanged.
+- Instrumentation coverage added in `ProjectLifecycleTest.kt`; exact-commit CI results are required before promotion.
