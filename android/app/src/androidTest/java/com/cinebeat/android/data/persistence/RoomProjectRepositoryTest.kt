@@ -267,6 +267,48 @@ class RoomProjectRepositoryTest {
 
 
 
+
+    @Test
+    fun successfulImportCopiesValidatesAndAttachesTheAsset() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
+        val documentImporter = com.cinebeat.android.media.SelectedMediaDocumentImporter { _, maximumBytes, id ->
+            val stored = store.copy(ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)), maximumBytes, id)
+            com.cinebeat.android.media.ImportedMediaFile(
+                mediaAssetId = id,
+                fileName = stored.fileName,
+                displayName = "song.mp3",
+                declaredMimeType = "audio/mpeg",
+                providerSizeBytes = null,
+                copiedSizeBytes = stored.sizeBytes,
+            )
+        }
+        repository.save(projectJsonWithAssetReferences("import-project", "Import project", null, "asset"))
+        val importer = com.cinebeat.android.media.RoomMediaAssetImporter(
+            documentImporter,
+            database,
+            store,
+            validator = com.cinebeat.android.media.AudioMediaValidator { file ->
+                assertTrue(file.isFile)
+                com.cinebeat.android.media.DecodedAudioMetadata("audio/mpeg", 1000, 44100, 2)
+            },
+        )
+
+        val imported = importer.import(
+            projectId = "import-project",
+            projectAssetId = "asset",
+            uri = Uri.parse("content://test.provider/document/1"),
+            maximumBytes = 16,
+        )
+
+        assertEquals(MediaAssetEntity.STATE_READY, imported.state)
+        assertEquals(4L, imported.sizeBytes)
+        val link = database.mediaAssetDao().findProjectAssetLink("import-project", "asset")
+        assertEquals(imported.mediaAssetId, link?.mediaAssetId)
+        assertEquals(MediaAssetEntity.STATE_READY, database.mediaAssetDao().findAsset(imported.mediaAssetId)?.state)
+        store.delete(imported.fileName)
+    }
+
     @Test
     fun replacingProjectReferencesMarksRemovedAssetForCleanup() = runBlocking {
         repository.save(projectJsonWithAssetReferences("replace-project", "Replace project", null, "old-asset"))
@@ -287,10 +329,11 @@ class RoomProjectRepositoryTest {
     @Test
     fun importWithoutProjectAssetReferenceDoesNotCreateRegistryRow() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
         val importer = com.cinebeat.android.media.RoomMediaAssetImporter(
-            context.contentResolver,
+            com.cinebeat.android.media.AndroidMediaAssetImporter(context.contentResolver, store),
             database,
-            com.cinebeat.android.media.AppPrivateMediaStore(context),
+            store,
         )
 
         assertThrows(com.cinebeat.android.media.ProjectAssetReferenceNotFoundException::class.java) {
@@ -310,10 +353,11 @@ class RoomProjectRepositoryTest {
     fun failedProviderImportRemovesIncompleteRegistryRow() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         repository.save(projectJsonWithAssetReferences("provider-project", "Provider project", null, "asset"))
+        val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
         val importer = com.cinebeat.android.media.RoomMediaAssetImporter(
-            context.contentResolver,
+            com.cinebeat.android.media.AndroidMediaAssetImporter(context.contentResolver, store),
             database,
-            com.cinebeat.android.media.AppPrivateMediaStore(context),
+            store,
             validator = com.cinebeat.android.media.AudioMediaValidator {
                 throw AssertionError("Decoder must not run when provider metadata cannot be read")
             },

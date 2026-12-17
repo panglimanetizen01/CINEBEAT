@@ -29,7 +29,7 @@ The MIME type and size are provider-supplied metadata. They are not proof of the
 ## CI coverage
 
 - GitHub Actions and CircleCI Android jobs run `:app:testDebugUnitTest`.
-- The bounded copier and metadata policy have JVM tests. Room-backed asset lifecycle and decoder validation require Android instrumentation/device execution.
+- The bounded copier and metadata policy have JVM tests; the Room-backed importer state machine has instrumentation tests with an injected document importer. Room-backed asset lifecycle and decoder validation require Android instrumentation/device execution.
 
 ## Known gaps
 

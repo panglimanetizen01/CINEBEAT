@@ -1,6 +1,5 @@
 package com.cinebeat.android.media
 
-import android.content.ContentResolver
 import android.net.Uri
 import androidx.room.withTransaction
 import com.cinebeat.android.data.persistence.CinebeatDatabase
@@ -13,13 +12,12 @@ import java.util.UUID
  * IMPORTING row -> bounded private copy -> decoder probe -> READY + project link.
  */
 class RoomMediaAssetImporter(
-    contentResolver: ContentResolver,
+    private val documentImporter: SelectedMediaDocumentImporter,
     private val database: CinebeatDatabase,
     private val mediaStore: AppPrivateMediaStore,
     private val validator: AudioMediaValidator = AndroidAudioDecoderValidator(),
-    private val nowEpochMs: () -> Long = System::currentTimeMillis,
+    private val nowEpochMs: () -> Long = { System.currentTimeMillis() },
 ) {
-    private val documentImporter = AndroidMediaAssetImporter(contentResolver, mediaStore)
 
     suspend fun import(
         projectId: String,

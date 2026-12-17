@@ -12,14 +12,18 @@ import java.util.UUID
  * This slice does not register or expose the copied file as a playable project asset:
  * decoder validation and the durable Room registry are required for that.
  */
+fun interface SelectedMediaDocumentImporter {
+    fun import(uri: Uri, maximumBytes: Long, mediaAssetId: String): ImportedMediaFile
+}
+
 class AndroidMediaAssetImporter(
     private val contentResolver: ContentResolver,
     private val mediaStore: AppPrivateMediaStore,
-) {
-    fun import(
+) : SelectedMediaDocumentImporter {
+    override fun import(
         uri: Uri,
         maximumBytes: Long,
-        mediaAssetId: String = UUID.randomUUID().toString(),
+        mediaAssetId: String,
     ): ImportedMediaFile {
         if (maximumBytes <= 0L) {
             throw InvalidMediaMetadataException(MediaImportPolicy.RejectionReason.INVALID_MAXIMUM_SIZE)
