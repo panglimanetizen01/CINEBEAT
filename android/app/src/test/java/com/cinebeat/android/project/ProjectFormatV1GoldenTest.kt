@@ -50,3 +50,14 @@ class ProjectFormatV1GoldenTest {
         }
     }
 }
+
+    @Test fun encoderRejectsInvalidInMemoryModels() {
+        val valid = ProjectFormatV1Json.decode(
+            golden().getAsJsonArray("valid")[0].asJsonObject.getAsJsonObject("project").toString()
+        )
+        val invalid = valid.copy(analysis = ProjectAnalysisV1(bpm = 0.0))
+        assertThrows(ProjectFormatException::class.java) {
+            ProjectFormatV1Json.encode(invalid)
+        }
+    
+}
