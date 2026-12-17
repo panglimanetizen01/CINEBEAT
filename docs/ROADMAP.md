@@ -9,7 +9,7 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 - [x] Add Android and Desktop source/build configuration scaffolds.
 - [x] Pin initial Android, Kotlin, Compose, React, TypeScript, and Vite versions using official release documentation.
 - [x] Add CI workflow configuration for Android, Desktop, and native DSP.
-- [x] Validate Android, Desktop, and Native DSP in CircleCI and GitHub Actions on baseline commit `1060bce8d713489bb8c3b7dc0c428b429da60d14` (3/3 jobs passed in each system; subsequent commits require fresh verification).
+- [x] Validate Android, Desktop, Native DSP, Publishing Contract, and Test Lab Catalog in CircleCI and GitHub Actions on commit `e7e69e966955101e8a747527c1ec7c37de04bc5e` (5/5 jobs passed in each system; subsequent commits require fresh verification).
 - [ ] Add Gradle wrapper launcher scripts/JAR and commit a reproducible npm lockfile.
 
 ## Phase 1 — Android application foundation
