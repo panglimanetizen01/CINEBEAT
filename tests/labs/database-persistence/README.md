@@ -41,7 +41,7 @@ Coverage:
 
 ## CI coverage
 
-GitHub Actions Android job runs `connectedDebugAndroidTest` on an API 36 Google APIs emulator using `reactivecircus/android-emulator-runner`. JUnit XML and HTML connected-test reports are retained with the Android test artifact.
+GitHub Actions Android job runs `connectedDebugAndroidTest` on an API 36 Google APIs emulator using `reactivecircus/android-emulator-runner`. GitHub-hosted Linux runners may lack KVM; the step explicitly sets `ANDROID_I_WANT_MY_TCG=yes` to allow QEMU software CPU emulation and raises emulator boot timeout to 900 seconds. This is slower than hardware acceleration and remains subject to runner capacity. JUnit XML and HTML connected-test reports are retained with the Android test artifact.
 
 CircleCI currently runs Android assemble/unit tests, but this lab's emulator instrumentation step is configured in GitHub Actions only. Do not report this lab's CI as passing until the exact commit's GitHub Actions Android job completes successfully.
 
