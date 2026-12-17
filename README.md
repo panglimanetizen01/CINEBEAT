@@ -75,6 +75,7 @@ Desktop:
 cd desktop
 npm install
 npm run build
+npm test
 ```
 
 Native DSP:
@@ -94,13 +95,11 @@ Android (with JDK 17 and Gradle 9.6.0 installed):
 gradle -p android :app:assembleDebug :app:testDebugUnitTest
 ```
 
-CI evidence (baseline commit `1060bce8d713489bb8c3b7dc0c428b429da60d14`, 2026-12-17): CircleCI reported **SUCCESS** for Android, Desktop, and Native DSP (3/3 status checks); GitHub Actions run [#35](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50018659601) also completed successfully (3/3 jobs). [CircleCI workflow](https://app.circleci.com/workflow/403cb350-8569-42f9-b9b9-cb1145647c1f). This evidence applies only to that exact commit. Additional local checks in this session: Native DSP CMake configure/build/CTest **PASS**; Draft 2020-12 schema meta-validation, the empty-project fixture, and four negative validation cases **PASS**. Full local Android and Desktop builds: **NOT_RUN** because the environment could not resolve `github.com` for repository cloning. Every subsequent commit requires its own CI verification.
-
 ## Non-negotiable product cost policy
 
 CINEBEAT core functionality must not require paid subscriptions, paid API plans/keys, paid cloud compute/storage/transcoding, or paid distributors. Editing, processing, rendering, project storage, and export are local-first. Wi-Fi or mobile data is used for optional online/provider actions; the user's own connectivity charges remain external. Official platforms may impose free developer registration, OAuth, audits, account eligibility, or partner approval. Where no official no-cost route exists, CINEBEAT must disclose the limitation and provide local export/handoff where possible rather than promise unsupported automation. See [Free-only publishing policy](docs/MULTI_PLATFORM_PUBLISHING.md#non-negotiable-cost-and-connectivity-policy--approved-2026-12-17).
 
-Publishing contract schemas and deterministic examples are maintained separately from Project Format v1 under [core/publishing-contract/v1](core/publishing-contract/v1), including Publishing Contract v1 and the Provider Capability Registry/Preflight v1 contracts; see [publishing architecture and contract](docs/MULTI_PLATFORM_PUBLISHING.md). The Desktop and Android clients now consume the same canonical provider capability registry JSON. Android packages the registry as an app asset and decodes it through a strict Gson-backed JVM-testable loader; Desktop reads the same JSON directly. Both evaluators are checked against shared golden vectors in `tests/fixtures/preflight-golden-v1.json`, executed by GitHub Actions and CircleCI. This remains preflight-only: no provider upload, production Compose publishing UI, OAuth/account integration, or dispatch queue is implemented. Twelve test laboratories and their honest coverage status are indexed in [tests/labs/README.md](tests/labs/README.md).
+Publishing contract schemas and deterministic examples are maintained separately from Project Format v1 under [core/publishing-contract/v1](core/publishing-contract/v1), including Publishing Contract v1 and the Provider Capability Registry/Preflight v1 contracts; see [publishing architecture and contract](docs/MULTI_PLATFORM_PUBLISHING.md). The Desktop and Android clients consume the same canonical provider capability registry JSON. Android packages the registry as an app asset and decodes it through a strict Gson-backed JVM-testable loader; Desktop imports the same JSON directly. Both evaluators are checked against shared golden vectors in `tests/fixtures/preflight-golden-v1.json`, executed by GitHub Actions and CircleCI. Desktop now includes a read-only publishing readiness panel driven by the actual preflight evaluator; all six routes remain `unverified/deny`. This panel does not connect accounts, perform OAuth, dispatch jobs, or upload media. Android Compose publishing UI, live account/eligibility context, dispatch queue, OAuth, and provider adapters remain NOT_IMPLEMENTED. Twelve test laboratories and their honest coverage status are indexed in [tests/labs/README.md](tests/labs/README.md).
 
 ## Engineering rules
 
