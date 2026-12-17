@@ -40,15 +40,21 @@
         "android/app/src/main/java/com/cinebeat/android/publishing/CapabilityRegistryJson.kt",
         "android/app/src/test/java/com/cinebeat/android/publishing/PublishingPreflightGoldenTest.kt",
         "tests/fixtures/preflight-golden-v1.json",
-        "tests/publishing_preflight_golden_test.mjs"
+        "tests/publishing_preflight_golden_test.mjs",
+        "desktop/src/project/project-format-v1.js",
+        "desktop/src/project/project-format-v1.d.ts",
+        "android/app/src/main/java/com/cinebeat/android/project/ProjectFormatV1Json.kt",
+        "android/app/src/test/java/com/cinebeat/android/project/ProjectFormatV1GoldenTest.kt",
+        "tests/fixtures/project-format-v1-golden.json",
+        "tests/project_format_v1_test.mjs"
       ],
       "ciJobs": [
         "GitHub Actions and CircleCI; see workflow files for exact job mapping"
       ],
       "knownGaps": [
-        "Project Format v1 parsing, migration rules, and Android/Desktop round-trip compatibility tests are NOT_IMPLEMENTED.",
-        "Android and Desktop publishing-readiness panels are implemented as read-only views over the canonical provider registry and platform preflight evaluators; they do not connect accounts, perform OAuth, dispatch jobs, or upload media.",
-        "Live account/eligibility context, dispatch, OAuth, and provider adapters remain NOT_IMPLEMENTED."
+        "No legacy project schema is currently defined; migration is an explicit v1 identity migration and unknown/future versions fail closed.",
+        "Cross-platform golden fixtures cover parser acceptance/rejection and each platform's local round trip; a device-level Android-to-Desktop file handoff test remains pending.",
+        "Project persistence, timeline editing, and media asset resolution remain outside this lab and are not implemented."
       ]
     },
     {
