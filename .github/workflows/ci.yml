@@ -83,12 +83,16 @@ jobs:
           node tests/project_interchange.mjs verify-android
       - name: Run Room persistence instrumentation tests
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # GitHub-hosted Linux runners do not expose KVM; explicitly allow QEMU TCG.
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 36
           target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          emulator-boot-timeout: 900
           script: cd android && ./gradlew --no-daemon :app:connectedDebugAndroidTest
       - name: Upload Android unit test reports
         if: always()
