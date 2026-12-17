@@ -151,7 +151,10 @@
                     "local_export"
                   ]
                 }
-              }
+              },
+              "required": [
+                "deliveryMode"
+              ]
             }
           },
           {

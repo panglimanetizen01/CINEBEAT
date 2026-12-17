@@ -215,6 +215,19 @@
               "official_handoff",
               "local_export"
             ]
+          },
+          "capabilitySnapshot": {
+            "properties": {
+              "implementationStatus": {
+                "const": "verified"
+              },
+              "freeCostStatus": {
+                "const": "no_mandatory_user_cost"
+              },
+              "requiresUserSecret": {
+                "const": false
+              }
+            }
           }
         },
         "required": [
