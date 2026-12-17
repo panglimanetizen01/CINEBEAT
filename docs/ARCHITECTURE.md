@@ -142,3 +142,12 @@ CINEBEAT will use one central CINEBEAT account to connect, authorize, select, an
 The one-click promise means one explicit PUBLISH ALL confirmation after account authorization, destination selection, metadata review, rights checks, and platform-specific preflight. It does not guarantee simultaneous processing, immediate Spotify availability, or bypass of provider eligibility and review. The central CINEBEAT identity does not replace OAuth authorization for each destination account.
 
 Implementation remains PLANNED / NOT_IMPLEMENTED until the shared contract, security model, adapters, tests, and CI evidence are delivered.
+
+
+## 13. Non-negotiable free-only architecture constraint — APPROVED
+
+CINEBEAT must not require paid subscriptions, paid API plans/keys, cloud compute, hosted storage, paid transcoding, paid distributor accounts, or recurring third-party services. Core editing, project persistence, audio processing, rendering, and export are device-local and must use dependencies with compatible free/open-source licenses. The user's own Wi-Fi/mobile-data charges are external connectivity costs and cannot be controlled by the application.
+
+No platform password or user-supplied API key may be required. Official provider APIs can still require CINEBEAT-owned developer registration/app credentials, OAuth, audits, eligible account types, or partner approval. These are provider constraints, not features CINEBEAT can remove. If an official route cannot be operated at zero mandatory user cost and without asking the user for secrets, implement only a documented free share/export/handoff path where available; otherwise label that destination unavailable for direct automation. No unofficial API, scraping, credential sharing, or ToS bypass is permitted.
+
+Spotify audio distribution is not guaranteed free: distributors may charge fees or take revenue share. Under this constraint, CINEBEAT must not mandate a paid distributor. It may create a local release package and provide a verified no-cost route if available; otherwise it must disclose that direct Spotify delivery is unavailable under the free-only baseline. Spotify video follows the same official eligibility/partner boundary. This requirement supersedes any earlier assumption that a distributor integration is an acceptable default.
