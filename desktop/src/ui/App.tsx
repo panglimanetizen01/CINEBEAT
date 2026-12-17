@@ -1,6 +1,26 @@
 import { useMemo, useState, type ChangeEvent } from "react";
+import capabilityRegistryJson from "../../../core/publishing-contract/v1/provider-capability-registry-v1.json";
+import { evaluateDestinations, type PreflightDestination } from "../publishing/preflight.js";
 
 const templates = ["Romantic", "Sad", "Fantasy", "Dark", "Modern Pop"] as const;
+const capabilityRegistry = capabilityRegistryJson as Parameters<typeof evaluateDestinations>[0]["registry"];
+const previewDestinations: PreflightDestination[] = [
+  { jobId: "capability-preview", destinationId: "youtube-social-video", platform: "youtube", deliveryType: "social_video", mediaKinds: ["video"] },
+  { jobId: "capability-preview", destinationId: "tiktok-social-video", platform: "tiktok", deliveryType: "social_video", mediaKinds: ["video"] },
+  { jobId: "capability-preview", destinationId: "instagram-social-video", platform: "instagram", deliveryType: "social_video", mediaKinds: ["video"] },
+  { jobId: "capability-preview", destinationId: "facebook-social-video", platform: "facebook", deliveryType: "social_video", mediaKinds: ["video"] },
+  { jobId: "capability-preview", destinationId: "spotify-audio-release", platform: "spotify", deliveryType: "spotify_audio_release", mediaKinds: ["audio", "cover_art"] },
+  { jobId: "capability-preview", destinationId: "spotify-music-video", platform: "spotify", deliveryType: "spotify_music_video", mediaKinds: ["video"] },
+];
+
+const destinationLabels: Record<string, string> = {
+  "youtube/social_video": "YouTube video",
+  "tiktok/social_video": "TikTok video",
+  "instagram/social_video": "Instagram video",
+  "facebook/social_video": "Facebook video",
+  "spotify/spotify_audio_release": "Spotify audio release",
+  "spotify/spotify_music_video": "Spotify music video",
+};
 
 export default function App() {
   const [projectName, setProjectName] = useState("Untitled project");
@@ -9,6 +29,18 @@ export default function App() {
   const [audioName, setAudioName] = useState<string | null>(null);
   const [message, setMessage] = useState("This preview does not upload your files. Project persistence is not implemented yet.");
   const canCreate = useMemo(() => projectName.trim().length > 0, [projectName]);
+  const preflightReports = useMemo(() => evaluateDestinations({
+    registry: capabilityRegistry,
+    destinations: previewDestinations,
+    context: {
+      networkAvailable: false,
+      accountAuthorized: false,
+      eligibilitySatisfied: false,
+      metadataComplete: false,
+      rightsConfirmed: false,
+      maxEvidenceAgeMs: 30 * 24 * 60 * 60 * 1000,
+    },
+  }), []);
 
   function handleAudioChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
@@ -62,6 +94,27 @@ export default function App() {
           </div>
           <p className="status-message">Selected direction: <strong>{selectedTemplate}</strong>. Template rendering is not connected yet.</p>
         </article>
+      </section>
+      <section className="panel publishing-panel" aria-labelledby="publishing-title">
+        <div className="panel-heading">
+          <div><p className="eyebrow">03 / DELIVERY CAPABILITIES</p><h2 id="publishing-title">Publishing readiness</h2></div>
+          <span className="step-number">06 ROUTES</span>
+        </div>
+        <p className="publishing-intro">Preflight is connected to the canonical provider registry. Every route currently remains disabled until its official no-cost path and implementation are verified.</p>
+        <ul className="destination-list">
+          {preflightReports.map((report) => {
+            const label = destinationLabels[`${report.platform}/${report.deliveryType}`] ?? report.destinationId;
+            return (
+              <li className="destination-row" key={report.destinationId}>
+                <span className="destination-name">{label}</span>
+                <span className="destination-status" aria-label={`${report.status}, ${report.decision}`}>
+                  {report.status.replaceAll("_", " ")} · {report.decision.replaceAll("_", " ")}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="publishing-notice" role="note">No account is connected. No OAuth, upload, queue, or network request is performed by this screen. This status is not a publishing action.</p>
       </section>
       <footer className="footer"><span>CINEBEAT Studio · Foundation 0.1.0</span><span>Local-first by design</span></footer>
     </main>
