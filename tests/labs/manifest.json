@@ -44,7 +44,9 @@
         "GitHub Actions and CircleCI; see workflow files for exact job mapping"
       ],
       "knownGaps": [
-        "Project Format v1 parser, migrations and cross-version project round-trip tests are NOT_IMPLEMENTED. Registry loading and golden preflight parity are implemented, but Android Compose UI integration, live account/eligibility context, dispatch and provider adapters remain NOT_IMPLEMENTED."
+        "Project Format v1 parsing, migration rules, and Android/Desktop round-trip compatibility tests are NOT_IMPLEMENTED.",
+        "Android and Desktop publishing-readiness panels are implemented as read-only views over the canonical provider registry and platform preflight evaluators; they do not connect accounts, perform OAuth, dispatch jobs, or upload media.",
+        "Live account/eligibility context, dispatch, OAuth, and provider adapters remain NOT_IMPLEMENTED."
       ]
     },
     {
