@@ -5,6 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.nio.file.Files
+import java.nio.file.Path
 
 class ProjectFormatV1GoldenTest {
     private fun golden() = javaClass.classLoader
@@ -81,5 +83,21 @@ class ProjectFormatV1GoldenTest {
         val json = JsonParser.parseString(encoded).asJsonObject
         assertTrue(json.has("audio"))
         assertEquals(decoded.audio, ProjectFormatV1Json.decode(encoded).audio)
+    }
+
+    @Test fun desktopGeneratedProjectIsDecodedAndSerializedByAndroid() {
+        val interchangeDir = Path.of(System.getProperty("cinebeat.interchange.dir"))
+        val desktopFile = interchangeDir.resolve("desktop-generated-v1.json")
+        val androidFile = interchangeDir.resolve("android-generated-v1.json")
+        assertTrue("Desktop-generated interchange file is missing: $desktopFile", Files.isRegularFile(desktopFile))
+
+        val desktopJson = Files.readString(desktopFile)
+        val androidProject = ProjectFormatV1Json.decode(desktopJson)
+        val androidJson = ProjectFormatV1Json.encode(androidProject)
+        val decodedAgain = ProjectFormatV1Json.decode(androidJson)
+        assertEquals("Android must preserve the Desktop-generated project model", androidProject, decodedAgain)
+
+        Files.createDirectories(interchangeDir)
+        Files.writeString(androidFile, androidJson)
     }
 }
