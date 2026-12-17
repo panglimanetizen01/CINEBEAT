@@ -27,8 +27,17 @@ function integer(value, path, minimum = 0) {
 }
 function dateTime(value, path) {
   const result = string(value, path, 1, 64);
-  const pattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
-  if (!pattern.test(result) || !Number.isFinite(Date.parse(result))) fail(path, "must be an RFC 3339 date-time");
+  const pattern = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?(Z|([+-])(\\d{2}):(\\d{2}))$/;
+  const match = pattern.exec(result);
+  if (!match) fail(path, "must be an RFC 3339 date-time");
+  const [, year, month, day, hour, minute, second, , , offsetHour, offsetMinute] = match;
+  const y = Number(year), m = Number(month), d = Number(day);
+  const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  const monthDays = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (m < 1 || m > 12 || d < 1 || d > monthDays[m - 1] ||
+      Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59 ||
+      (offsetHour !== undefined && (Number(offsetHour) > 23 || Number(offsetMinute) > 59)) ||
+      !Number.isFinite(Date.parse(result))) fail(path, "must be a valid RFC 3339 date-time");
   return result;
 }
 function parseClip(value, path) {
