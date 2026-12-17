@@ -66,13 +66,21 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
       - uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools platforms;android-37.2'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Assemble and test with the committed Gradle Wrapper
+      - name: Prepare Desktop-generated interchange project
+        run: node tests/project_interchange.mjs prepare
+      - name: Assemble, test, and verify Android/Desktop interchange
         working-directory: android
-        run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
+        run: |
+          ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
+          cd ..
+          node tests/project_interchange.mjs verify-android
       - name: Upload Android unit test reports
         if: always()
         uses: actions/upload-artifact@v4
