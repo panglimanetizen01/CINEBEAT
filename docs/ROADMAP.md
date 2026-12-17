@@ -10,7 +10,8 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 - [x] Pin initial Android, Kotlin, Compose, React, TypeScript, and Vite versions using official release documentation.
 - [x] Add CI workflow configuration for Android, Desktop, and native DSP.
 - [x] Validate Android, Desktop, Native DSP, Publishing Contract, and Test Lab Catalog in CircleCI and GitHub Actions on commit `e7e69e966955101e8a747527c1ec7c37de04bc5e` (5/5 jobs passed in each system; subsequent commits require fresh verification).
-- [ ] Add Gradle wrapper launcher scripts/JAR and commit a reproducible npm lockfile.
+- [x] Generate and commit the official Gradle 9.6.0 Wrapper scripts/JAR and npm lockfile (`9431fb156038ec7e657d2ead93929062f6dfb1e4`).
+- [ ] Verify `./gradlew` and `npm ci` on the exact final commit in both GitHub Actions and CircleCI; complete clean-room reproducibility and dependency provenance checks.
 
 ## Phase 1 — Android application foundation
 
