@@ -262,4 +262,4 @@ Commands:
 
 GitHub Actions run [#59](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50046899589) completed SUCCESS on commit `e8ad01afe5e95a9dec2341bdc28d6e177edad494` before this parity increment. All five GitHub jobs and all five CircleCI status checks passed for that commit. The new parity changes require a new CI run.
 
-This increment includes a read-only Desktop publishing readiness panel driven by the canonical registry and preflight evaluator. It does not implement Android Compose UI integration, live account/eligibility context, OAuth, a publish queue, or provider adapters. All six current registry routes remain `unverified/deny`; no actual upload is performed or claimed.
+This increment includes read-only Android Compose and Desktop publishing readiness panels driven by the canonical registry and platform preflight evaluators. It does not implement live account/eligibility context, OAuth, a publish queue, or provider adapters. All six current registry routes remain `unverified/deny`; no actual upload is performed or claimed.
