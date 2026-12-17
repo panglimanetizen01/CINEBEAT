@@ -68,7 +68,7 @@ object MediaImportPolicy {
             normalizedName.length > MAX_DISPLAY_NAME_LENGTH ||
             normalizedName == "." ||
             normalizedName == ".." ||
-            normalizedName.any { it.isISOControl() || it == '/' || it == '\\\\' }
+            normalizedName.any { it.isISOControl() || it == '/' || it.code == 92 }
         ) {
             return ValidationResult.Rejected(RejectionReason.INVALID_DISPLAY_NAME)
         }
@@ -77,7 +77,7 @@ object MediaImportPolicy {
             ?.substringBefore(';')
             ?.trim()
             ?.lowercase(Locale.ROOT)
-        if (normalizedMimeType !in supportedMimeTypes) {
+        if (normalizedMimeType == null || normalizedMimeType !in supportedMimeTypes) {
             return ValidationResult.Rejected(RejectionReason.UNSUPPORTED_MIME_TYPE)
         }
 
@@ -102,7 +102,7 @@ object MediaImportPolicy {
         uri.scheme.equals("content", ignoreCase = true) &&
             !uri.rawAuthority.isNullOrBlank() &&
             uri.rawUserInfo == null
-    } catch (_: IllegalArgumentException) {
+    } catch (_: java.net.URISyntaxException) {
         false
     }
 }
