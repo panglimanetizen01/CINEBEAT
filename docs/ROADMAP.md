@@ -98,3 +98,12 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 ## Definition of done
 
 A feature is done only when implementation, automated tests, relevant manual validation, error states, and documentation are present. A checkbox is not complete based on a plan or code draft alone.
+
+
+### Project Format v1 compatibility (LAB-02)
+
+- [x] Implement strict Desktop and Android Project Format v1 decoders.
+- [x] Implement deterministic Desktop and Android serialization round trips.
+- [x] Add shared valid/invalid golden vectors and run them from both platform test suites.
+- [ ] Validate an actual Android-generated project file on Desktop and a Desktop-generated file on Android; add device-level handoff coverage.
+- [ ] Define and implement legacy migration only when a prior persisted schema is identified; unknown versions currently fail closed.
