@@ -66,14 +66,14 @@ Versions are pinned in build files and should be upgraded only after compatibili
 - Desktop React 19.3.0, Vite 8.4.4, TypeScript 5.9.3, Node.js 22.12+.
 - Native DSP: C++17 and CMake 3.20+.
 
-The Gradle wrapper distribution properties are present. Wrapper launcher scripts/JAR are not yet committed; CI provisions Gradle 9.6.0 directly. Local Android builds currently use an installed Gradle 9.6.0 command.
+The official Gradle 9.6.0 Wrapper launcher scripts/JAR and the npm lockfile are committed. Android CI uses the committed Wrapper; Desktop CI uses `npm ci`. The Wrapper distribution is pinned in `android/gradle/wrapper/gradle-wrapper.properties`.
 
 ## Build and test
 
 Desktop:
 ```sh
 cd desktop
-npm install
+npm ci
 npm run build
 npm test
 ```
@@ -90,16 +90,17 @@ Publishing contract semantic tests:
 python3 -m unittest discover -s tests -p '*_test.py' -v
 ```
 
-Android (with JDK 17 and Gradle 9.6.0 installed):
+Android (with JDK 17 and Android SDK installed):
 ```sh
-gradle -p android :app:assembleDebug :app:testDebugUnitTest
+cd android
+./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
 ```
 
 ## CI verification
 
 The latest verified foundation commit at this audit is [`e7e69e966955101e8a747527c1ec7c37de04bc5e`](https://github.com/panglimanetizen01/CINEBEAT/commit/e7e69e966955101e8a747527c1ec7c37de04bc5e): GitHub Actions [run #87](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50051583414) completed SUCCESS across all five jobs, and CircleCI reported SUCCESS for Android, Desktop, Native Audio, Publishing Contract, and Test Lab Catalog (5/5 each). This validates that exact commit only; every subsequent commit requires fresh CI evidence.
 
-LAB-01 remains partial: Android CI currently installs pinned Gradle 9.6.0 directly because the Gradle Wrapper launcher scripts/JAR are not committed. Desktop dependencies are exact-version pinned in `desktop/package.json`, but `desktop/package-lock.json` is absent and CI uses `npm install`; dependency graph reproducibility is therefore not established.
+LAB-01 remains partial. The Gradle Wrapper and npm lockfile are now committed at [`9431fb156038ec7e657d2ead93929062f6dfb1e4`](https://github.com/panglimanetizen01/CINEBEAT/commit/9431fb156038ec7e657d2ead93929062f6dfb1e4). Both CI configurations have been migrated to consume them (`./gradlew` and `npm ci`); the migration is not VERIFIED_COMPLETE until both CI providers pass on the exact final commit. Clean-room reproducibility, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation remain open.
 
 ## Non-negotiable product cost policy
 
