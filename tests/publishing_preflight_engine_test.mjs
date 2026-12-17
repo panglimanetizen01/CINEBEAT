@@ -146,9 +146,9 @@ test("official handoff and local export never claim direct publication", () => {
   const handoff = evaluate(registryEntry({ deliveryMode: "official_handoff" }));
   assert.equal(handoff.status, "requires_user_action");
   assert.equal(handoff.decision, "handoff");
-  const export = evaluate(registryEntry({ deliveryMode: "local_export" }));
-  assert.equal(export.status, "requires_user_action");
-  assert.equal(export.decision, "export");
+  const exportReport = evaluate(registryEntry({ deliveryMode: "local_export" }));
+  assert.equal(exportReport.status, "requires_user_action");
+  assert.equal(exportReport.decision, "export");
 });
 
 test("destination results remain independent", () => {
