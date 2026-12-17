@@ -16,7 +16,7 @@ Every required test category must have a real repository laboratory before the t
 - retained CI logs/artifacts or explicitly recorded NOT_RUN status;
 - clear separation between unit tests, mocks/simulators, and real device/provider integration.
 
-When the production subsystem does not exist, create the lab scaffold immediately and mark it scaffolded. Do not mark scaffolding as product test coverage or as passing. External services, paid accounts, proprietary hardware, or provider approvals must never become mandatory costs for CINEBEAT testing. Use deterministic fakes and simulators for baseline CI, and label real integration tests separately.
+When the production subsystem does not exist, create the lab scaffold immediately and mark it scaffolded. Do not mark scaffolding as product test coverage or as passing. External services, paid accounts, proprietary hardware, or provider approvals must never become mandatory costs for CINEBEAT testing. Use deterministic fakes and simulators for baseline CI, and label real integration tests separately. For GitHub-hosted Linux Android emulator jobs without KVM, explicitly enable the emulator's QEMU TCG software CPU fallback (for example, `ANDROID_I_WANT_MY_TCG=yes`) and use a measured, bounded boot timeout; never assume `-accel off` alone is supported.
 
 Canonical inventory: [tests/labs/README.md](../tests/labs/README.md) and [manifest.json](../tests/labs/manifest.json). Validate it from repository root:
 
