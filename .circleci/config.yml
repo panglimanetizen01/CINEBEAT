@@ -1,0 +1,104 @@
+version: 2.1
+
+jobs:
+  desktop:
+    docker:
+      - image: cimg/node:22.12.0
+    working_directory: ~/project
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - npm-v1-{{ checksum "desktop/package.json" }}
+      - run:
+          name: Install desktop dependencies
+          command: npm install --prefix desktop --no-audit --no-fund
+      - save_cache:
+          key: npm-v1-{{ checksum "desktop/package.json" }}
+          paths:
+            - ~/.npm
+      - run:
+          name: TypeScript check and Vite production build
+          command: npm --prefix desktop run build
+
+  android:
+    machine:
+      image: android:2026.12.1
+    resource_class: medium
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Verify Java and Android SDK tools
+          command: |
+            java -version
+            sdkmanager --version
+      - run:
+          name: Install Android compile SDK
+          command: |
+            yes | sdkmanager --licenses
+            sdkmanager --install "platforms;android-37.2" "platform-tools"
+      - restore_cache:
+          keys:
+            - gradle-v1-{{ checksum "android/build.gradle.kts" }}-{{ checksum "android/app/build.gradle.kts" }}
+            - gradle-v1-
+      - run:
+          name: Install Gradle 9.6.0
+          command: |
+            curl --fail --location --silent --show-error \
+              https://services.gradle.org/distributions/gradle-9.6.0-bin.zip \
+              --output /tmp/gradle-9.6.0-bin.zip
+            mkdir -p "$HOME/.local/gradle"
+            unzip -q -o /tmp/gradle-9.6.0-bin.zip -d "$HOME/.local/gradle"
+            echo 'export PATH="$HOME/.local/gradle/gradle-9.6.0/bin:$PATH"' >> "$BASH_ENV"
+            export PATH="$HOME/.local/gradle/gradle-9.6.0/bin:$PATH"
+            gradle --version
+      - run:
+          name: Assemble Android debug APK and run unit tests
+          command: |
+            export PATH="$HOME/.local/gradle/gradle-9.6.0/bin:$PATH"
+            gradle -p android :app:assembleDebug :app:testDebugUnitTest
+      - save_cache:
+          key: gradle-v1-{{ checksum "android/build.gradle.kts" }}-{{ checksum "android/app/build.gradle.kts" }}
+          paths:
+            - ~/.gradle/caches
+            - ~/.gradle/daemon
+            - ~/.gradle/native
+            - ~/.local/gradle
+
+  native-audio:
+    docker:
+      - image: cimg/base:current
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Install native build tools
+          command: |
+            sudo apt-get update
+            sudo apt-get install --yes cmake g++
+      - run:
+          name: Configure native DSP
+          command: cmake -S audio-engine/native -B build/audio -DCMAKE_BUILD_TYPE=Release
+      - run:
+          name: Build native DSP
+          command: cmake --build build/audio --parallel
+      - run:
+          name: Run native DSP tests
+          command: ctest --test-dir build/audio --output-on-failure
+
+workflows:
+  cinebeat-ci:
+    jobs:
+      - desktop:
+          filters:
+            branches:
+              only: /^work\/cinebeat-foundation$/
+      - android:
+          filters:
+            branches:
+              only: /^work\/cinebeat-foundation$/
+      - native-audio:
+          filters:
+            branches:
+              only: /^work\/cinebeat-foundation$/
