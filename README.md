@@ -61,7 +61,7 @@ The scaffold is not a release-ready application. Build and runtime verification 
 Versions are pinned in build files and should be upgraded only after compatibility validation:
 
 - Android Gradle Plugin 9.5.3, Gradle 9.6.0, Kotlin 2.4.10, Compose BOM 2026.12.00.
-- Android compile/target SDK 36; minimum SDK 26.
+- Android compile SDK 37.2 (Android 17 QPR2), target SDK 36; minimum SDK 26.
 - Desktop React 19.3.0, Vite 8.4.4, TypeScript 5.9.3, Node.js 22.12+.
 - Native DSP: C++17 and CMake 3.20+.
 
