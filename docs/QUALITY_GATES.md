@@ -2,33 +2,34 @@
 
 ## Required workflow
 
-Every change follows:
+Every change follows DIAGNOSIS → PATCH → TEST → VERIFY.
 
-1. **DIAGNOSIS** — inspect current code, dependencies, platform constraints, and failure modes.
-2. **PATCH** — make the smallest coherent change with explicit boundaries.
-3. **TEST** — run focused unit/integration checks and relevant static analysis.
-4. **VERIFY** — inspect the final diff, confirm behavior, and report exact evidence.
+Never report a command as passed unless it was executed and its result inspected. Use NOT_RUN for checks that have not been executed.
 
-Never report a command as passed unless it was executed and its result inspected. Use **NOT_RUN** for checks that have not been executed.
+## Mandatory testing-lab rule
 
-## Twelve testing labs
+Every required test category must have a real repository laboratory before the test is considered planned or executed. A lab consists of:
+- a dedicated directory and README describing scope, prerequisites, inputs, expected outcomes, and pass/fail criteria;
+- deterministic fixtures, or a documented reason why fixtures cannot yet exist;
+- executable test entrypoints and a reproducible command;
+- a GitHub Actions and/or CircleCI job when the environment supports automation;
+- retained CI logs/artifacts or explicitly recorded NOT_RUN status;
+- clear separation between unit tests, mocks/simulators, and real device/provider integration.
 
-The detailed test matrix and fixtures will be added as the corresponding subsystems become executable. The intended coverage is:
+When the production subsystem does not exist, create the lab scaffold immediately and mark it scaffolded. Do not mark scaffolding as product test coverage or as passing. External services, paid accounts, proprietary hardware, or provider approvals must never become mandatory costs for CINEBEAT testing. Use deterministic fakes and simulators for baseline CI, and label real integration tests separately.
 
-1. Repository/build reproducibility and dependency integrity.
-2. Project schema validation, migration, and round-trip compatibility.
-3. Database persistence, transaction behavior, and recovery.
-4. Media import, permissions, malformed metadata, and unsupported formats.
-5. Playback lifecycle, interruptions, and resource cleanup.
-6. DSP correctness: waveform, BPM, beats, sections, and dynamics.
-7. Timeline editing, ordering, trim boundaries, and undo/redo.
-8. Lyrics timing, manual correction, and optional ASR behavior.
-9. Template, transition, effect, and color parameter validation.
-10. Render output integrity, codec/resolution capability, and cancellation.
-11. Offline operation, low-storage behavior, memory pressure, and crash recovery.
-12. Security, accessibility, performance, and cross-platform project compatibility.
+Canonical inventory: [tests/labs/README.md](../tests/labs/README.md) and [manifest.json](../tests/labs/manifest.json). Validate it from repository root:
 
-Each lab must define test inputs, expected outcomes, supported environments, pass/fail criteria, and retained evidence before being marked complete.
+```sh
+python3 tests/labs/validate_manifest.py
+```
+
+## Current twelve testing labs
+
+- Partial executable coverage: repository/build, contracts/schema, native DSP.
+- Scaffolded product coverage: database persistence, media import, playback lifecycle, timeline editing, lyrics timing, visual effects, render output, offline/resource recovery, and security/accessibility/performance/platform compatibility.
+
+A scaffolded lab is an explicit gap, not a successful test.
 
 ## Security requirements
 

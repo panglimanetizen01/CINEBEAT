@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "repository": "panglimanetizen01/CINEBEAT",
+  "updatedAt": "2026-12-17",
+  "statusDefinitions": {
+    "partial": "At least one executable test entrypoint exists; documented scope remains uncovered.",
+    "scaffolded": "Lab directory and scope exist, but no executable product test entrypoint exists yet."
+  },
+  "labs": [
+    {
+      "id": "LAB-01",
+      "slug": "repository-build",
+      "title": "Repository build and dependency integrity",
+      "status": "partial",
+      "scope": "Repository build and dependency integrity test scope for CINEBEAT.",
+      "entrypoints": [
+        ".github/workflows/ci.yml",
+        ".circleci/config.yml"
+      ],
+      "ciJobs": [
+        "GitHub Actions and CircleCI; see workflow files for exact job mapping"
+      ],
+      "knownGaps": [
+        "CI currently builds Desktop, Android and Native DSP; dependency lockfile/reproducibility audit and supply-chain attestation remain incomplete."
+      ]
+    },
+    {
+      "id": "LAB-02",
+      "slug": "contracts-and-project-format",
+      "title": "Contracts, schemas and project-format compatibility",
+      "status": "partial",
+      "scope": "Contracts, schemas and project-format compatibility test scope for CINEBEAT.",
+      "entrypoints": [
+        "tests/publishing_contract_v1_test.py",
+        "tests/publishing_preflight_engine_test.mjs"
+      ],
+      "ciJobs": [
+        "GitHub Actions and CircleCI; see workflow files for exact job mapping"
+      ],
+      "knownGaps": [
+        "Publishing Contract v1 and preflight tests exist. Project Format v1 parser, migrations and cross-version round-trip tests are NOT_IMPLEMENTED."
+      ]
+    },
+    {
+      "id": "LAB-03",
+      "slug": "database-persistence",
+      "title": "Database persistence and recovery",
+      "status": "scaffolded",
+      "scope": "Database persistence and recovery test scope for CINEBEAT.",
+      "entrypoints": [],
+      "ciJobs": [],
+      "knownGaps": [
+        "No production database or persistence adapter exists yet. Add transaction, corruption, migration and backup/restore tests with the storage implementation."
+      ]
+    },
+    {
+      "id": "LAB-04",
+      "slug": "media-import",
+      "title": "Media import and file-boundary validation",
+      "status": "scaffolded",
+      "scope": "Media import and file-boundary validation test scope for CINEBEAT.",
+      "entrypoints": [],
+      "ciJobs": [],
+      "knownGaps": [
+        "Desktop selects a local audio file but does not import or decode it. Parser sandbox, hostile-file fixtures and format validation are NOT_IMPLEMENTED."
+      ]
+    },
+    {
+      "id": "LAB-05",
+      "slug": "playback-lifecycle",
+      "title": "Playback lifecycle and resource management",
+      "status": "scaffolded",
+      "scope": "Playback lifecycle and resource management test scope for CINEBEAT.",
+      "entrypoints": [],
+      "ciJobs": [],
+      "knownGaps": [
+        "Playback engine, audio focus, interruptions and platform lifecycle integration are NOT_IMPLEMENTED."
+      ]
+    },
+    {
+      "id": "LAB-06",
+      "slug": "native-dsp",
+      "title": "Native DSP correctness and numerical stability",
+      "status": "partial",
+      "scope": "Native DSP correctness and numerical stability test scope for CINEBEAT.",
+      "entrypoints": [
+        "audio-engine/native/CMakeLists.txt",
+        "audio-engine/native/tests/audio_dsp_test.cpp"
+      ],
+      "ciJobs": [
+        "GitHub Actions and CircleCI; see workflow files for exact job mapping"
+      ],
+      "knownGaps": [
+        "Native DSP CTest exists. BPM/beat/section golden corpus, fuzzing and ARM performance/tolerance coverage remain incomplete."
+      ]
+    },
+    {
+      "id": "LAB-07",
+      "slug": "timeline-editing",
+      "title": "Timeline editing and edit-history invariants",
+      "status": "scaffolded",
+      "scope": "Timeline editing and edit-history invariants test scope for CINEBEAT.",
+      "entrypoints": [],
+      "ciJobs": [],
+      "knownGaps": [
+        "Timeline domain model, clip trim boundaries, snapping, undo/redo and serialization are NOT_IMPLEMENTED."
+      ]
+    },
+    {
+      "id": "LAB-08",
+      "slug": "lyrics-timing",
+      "title": "Lyrics timing and synchronization",
+      "status": "scaffolded",
+      "scope": "Lyrics timing and synchronization test scope for CINEBEAT.",
+      "entrypoints": [],
+      "ciJobs": [],
+      "knownGaps": [
+        "Lyrics timing, manual correction and optional ASR adapter are NOT_IMPLEMENTED. No external paid service may be mandatory."
+      ]
+    },
+    {
+      "id": "LAB-09",
+      "slug": "visual-effects",
+      "title": "Templates, transitions and visual-effect parameters",
+      "status": "scaffolded",
+      "scope": "Templates, transitions and visual-effect parameters test scope for CINEBEAT.",
+      "entrypoints": [],
+      "ciJobs": [],
+      "knownGaps": [
+        "Template renderer, transition engine, effect parameter validation and GPU/software fallback tests are NOT_IMPLEMENTED."
+      ]
+    },
+    {
+      "id": "LAB-10",
+      "slug": "render-output",
+      "title": "Render output integrity and cancellation",
+      "status": "scaffolded",
+      "scope": "Render output integrity and cancellation test scope for CINEBEAT.",
+      "entrypoints": [],
+      "ciJobs": [],
+      "knownGaps": [
+        "Production render pipeline, codec/container validation, A/V sync and export playback tests are NOT_IMPLEMENTED."
+      ]
+    },
+    {
+      "id": "LAB-11",
+      "slug": "offline-resource-recovery",
+      "title": "Offline operation, resource pressure and crash recovery",
+      "status": "scaffolded",
+      "scope": "Offline operation, resource pressure and crash recovery test scope for CINEBEAT.",
+      "entrypoints": [],
+      "ciJobs": [],
+      "knownGaps": [
+        "Offline workflows, low-storage handling, memory pressure and interrupted-render recovery are NOT_IMPLEMENTED."
+      ]
+    },
+    {
+      "id": "LAB-12",
+      "slug": "security-accessibility-performance",
+      "title": "Security, accessibility, performance and platform compatibility",
+      "status": "scaffolded",
+      "scope": "Security, accessibility, performance and platform compatibility test scope for CINEBEAT.",
+      "entrypoints": [],
+      "ciJobs": [],
+      "knownGaps": [
+        "Automated security, accessibility, performance baselines and Android/Desktop project interchange suites are NOT_IMPLEMENTED."
+      ]
+    }
+  ]
+}

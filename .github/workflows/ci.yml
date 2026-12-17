@@ -17,6 +17,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test-lab-catalog:
+    name: Validate test laboratory inventory
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate all twelve test labs and executable entrypoints
+        run: python3 tests/labs/validate_manifest.py
+
   publishing-contract:
     name: Publishing contract v1 tests
     runs-on: ubuntu-latest
