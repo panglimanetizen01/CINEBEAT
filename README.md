@@ -49,7 +49,7 @@ Implemented scaffold:
 - LAB-01 through LAB-12 test plans and initial CI workflow.
 
 Not implemented yet:
-- Android media import/playback and Room persistence.
+- Android media import/playback and media-asset persistence; Room v1 project persistence is implemented with fail-closed document validation, but its emulator instrumentation result on the current commit is still pending.
 - Audio decoding, BPM/beat/section analysis, and Android JNI integration.
 - Whisper.cpp native integration and model management.
 - Functional timeline, template rendering, transitions, and effects.
