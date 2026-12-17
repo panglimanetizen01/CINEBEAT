@@ -1,6 +1,6 @@
 # LAB-03 — Database persistence and recovery
 
-**Status:** `partial` · **Product implementation:** `implemented; emulator instrumentation failed before test execution`
+**Status:** `partial` · **Product implementation:** `implemented; JUnit instrumentation test-class initialization defect fixed, exact-commit rerun pending`
 
 ## Purpose
 
@@ -75,3 +75,19 @@ Do not use `fallbackToDestructiveMigration` or silently discard user projects.
 ## Promotion criteria
 
 The exported Room v1 schema has been inspected and committed. Keep this lab `partial` until emulator instrumentation executes on a compatible device and its JUnit results pass. Promote further only after backup/restore and device recovery requirements are implemented and tested; migration tests become applicable when a prior released schema exists.
+
+
+## CI result — GitHub Actions run #221
+
+Run [#221](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50112196588) on commit `723ce23800adc06033bfb2377a9dd60e6f1f9c3c` completed FAILURE. The Android assemble/unit/interchange step passed, the KVM permission step passed, and the API 36 emulator booted. The connected instrumentation command ran but JUnit rejected the test class before executing assertions:
+
+```text
+InvalidTestClassError:
+Method mismatchedDatabaseMetadataFailsClosed() should be void
+```
+
+Cause: `mismatchedDatabaseMetadataFailsClosed()` was expression-bodied and its final generic `assertThrows` expression caused a non-void JVM method. The method is now block-bodied and calls `runBlocking` inside the body so JUnit receives a void-returning test method. This patch addresses test discovery/initialization only; it does not establish that the Room assertions pass.
+
+Artifact `android-unit-test-reports` (ID `17144615433`, SHA-256 `8ca1e8bed67b93c0ec4bd64cd51ab4377ec2781a5076a53586ecb4ec0a49f3c9`) confirms one instrumentation initialization error and zero executed Room assertions. The five JVM suites passed 31 tests with zero failures. CircleCI reported all six commit contexts SUCCESS, but its Android job runs assemble and JVM unit tests only; it does not run this emulator instrumentation suite.
+
+LAB-03 remains `partial`. Promotion requires a rerun on the exact patched commit and a JUnit report proving all Room instrumentation tests executed and passed.

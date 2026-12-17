@@ -72,3 +72,19 @@ Establish baselines on representative low-, mid-, and high-tier devices before s
 ## Release gate
 
 A release candidate requires passing CI, documented manual test evidence, dependency/license review, known-issues disclosure, and verified export playback. Unsupported hardware or formats must fail safely with actionable feedback.
+
+
+## Observed failure — GitHub Actions run #221
+
+GitHub Actions run [#221](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50112196588) on commit `723ce23800adc06033bfb2377a9dd60e6f1f9c3c` completed with FAILURE. The Android assemble/unit/interchange step passed; the KVM permission step passed; the API 36 emulator booted; and `:app:connectedDebugAndroidTest` was invoked. The Room instrumentation runner then failed during JUnit test-class initialization, before any test assertion executed:
+
+```text
+InvalidTestClassError:
+Method mismatchedDatabaseMetadataFailsClosed() should be void
+```
+
+The Kotlin test method used an expression body whose final expression was generic `assertThrows`, causing the generated JVM method to return the exception rather than `void`. The test was changed to a block-bodied method that invokes `runBlocking` internally, ensuring the JUnit 4 test method returns Unit/void. This is a test declaration defect, not a Room repository assertion failure or emulator provisioning failure.
+
+The run #221 artifact (`android-unit-test-reports`, artifact ID `17144615433`, SHA-256 `8ca1e8bed67b93c0ec4bd64cd51ab4377ec2781a5076a53586ecb4ec0a49f3c9`) contains one instrumentation initialization error and no executed Room assertions. Its five JVM suites passed 31 tests with zero failures. CircleCI statuses on this commit reported all six contexts SUCCESS, but CircleCI does not run emulator-backed Room instrumentation; that green status does not override the GitHub Actions instrumentation failure.
+
+The test declaration fix is included in the next commit. LAB-03 remains `partial` until a CI run on the exact patched commit executes the Room test methods and the JUnit report records passing assertions.
