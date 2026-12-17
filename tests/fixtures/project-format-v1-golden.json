@@ -79,6 +79,22 @@
           "tracks": []
         }
       }
+    },
+    {
+      "id": "sample-rate-above-32-bit",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "project-wide-sample-rate",
+        "name": "Wide integer sample rate",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "audio": {
+          "sampleRateHz": 2147483648
+        },
+        "timeline": {
+          "durationMs": 0,
+          "tracks": []
+        }
+      }
     }
   ],
   "invalid": [
