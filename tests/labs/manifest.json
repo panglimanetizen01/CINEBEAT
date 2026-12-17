@@ -15,13 +15,14 @@
       "scope": "Repository build and dependency integrity test scope for CINEBEAT.",
       "entrypoints": [
         ".github/workflows/ci.yml",
-        ".circleci/config.yml"
+        ".circleci/config.yml",
+        ".github/workflows/lab01-bootstrap-artifacts.yml"
       ],
       "ciJobs": [
         "GitHub Actions and CircleCI; see workflow files for exact job mapping"
       ],
       "knownGaps": [
-        "Android Gradle Wrapper launcher scripts/JAR are absent; CI provisions pinned Gradle 9.6.0 directly.",
+        "Generated Gradle Wrapper scripts/JAR and npm lockfile are not yet committed; hosted bootstrap workflow has generated npm lock metadata but wrapper generation is still under verification.",
         "Desktop package-lock.json is absent; package.json pins direct versions but CI uses npm install, so transitive dependency resolution is not locked.",
         "Clean-room reproducibility, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation remain incomplete."
       ]
