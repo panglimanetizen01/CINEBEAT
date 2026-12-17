@@ -77,6 +77,22 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 - [ ] Select and add the root open-source project license.
 - [ ] Release artifacts, checksums, changelog, and reproducible build notes.
 
+## Phase 8 — Multi-platform publishing (planned)
+
+- [ ] Define a versioned publishing job and per-platform result contract.
+- [ ] Define secure account linking, OAuth consent, token refresh/revocation, and account ownership boundaries.
+- [ ] Implement a platform capability registry and per-target media/metadata preflight.
+- [ ] Implement durable publish queue, idempotency, retries, cancellation, and per-platform status tracking.
+- [ ] Add YouTube Data API upload adapter.
+- [ ] Add TikTok Content Posting API adapter; complete required developer audit before public Direct Post.
+- [ ] Add Instagram professional-account publishing adapter using the approved Meta API and permissions.
+- [ ] Add Facebook Page video/Reels publishing adapter using approved Page permissions.
+- [ ] Define Spotify audio delivery via an authorized music distributor/partner; do not assume a public Spotify consumer upload API exists.
+- [ ] Support Spotify music-video delivery through an authorized distributor, or a documented Spotify for Artists handoff where direct upload is available to the artist.
+- [ ] Generate platform-specific exports, captions, thumbnails, and metadata without destructive edits to the master render.
+- [ ] Add mocked contract tests, provider sandbox tests, failure/retry tests, token-security tests, and end-to-end publishing evidence.
+- [ ] Document platform approvals, quotas, account eligibility, media restrictions, rights/consent checks, and operational costs.
+
 ## Definition of done
 
 A feature is done only when implementation, automated tests, relevant manual validation, error states, and documentation are present. A checkbox is not complete based on a plan or code draft alone.
