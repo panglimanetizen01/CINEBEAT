@@ -52,7 +52,7 @@ class AndroidAudioDecoderValidatorTest {
         val file = createAacFixture(context)
         try {
             val originalLength = file.length()
-            file.setLength((originalLength / 2L).coerceAtLeast(1L))
+            java.io.RandomAccessFile(file, "rw").use { it.setLength((originalLength / 2L).coerceAtLeast(1L)) }
             assertThrows(AudioMediaValidationException::class.java) {
                 AndroidAudioDecoderValidator().validate(file)
             }

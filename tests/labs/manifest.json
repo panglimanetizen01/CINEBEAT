@@ -119,6 +119,7 @@
         "GitHub Actions Android job: :app:testDebugUnitTest and connectedDebugAndroidTest on API 36 Google APIs emulator"
       ],
       "knownGaps": [
+        "Exact HEAD 00de03c GitHub Actions run #257 failed while compiling AndroidAudioDecoderValidatorTest: java.io.File.setLength is unresolved; CircleCI's six contexts passed but do not cover instrumentation. Fix with RandomAccessFile and require exact-commit emulator CI before promotion.",
         "Decoder validation now drains the selected audio track through output EOS with a five-minute deadline; valid/truncated stream and timeout instrumentation cases are implemented but exact-commit execution is NOT_VERIFIED; malformed/hostile media corpus remains NOT_IMPLEMENTED. Run #249 exposed a JUnit test-method return-type defect; corrected in commit f60e89f and awaiting exact-commit CI.",
         "Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED. Provider-reported size may be unknown; actual copied bytes are bounded by an explicit caller-supplied maximum.",
         "Initial Android SAF audio picker and ProjectAudioImportCoordinator are implemented; exact-commit CI and manual provider/device validation remain pending.",

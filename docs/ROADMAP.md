@@ -142,3 +142,12 @@ A feature is done only when implementation, automated tests, relevant manual val
 - URI policy: provider URI is transient and not persisted; no SAF permission grant is retained under accepted Strategy B.
 - Size policy: no fixed product-wide size ceiling is introduced; copy remains fixed-buffer streaming and device storage is the practical limit.
 - Remaining gates: exact-commit CI after the JUnit test-method correction, full-stream success/truncation fixtures, manual provider/device validation, user-visible progress, malformed-media fixtures, and low-storage/process-death recovery.
+
+
+## Exact-HEAD Android instrumentation compile failure — 2026-12-18
+
+GitHub Actions run [#257](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50135205112) on `00de03ca5021edce7939c0d341a82f1abea594a9` completed FAILURE. Android assemble, JVM unit tests, and Android/Desktop interchange completed successfully; the emulator booted and the connected instrumentation step started. Compilation then failed at `AndroidAudioDecoderValidatorTest.kt:55:18` with `Unresolved reference 'setLength'`. The test attempted to call `setLength` on `java.io.File`, which has no such method. This is an instrumentation test-source compilation defect; no connected instrumentation assertions ran on this SHA. Desktop, Native DSP, Publishing Contract v1, and Test Lab Catalog jobs passed.
+
+CircleCI commit statuses for this exact SHA report all six contexts SUCCESS (publishing-contract, test-lab-catalog, desktop, android, native-audio, project-interchange-verify). CircleCI Android runs assemble plus JVM unit tests and does not compile/run Android instrumentation sources; its green status does not contradict the GitHub Actions failure.
+
+The focused correction uses `java.io.RandomAccessFile(file, "rw").use { it.setLength(...) }` to truncate the fixture through the API that owns the file-length mutation. Re-run exact-commit GitHub Actions to validate instrumentation compilation and execute the valid AAC, truncated-container, and timeout cases. LAB-04 remains partial; malformed/hostile media corpus, manual SAF provider/device validation, and low-storage/process-death recovery remain open.
