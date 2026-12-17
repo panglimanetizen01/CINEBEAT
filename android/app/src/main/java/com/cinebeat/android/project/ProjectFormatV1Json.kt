@@ -230,7 +230,7 @@ object ProjectFormatV1Json {
     }
 
     private inline fun <reified T : Enum<T>> enumValue(value: String, path: String): T =
-        enumValues<T>().firstOrNull { it.name.equals(value, ignoreCase = true) }
+        enumValues<T>().firstOrNull { it.name.lowercase() == value }
             ?: throw ProjectFormatException("$path has an unsupported value: $value")
 }
 
