@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: cinebeat-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: cinebeat-ci-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   desktop:
