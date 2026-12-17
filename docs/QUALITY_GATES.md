@@ -45,6 +45,10 @@ Consequences:
 - Room instrumentation is verified only by inspecting the GitHub Actions emulator step and its JUnit/report artifacts for the exact commit.
 - Report build/unit-test, interchange, and instrumentation results separately. Never collapse these different scopes into one generic "Android tests passed" claim.
 
+## LAB-04 media metadata validation
+
+The Android JVM test suite includes deterministic checks for the initial media-import metadata policy. These tests validate a provider-supplied content URI, display name, declared MIME type, and caller-supplied size ceiling. They do not inspect media bytes, exercise a real document provider, validate decoder behavior, or prove persisted URI permission recovery. Report this scope as metadata-policy coverage only; SAF/provider and decoder integration remain separate acceptance gates.
+
 ## Security requirements
 
 - Validate all external inputs at boundaries.
