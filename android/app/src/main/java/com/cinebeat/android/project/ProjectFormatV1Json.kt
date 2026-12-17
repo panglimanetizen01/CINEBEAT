@@ -119,7 +119,7 @@ object ProjectFormatV1Json {
                     analysis.confidence?.let { addProperty("confidence", it) }
                     analysis.beatTimesMs?.let { beats ->
                         add("beatTimesMs", com.google.gson.JsonArray().apply {
-                            beats.forEach(::add)
+                            beats.forEach { add(it) }
                         })
                     }
                 })
