@@ -1,6 +1,6 @@
 # LAB-03 — Database persistence and recovery
 
-**Status:** `partial` · **Product implementation:** `Room v2 and media reference lifecycle implemented; migration/instrumentation verification pending`
+**Status:** `partial` · **Product implementation:** `Room v2 and media reference lifecycle implemented; migration and exact-HEAD instrumentation verified; backup/restore and real-device recovery remain open`
 
 ## Purpose
 
@@ -74,12 +74,12 @@ Do not use `fallbackToDestructiveMigration` or silently discard user projects.
 
 - Backup/export and restore of the Room database are not implemented.
 - Media asset file import, Room-backed importer orchestration, and startup recovery wiring are implemented under LAB-04; end-to-end picker UI and device recovery validation remain open.
-- The v1-to-v2 migration test is implemented in instrumentation source; its execution and exported schema v2 remain pending exact-commit CI evidence.
+- The v1-to-v2 migration test passed on exact HEAD `698fdcc5fdf535e8da5811099bee325265afc61a` in GitHub Actions run #242. The generated schema v2 from that run is byte-identical to the committed repository file (blob SHA `d2245a98a02ab125d02a7bd189ba4c1f1b6808a1`).
 - Real-device long-duration, low-storage, process-death, and database-corruption recovery validation remains open.
 
 ## Promotion criteria
 
-The exported Room v1 schema has been inspected and committed. Keep this lab `partial` until the new v1-to-v2 migration and reference-lifecycle instrumentation tests execute and pass on the exact current commit. Promote further only after backup/restore and device recovery requirements are implemented and tested; migration tests become applicable when a prior released schema exists.
+The exported Room v1 schema has been inspected and committed. The exact-HEAD v1-to-v2 migration and reference-lifecycle instrumentation tests passed in run #242. Keep this lab `partial` until backup/restore and real-device process-death, low-storage, long-duration, and corruption-recovery requirements are implemented and tested.
 
 
 ## CI result — GitHub Actions run #221
@@ -100,3 +100,8 @@ LAB-03 remains `partial`. Promotion requires a rerun on the exact patched commit
 ## CI result — GitHub Actions run #236
 
 Run [#236](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50122150021) on commit `363c194ceaf5efd4e575194f4950921c496cb806` completed FAILURE. Android assemble, JVM unit tests, and Desktop-to-Android interchange passed. The emulator started and the instrumentation step reached `:app:compileDebugAndroidTestKotlin`, which failed before Room assertions executed. The compiler diagnostic points to the heterogeneous SQLite bind-argument `arrayOf(...)` in the v1-to-v2 migration fixture: Kotlin inferred an intersection type for the reified array element type. The fixture now supplies the explicit Java-compatible element type `Array<Any?>` via `arrayOf<Any?>(...)`. This is a test-compilation correction, not a migration or runtime pass. Re-run on the new exact commit and inspect generated schema v2 plus JUnit results before changing LAB-03 status.
+
+
+## Exact-HEAD verification — GitHub Actions run #242
+
+Run [#242](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50126084359) on `698fdcc5fdf535e8da5811099bee325265afc61a` completed SUCCESS. The Android job passed assemble, JVM unit tests, Desktop/Android interchange, and API 36 connected instrumentation. The JUnit artifact (ID `17150253765`) records 19/19 `RoomProjectRepositoryTest` cases, including `migrationFromV1PreservesProjectRowsAndCanonicalJson`, with zero failures/errors/skips. The three additional instrumentation tests also passed. The same artifact contains generated Room schema v2; its Git blob SHA matches the committed schema file exactly: `d2245a98a02ab125d02a7bd189ba4c1f1b6808a1`. CircleCI Android passed its assemble/JVM scope but does not run emulator instrumentation. LAB-03 remains `partial` for backup/restore and real-device recovery scope.

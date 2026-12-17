@@ -22,7 +22,7 @@
         "GitHub Actions and CircleCI; see workflow files for exact job mapping"
       ],
       "knownGaps": [
-        "GitHub Actions and CircleCI have been updated to consume the committed Gradle Wrapper and npm lockfile; the migration is not verified until both providers pass on the exact same final commit.",
+        "GitHub Actions and CircleCI both passed on exact HEAD 698fdcc5fdf535e8da5811099bee325265afc61a (GitHub Actions 5/5 jobs; CircleCI 6/6 contexts). Clean-room reproducibility, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation remain incomplete.",
         "Clean-room reproducibility, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation remain incomplete."
       ]
     },
@@ -80,10 +80,10 @@
         "GitHub Actions Android job: connectedDebugAndroidTest on API 36 Google APIs emulator"
       ],
       "knownGaps": [
-        "Room schema v2 adds media_assets and project_asset_links through a non-destructive v1-to-v2 migration. The migration instrumentation test and generated schema v2 require exact-commit CI verification.",
+        "Room v1-to-v2 migration instrumentation and generated schema v2 were verified on exact HEAD 698fdcc5fdf535e8da5811099bee325265afc61a by GitHub Actions run #242; generated schema is byte-identical to the committed file.",
         "Database backup/export and restore are not implemented.",
-        "Real-device process-death, low-storage, long-duration and database-corruption recovery validation remains open; Room media cleanup recovery is wired at application startup.",
-        "Historical GitHub Actions run #224 on 18288a53 completed SUCCESS: 8 Room instrumentation tests and 31 JVM tests passed with zero failures. This validates the pre-v2 repository/JUnit fix only, not Room v2."
+        "Real-device process-death, low-storage, long-duration, database-corruption recovery validation, and database backup/export/restore remain open; Room media cleanup recovery is wired at application startup.",
+        "GitHub Actions run #242 on 698fdcc5fdf535e8da5811099bee325265afc61a completed SUCCESS: 19 Room instrumentation tests and 38 JVM tests passed; all connected instrumentation suites passed 23/23. Schema v2 artifact matches committed schema."
       ]
     },
     {
@@ -114,7 +114,7 @@
         "GitHub Actions Android job: :app:testDebugUnitTest and connectedDebugAndroidTest on API 36 Google APIs emulator"
       ],
       "knownGaps": [
-        "SAF picker UI is NOT_IMPLEMENTED; Room-backed importer state transitions, project-scoped links, migration, cleanup state transitions, and startup recovery have instrumentation coverage awaiting exact-commit CI.",
+        "SAF picker UI is NOT_IMPLEMENTED; Room-backed importer state transitions, project-scoped links, migration, cleanup state transitions, and startup recovery passed exact-HEAD instrumentation in GitHub Actions run #242.",
         "Decoder validation currently probes for one non-empty decoded output buffer within a bounded budget; complete-file validation and malformed/hostile media fixtures remain NOT_IMPLEMENTED.",
         "Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED. Provider-reported size may be unknown; actual copied bytes are bounded by an explicit caller-supplied maximum."
       ]

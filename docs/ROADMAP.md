@@ -17,11 +17,11 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 
 - [x] Minimal Kotlin / Jetpack Compose application entry screen.
 - [ ] Navigation, app theme, adaptive layouts, and accessibility baseline.
-- [x] Initial Room v1 database, canonical Project Format v1 repository, exported schema configuration, and fail-closed corrupt-record handling; future schema migrations remain gated on the first database version change.
+- [x] Initial Room v1 database, canonical Project Format v1 repository, Room v2 media registry/project-scoped links, exported schema history, and non-destructive `MIGRATION_1_2`; exact-HEAD GitHub Actions run #242 passed the v1-to-v2 migration instrumentation test and its generated schema v2 matches the committed file byte-for-byte.
 - [ ] SAF document picker UI wired to a selected project-scoped asset reference; the Android content-URI importer boundary exists, but user-facing selection and import progress/error states are not connected.
-- [ ] Complete Android media import: bounded app-private copy, metadata policy, Room v2 media registry/project-scoped links, importer state machine, initial platform-decoder probe, and startup cleanup recovery exist in source. Remaining gates: SAF picker UI, full-stream decoder validation, malformed/hostile media fixtures, low-storage/process-death recovery tests, generated Room schema v2, and exact-commit instrumentation evidence. Strategy B intentionally does not retain persisted SAF URI grants.
+- [ ] Complete Android media import: bounded app-private copy, metadata policy, Room v2 media registry/project-scoped links, importer state machine, initial platform-decoder probe, and startup cleanup recovery are implemented. GitHub Actions run #242 on exact HEAD passed 23 connected instrumentation tests (19 Room, 3 private-store, 1 decoder-probe) and confirmed generated schema v2 parity. Remaining gates: SAF picker UI, full-stream decoder validation, malformed/hostile media fixtures, low-storage/process-death recovery tests, and real-device/provider validation. Strategy B intentionally does not retain persisted SAF URI grants.
 - [ ] Media3 playback with lifecycle-safe resource handling.
-- [ ] Project create/open/rename/delete and recovery behavior.
+- [ ] Project create/open/rename/delete UI and recovery behavior; Room repository persistence/list/find/delete primitives exist, but the user-facing project lifecycle and selected-project boundary are not wired into MainActivity.
 
 ## Phase 2 — Audio analysis
 
@@ -112,3 +112,12 @@ A feature is done only when implementation, automated tests, relevant manual val
 - [ ] Add physical Android-device/Desktop runtime file handoff coverage.
 
 - [ ] Define and implement legacy migration only when a prior persisted schema is identified; unknown versions currently fail closed.
+
+
+## Exact-commit verification checkpoint — 2026-12-18
+
+- Working branch `work/cinebeat-foundation`, HEAD `698fdcc5fdf535e8da5811099bee325265afc61a`, 286 commits ahead of `main`, 0 behind.
+- GitHub Actions run [#242](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50126084359): 5/5 jobs SUCCESS. Android assemble/JVM tests, Desktop/Android interchange, and API 36 Room instrumentation completed successfully.
+- CircleCI workflow [2fece1b9-fed3-4531-8895-d8b38ff25f88](https://app.circleci.com/workflow/2fece1b9-fed3-4531-8895-d8b38ff25f88): 6/6 status contexts SUCCESS (test-lab-catalog, publishing-contract, desktop, android, native-audio, project-interchange-verify). CircleCI Android does not run emulator instrumentation; that evidence is supplied by GitHub Actions.
+- Android artifact ID `17150253765`: 38 JVM tests and 23 connected instrumentation tests passed with zero failures/errors/skips. Room v1-to-v2 migration passed. Generated schema v2 matches the committed Git blob byte-for-byte (blob SHA `d2245a98a02ab125d02a7bd189ba4c1f1b6808a1`).
+- The Room migration/schema validation gate is complete for this exact HEAD. LAB-03 and LAB-04 remain partial for their other documented gaps. Next dependency: implement a user-facing project create/open/select lifecycle before connecting the SAF picker to a valid project-scoped asset reference.
