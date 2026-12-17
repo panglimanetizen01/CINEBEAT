@@ -47,3 +47,11 @@ test("malformed JSON is rejected with a typed error", () => {
 test("unknown future schema versions fail closed", () => {
   assert.throws(() => migrateProjectToV1({ schemaVersion: 99 }), UnsupportedProjectVersionError);
 });
+
+test("serializer validates untrusted in-memory project objects", () => {
+  const invalid = {
+    ...golden.valid[0].project,
+    analysis: { bpm: 0 },
+  };
+  assert.throws(() => serializeProjectV1(invalid), ProjectFormatError);
+});
