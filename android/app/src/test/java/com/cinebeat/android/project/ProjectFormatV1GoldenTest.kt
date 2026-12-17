@@ -23,7 +23,13 @@ class ProjectFormatV1GoldenTest {
             assertTrue(project.projectId.isNotBlank())
             assertTrue(project.name.isNotBlank())
             val encoded = ProjectFormatV1Json.encode(project)
-            assertEquals(project, ProjectFormatV1Json.decode(encoded))
+            val roundTripped = ProjectFormatV1Json.decode(encoded)
+            assertEquals(
+                "Model round-trip differs for shared vector ${item.get("id").asString}; " +
+                    "expected=${project}; actual=${roundTripped}",
+                project,
+                roundTripped,
+            )
             val expectedJson = item.getAsJsonObject("project")
             val actualJson = JsonParser.parseString(encoded).asJsonObject
             assertEquals(
