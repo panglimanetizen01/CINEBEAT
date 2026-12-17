@@ -88,7 +88,7 @@ Android (with JDK 17 and Gradle 9.6.0 installed):
 gradle -p android :app:assembleDebug :app:testDebugUnitTest
 ```
 
-CI evidence (baseline commit `1060bce8d713489bb8c3b7dc0c428b429da60d14`, 2026-12-17): CircleCI reported **SUCCESS** for Android, Desktop, and Native DSP (3/3 status checks); GitHub Actions run [#35](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50018659601) also completed successfully (3/3 jobs). [CircleCI workflow](https://app.circleci.com/workflow/403cb350-8569-42f9-b9b9-cb1145647c1f). This evidence applies only to that exact commit. Local execution in this session: **NOT_RUN**. Every subsequent commit requires its own CI verification.
+CI evidence (baseline commit `1060bce8d713489bb8c3b7dc0c428b429da60d14`, 2026-12-17): CircleCI reported **SUCCESS** for Android, Desktop, and Native DSP (3/3 status checks); GitHub Actions run [#35](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50018659601) also completed successfully (3/3 jobs). [CircleCI workflow](https://app.circleci.com/workflow/403cb350-8569-42f9-b9b9-cb1145647c1f). This evidence applies only to that exact commit. Additional local checks in this session: Native DSP CMake configure/build/CTest **PASS**; Draft 2020-12 schema meta-validation, the empty-project fixture, and four negative validation cases **PASS**. Full local Android and Desktop builds: **NOT_RUN** because the environment could not resolve `github.com` for repository cloning. Every subsequent commit requires its own CI verification.
 
 ## Engineering rules
 
