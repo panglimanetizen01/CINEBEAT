@@ -56,6 +56,15 @@ class RoomProjectRepository(
                 check(project.schemaVersion == schemaVersion) {
                     "Stored project schema version does not match its database metadata"
                 }
+                check(project.name == name) {
+                    "Stored project name does not match its database metadata"
+                }
+                check(toEpochMillis(project.createdAt, "createdAt") == createdAtEpochMs) {
+                    "Stored project creation time does not match its database metadata"
+                }
+                check(toEpochMillis(project.updatedAt ?: project.createdAt, "updatedAt") == updatedAtEpochMs) {
+                    "Stored project update time does not match its database metadata"
+                }
             }
         } catch (error: ProjectFormatException) {
             throw CorruptProjectRecordException(projectId, error)
