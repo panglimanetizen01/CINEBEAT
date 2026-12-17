@@ -1,116 +1,96 @@
 # CINEBEAT Architecture
 
-**Status:** proposed baseline; implementation decisions remain subject to validation.
+**Status:** initial implementation baseline; all integration boundaries remain subject to build and runtime validation.
 
 ## 1. Product boundaries
 
-CINEBEAT is an offline-first editor, not a cloud video-generation service. Android is the primary editing and rendering target. Desktop is a companion for project review and editing where browser capabilities permit. Both clients exchange a versioned project document and user-managed media assets.
+CINEBEAT is an offline-first editor, not a cloud video-generation service. Android is the primary editing/rendering target. Desktop is a companion for project review and editing where browser capabilities permit. Both clients exchange a versioned project document and user-managed media assets.
 
 No backend is required for core editing, analysis, persistence, or export.
 
-## 2. Logical architecture
+## 2. Repository boundaries
 
-```text
-Android app                         Desktop PWA
-Compose UI                          React + TypeScript UI
-    |                                   |
-Presentation / ViewModels            Presentation / state
-    |                                   |
-Application use cases               Application use cases
-    |                                   |
-Domain contracts  <--- project ---> Domain contracts
-    |              format             |
-Data / Room                         IndexedDB / OPFS
-    |
-Media3 playback
-    |
-Audio analysis + render adapters
-    |
-Local files / Android codecs
+- android/: Kotlin + Jetpack Compose application.
+- desktop/: React + TypeScript + Vite PWA.
+- core/project-format/: versioned project schema and compatibility rules.
+- audio-engine/native/: platform-independent C++ DSP primitives.
+- lyrics-engine/: local Whisper.cpp adapter and manual lyrics workflow.
+- template-engine/: versioned visual presets and storyboard planning.
+- transition-engine/: transition/effect timing and validation.
+- rendering-engine/: FFmpeg integration boundary and render orchestration.
+- labs/: twelve repeatable verification labs.
 
-Desktop browser media APIs and WebCodecs are capability-gated;
-they are not assumed to match Android rendering behavior.
-```
+## 3. Android
 
-## 3. Android modules
+The Android app is the native application shell. UI must not own media processing or persistence logic.
 
-The initial target is a small, maintainable Gradle build. Split modules only when a stable dependency boundary exists.
+Planned boundaries:
+- Presentation: Compose screens and lifecycle-aware state.
+- Application: user-facing use cases and orchestration.
+- Domain: project, timeline, audio, lyrics, and render contracts.
+- Data: Room persistence and Android document/media access.
+- Media: Media3 playback, native DSP JNI adapter, local ASR adapter, and render adapter.
 
-- `apps/android`: application shell, navigation, permissions, dependency composition.
-- `core/project-format`: versioned project DTOs, validation, migrations, serialization rules.
-- `core/audio-spec`: pure analysis contracts, units, confidence metadata, deterministic fixtures.
-- Future Android packages/modules: domain use cases, Room persistence, Media3 playback, DSP implementation, rendering adapter, and optional ASR adapter.
+The current app is only a Compose shell. Media3 and Room dependencies are not yet integrated.
 
-Keep domain logic independent of Android framework classes wherever practical. UI must not own media processing or persistence logic.
+## 4. Desktop
 
-## 4. Desktop modules
+The Desktop PWA is a React + TypeScript + Vite application. Browser-only APIs must sit behind adapters. IndexedDB is the initial candidate for project metadata; OPFS may be used only after support and failure behavior are verified. Browser rendering must be capability-gated and is not assumed to match Android.
 
-- `apps/desktop`: React + TypeScript PWA shell.
-- Keep browser-only APIs behind adapters.
-- Use IndexedDB for structured project state and OPFS only after browser support and failure behavior are verified.
-- Do not promise desktop rendering parity until codecs, memory limits, and browser APIs are tested on supported browsers.
+The current shell supports project-name editing, local audio file selection, template selection state, and a basic service-worker cache. It does not persist projects or decode audio yet.
 
 ## 5. Portable project format
 
-The project document must be versioned and deterministic. It should describe:
+The version 1 JSON Schema is in core/project-format/schema. It describes project identity, optional audio metadata, timeline tracks/clips, and analysis metadata.
 
-- project ID, schema version, dimensions, frame rate, and audio configuration;
-- source media references (never assume absolute paths are portable);
-- timeline tracks, clips, trims, offsets, and ordering;
-- beat/section analysis with algorithm version and confidence;
-- lyrics and timing, including manual corrections;
-- template, transition, effect, and color-grade parameters;
-- render settings and provenance.
+The schema is an initial contract, not a complete editor model. Before production use, add explicit migration rules, bounded document size/depth, strict timestamp semantics, asset-reference validation, and cross-platform golden tests.
 
-Media binaries are not embedded in the project JSON by default. A project package/export format can be designed separately with explicit size and path-safety rules.
-
-All imported project documents require schema validation, size limits, safe path handling, and migration tests. Unknown fields should be handled according to a documented forward-compatibility policy.
+Media binaries are not embedded in project JSON. Asset references must not assume absolute paths are portable. Imported documents require validation and safe path handling.
 
 ## 6. Audio analysis
 
-Implement analysis as a pipeline with explicit input/output contracts:
+The first native C++ target contains peak amplitude, RMS amplitude, and zero-crossing rate functions with finite-value handling. It is not an audio decoder or a complete audio-analysis engine.
 
-1. Decode or access supported local audio.
-2. Normalize analysis input without modifying the original file.
-3. Produce waveform/envelope data.
-4. Estimate tempo/BPM and beat candidates.
-5. Estimate structural sections and dynamics.
-6. Attach algorithm version, units, and confidence to outputs.
-7. Allow user edits to override generated results.
+Next steps:
+1. Define PCM format and channel-layout contracts.
+2. Add deterministic fixtures with known sample rates and expected outputs.
+3. Implement waveform/envelope and channel downmix policies.
+4. Implement tempo/BPM and beat candidates with confidence metadata.
+5. Add section/dynamics estimators and manual correction.
+6. Integrate native DSP into Android only through a tested JNI boundary.
 
-DSP must have deterministic test vectors. Do not present estimated BPM, beats, or sections as ground truth.
+Analysis outputs must include algorithm version, units, and confidence. Estimates must not be presented as ground truth.
 
-## 7. Playback, rendering, and media
+## 7. Lyrics and Whisper.cpp
 
-Media3 is the Android playback integration. Rendering is a separate subsystem with a replaceable adapter.
+Manual lyric entry and correction are first-class workflows. Local Whisper.cpp inference is optional and must not block editing. Pin an upstream commit before integrating; review model licenses, sizes, checksums, supported ABIs, CPU/RAM use, latency, and thermal behavior. Do not commit model weights. No audio may be uploaded.
 
-FFmpeg is a candidate rendering engine, not yet an approved bundled dependency. Before shipping it, review the exact build configuration, LGPL/GPL obligations, patent/codec implications, binary provenance, ABI coverage, and redistribution requirements. Do not use an abandoned wrapper or silently bundle incompatible binaries.
+## 8. Rendering and FFmpeg
 
-Render pipeline responsibilities:
+Rendering is separate from the UI and timeline. Convert validated editor state into an immutable render plan. Detect memory, storage, codec, encoder, and resolution support at runtime.
 
+FFmpeg is the intended rendering engine, but no binary is bundled yet. Before shipping it, review exact source revision, configure flags, LGPL/GPL obligations, codec/patent implications, ABI coverage, and redistribution. See docs/THIRD_PARTY_LICENSES.md.
+
+Render pipeline:
 - validate project and source references;
-- build a render plan independent of UI;
-- check device memory, storage, codecs, resolution, and encoder support;
+- build a deterministic render plan;
+- check capabilities and available storage;
 - render to a temporary output;
-- verify output metadata and playable structure;
-- atomically publish the completed file;
-- preserve diagnostics and clean up temporary artifacts on failure.
+- verify metadata and playable structure;
+- atomically publish output;
+- report progress/cancellation and clean up on failure.
 
-4K is a capability-gated option, never a universal promise. Provide clear failure messages and lower-resolution alternatives.
-
-## 8. Lyrics and ASR
-
-Manual lyric entry and correction are first-class workflows. Local speech recognition is optional and must not block editing. Evaluate whisper.cpp or another maintained open-source local engine only after checking model size, supported ABIs, CPU/RAM use, latency, and licenses. Models are not committed to Git.
+4K is capability-gated, never a universal promise.
 
 ## 9. Persistence and security
 
-- Android: Room/SQLite for project metadata; media access through Android's document/media APIs.
-- Desktop: IndexedDB for project metadata; browser-managed file handles only where supported.
-- Never trust filenames, metadata, archive paths, or imported project values.
-- Avoid loading full-resolution media into memory when streaming or chunked processing is possible.
-- Use bounded queues and cancellation for long-running processing.
-- Keep signing keys, local paths, personal media, model weights, and generated renders out of version control.
+- Android: Room/SQLite for project metadata; media access through platform document/media APIs.
+- Desktop: IndexedDB for metadata; browser-managed file handles only where supported.
+- Treat filenames, metadata, imported JSON, and archives as untrusted.
+- Bound file size, decoded dimensions, duration, sample counts, and work queues.
+- Avoid full-resolution media loads into memory where streaming is possible.
+- Keep secrets, personal media, model weights, and generated renders out of version control.
 
-## 10. Cross-platform compatibility
+## 10. Compatibility
 
-Define the portable project format before attempting synchronization. Version every schema and analysis algorithm. Maintain golden fixtures so Android and Desktop can verify parsing and round-trip behavior. Platform-specific render features must be represented as capabilities or documented fallbacks rather than silently discarded.
+Version the project schema and analysis algorithms. Maintain shared fixtures so Android and Desktop can verify parsing and round-trip behavior. Platform-specific render features must be represented as capabilities or documented fallbacks, never silently discarded.
