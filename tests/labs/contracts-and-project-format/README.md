@@ -25,7 +25,9 @@ This laboratory covers contracts, schemas and project-format compatibility for C
 
 ## Known gaps
 
-- Publishing Contract v1 and preflight behavior tests exist in Python, TypeScript and Kotlin. Project Format v1 parser, migrations and cross-version round-trip tests are NOT_IMPLEMENTED. Kotlin evaluator is not yet wired to production UI/registry JSON loading.
+- Project Format v1 parsing, migration rules, and Android/Desktop round-trip compatibility tests are NOT_IMPLEMENTED.
+- The Android and Desktop publishing-readiness panels are implemented as read-only views over the canonical provider registry and their platform preflight evaluators. They do not connect accounts, perform OAuth, dispatch jobs, or upload media.
+- Live account/eligibility context, dispatch, OAuth, and provider adapters remain NOT_IMPLEMENTED.
 
 ## Promotion criteria
 
