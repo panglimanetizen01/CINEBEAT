@@ -36,6 +36,15 @@ android {
         schemaDirectory("$projectDir/schemas")
     }
 
+    testOptions {
+        unitTests.all {
+            it.systemProperty(
+                "cinebeat.interchange.dir",
+                rootProject.file("../build/interchange").absolutePath,
+            )
+        }
+    }
+
     sourceSets {
         getByName("main") {
             assets.srcDir("../../core/publishing-contract/v1")
