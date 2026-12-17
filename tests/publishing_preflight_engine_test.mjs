@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   evaluateDestinationPreflight,
   evaluateDestinations,
@@ -194,4 +195,31 @@ test("invalid evaluation policy inputs are rejected", () => {
     context: context({ maxEvidenceAgeMs: 0 }),
     now: NOW,
   }), /maxEvidenceAgeMs/);
+});
+
+const checkedInRegistry = JSON.parse(readFileSync(
+  new URL("../core/publishing-contract/v1/provider-capability-registry-v1.json", import.meta.url),
+  "utf8",
+));
+
+test("checked-in provider registry keeps all six delivery routes fail-closed", () => {
+  assert.equal(checkedInRegistry.entries.length, 6);
+  for (const entry of checkedInRegistry.entries) {
+    const mediaKinds = entry.deliveryType === "spotify_audio_release"
+      ? ["audio", "cover_art"]
+      : ["video"];
+    const report = evaluateDestinationPreflight({
+      registry: checkedInRegistry,
+      destination: destination({
+        destinationId: `${entry.platform}-${entry.deliveryType}`,
+        platform: entry.platform,
+        deliveryType: entry.deliveryType,
+        mediaKinds,
+      }),
+      context: context(),
+      now: NOW,
+    });
+    assert.equal(report.status, "unverified", `${entry.platform}/${entry.deliveryType}`);
+    assert.equal(report.decision, "deny", `${entry.platform}/${entry.deliveryType}`);
+  }
 });
