@@ -234,7 +234,7 @@ The evaluator matches exactly one registry entry per platform/delivery type and 
 
 Direct delivery additionally requires an authorized destination account, satisfied provider eligibility, and network connectivity. A verified official handoff or local export returns `requires_user_action`, never `published`. Each destination is evaluated independently. A separate `assertPublishAllConfirmed` dispatch guard requires explicit job-level `publish_all` and rights confirmation; preflight readiness alone is not consent.
 
-The module performs no provider API call, OAuth flow, upload, background work, or credential handling. It adds no runtime dependency. Run deterministic tests with `cd desktop && npm test`; Desktop typecheck/build remains `cd desktop && npm run build`. Android parity, UI integration, queue, OAuth, and provider adapters remain NOT_IMPLEMENTED.
+The module performs no provider API call, OAuth flow, upload, background work, or credential handling. It adds no runtime dependency. Run deterministic tests with `cd desktop && npm test`; Desktop typecheck/build remains `cd desktop && npm run build`. Android parity, live account/eligibility context, queue, OAuth, and provider adapters remain NOT_IMPLEMENTED. A read-only Desktop panel now consumes this evaluator and the canonical registry; it does not dispatch jobs.
 
 
 ## Android preflight evaluator — parity increment
