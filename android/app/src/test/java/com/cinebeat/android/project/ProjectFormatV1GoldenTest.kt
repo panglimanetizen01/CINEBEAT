@@ -24,10 +24,13 @@ class ProjectFormatV1GoldenTest {
             assertTrue(project.name.isNotBlank())
             val encoded = ProjectFormatV1Json.encode(project)
             assertEquals(project, ProjectFormatV1Json.decode(encoded))
+            val expectedJson = item.getAsJsonObject("project")
+            val actualJson = JsonParser.parseString(encoded).asJsonObject
             assertEquals(
-                "Serialized JSON differs from shared vector ${item.get("id").asString}",
-                item.getAsJsonObject("project"),
-                JsonParser.parseString(encoded).asJsonObject,
+                "Serialized JSON differs from shared vector ${item.get("id").asString}; " +
+                    "expected=${expectedJson}; actual=${actualJson}",
+                expectedJson,
+                actualJson,
             )
         }
     }
