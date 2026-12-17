@@ -95,6 +95,12 @@ Android (with JDK 17 and Gradle 9.6.0 installed):
 gradle -p android :app:assembleDebug :app:testDebugUnitTest
 ```
 
+## CI verification
+
+The last fully verified foundation commit is [`0c5126e6cac8e4bf48cd89f7ecc5dbfb117a6168`](https://github.com/panglimanetizen01/CINEBEAT/commit/0c5126e6cac8e4bf48cd89f7ecc5dbfb117a6168): GitHub Actions [run #61](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50048303197) completed SUCCESS across all five jobs, and CircleCI reported SUCCESS for Android, Desktop, Native Audio, Publishing Contract, and Test Lab Catalog (5/5).
+
+The subsequent Desktop publishing-panel and documentation commits are newer than that verified baseline. Their CI checks are pending or not yet reported; do not infer that the new UI build has passed from run #61. Check the exact commit status before treating this increment as complete.
+
 ## Non-negotiable product cost policy
 
 CINEBEAT core functionality must not require paid subscriptions, paid API plans/keys, paid cloud compute/storage/transcoding, or paid distributors. Editing, processing, rendering, project storage, and export are local-first. Wi-Fi or mobile data is used for optional online/provider actions; the user's own connectivity charges remain external. Official platforms may impose free developer registration, OAuth, audits, account eligibility, or partner approval. Where no official no-cost route exists, CINEBEAT must disclose the limitation and provide local export/handoff where possible rather than promise unsupported automation. See [Free-only publishing policy](docs/MULTI_PLATFORM_PUBLISHING.md#non-negotiable-cost-and-connectivity-policy--approved-2026-12-17).
