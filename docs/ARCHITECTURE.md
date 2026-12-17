@@ -57,6 +57,12 @@ The schema is an initial contract, not a complete editor model. Before productio
 
 Media binaries are not embedded in project JSON. Asset references must not assume absolute paths are portable. Imported documents require validation and safe path handling.
 
+## Media import boundary
+
+Android media selection is intended to use the Storage Access Framework and content URIs; media bytes must remain outside Project Format v1 JSON. The initial Android `MediaImportPolicy` validates provider metadata before registration: content URI authority, display-name boundaries, an explicit audio MIME allowlist, and a caller-supplied positive size ceiling.
+
+This policy is deliberately metadata-only. A document provider's MIME type and reported size do not prove the actual encoded format or safe decoder behavior. Do not treat a successful metadata check as successful media decoding. The SAF picker, persisted URI permission grants, durable media asset registry, decoder-level validation, and Desktop asset adapter remain unimplemented. Keep media registry records separate from the portable project document; project JSON may reference an asset ID but must not embed media bytes or provider-specific absolute paths.
+
 ## 6. Audio analysis
 
 The first native C++ target contains peak amplitude, RMS amplitude, and zero-crossing rate functions with finite-value handling. It is not an audio decoder or a complete audio-analysis engine.
