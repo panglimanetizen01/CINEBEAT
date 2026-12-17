@@ -259,6 +259,25 @@
           ]
         }
       }
+    },
+    {
+      "id": "noncanonical-track-kind",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "timeline": {
+          "durationMs": 0,
+          "tracks": [
+            {
+              "trackId": "t",
+              "kind": "VIDEO",
+              "clips": []
+            }
+          ]
+        }
+      }
     }
   ]
 }
