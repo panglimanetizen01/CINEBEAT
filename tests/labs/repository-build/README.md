@@ -10,6 +10,7 @@ This laboratory covers repository build and dependency integrity for CINEBEAT.
 
 - `.github/workflows/ci.yml`
 - `.circleci/config.yml`
+- `.github/workflows/lab01-bootstrap-artifacts.yml` (hosted generation and artifact validation of official Gradle Wrapper files and npm lockfile)
 
 ## CI coverage
 
@@ -22,6 +23,13 @@ This laboratory covers repository build and dependency integrity for CINEBEAT.
 - Commit `e7e69e966955101e8a747527c1ec7c37de04bc5e` passed all five GitHub Actions jobs in [run #87](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50051583414).
 - The same commit passed all five CircleCI jobs: Android, Desktop, Native Audio, Publishing Contract, and Test Lab Catalog. See [CircleCI workflow](https://app.circleci.com/workflow/ad90a0ee-7e5f-41d9-87cd-2c0d9ca552a6).
 - These results validate the listed commit only; they do not validate later changes.
+
+## Hosted bootstrap laboratory
+
+- Workflow: `.github/workflows/lab01-bootstrap-artifacts.yml`.
+- Uses GitHub-hosted runners with Node 22.12.0 / npm 10.9.0 and Gradle 9.6.0 to generate the lockfile and wrapper artifacts from official tooling.
+- Artifacts are temporary (7-day retention) and must be inspected before committing. The workflow is a generator, not proof that normal CI consumes the generated files.
+- Failed bootstrap attempts are retained as evidence; only a successful run with validation and artifact upload satisfies generation.
 
 ## Known gaps
 
