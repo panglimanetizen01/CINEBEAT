@@ -243,7 +243,7 @@ Android now has a typed, provider-neutral evaluator at `android/app/src/main/jav
 
 The tests cover all six currently registered delivery families as fail-closed, missing/duplicate capabilities, unknown/paid cost, stale/future/non-HTTPS/non-official evidence, forbidden user secrets, all delivery media requirements, rights and metadata, direct-delivery prerequisites, independent destination outcomes, official handoff/local export semantics, and explicit PUBLISH ALL confirmation.
 
-The Android evaluator is typed and dependency-free. The strict `CapabilityRegistryJson` loader packages and decodes the canonical registry asset; shared golden fixtures verify Kotlin/TypeScript evaluator parity. Android Compose UI, live account authorization, and a dispatch queue remain unimplemented. No provider adapter or upload is implemented.
+The Android evaluator is typed and dependency-free. The strict `CapabilityRegistryJson` loader packages and decodes the canonical registry asset; shared golden fixtures verify Kotlin/TypeScript evaluator parity. Android Compose includes a read-only readiness panel; live account authorization and a dispatch queue remain unimplemented. No provider adapter or upload is implemented.
 
 
 ## Canonical registry runtime loading and golden parity
