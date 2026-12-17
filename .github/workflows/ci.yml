@@ -41,10 +41,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - name: Install Android 17 SDK platform
+        run: sdkmanager --install "platforms;android-37"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.6.0"
-      - name: Assemble and test (AGP built-in Kotlin)
+      - name: Assemble and test (Android 17 QPR2 compile SDK)
         run: gradle -p android :app:assembleDebug :app:testDebugUnitTest
 
   native-audio:
