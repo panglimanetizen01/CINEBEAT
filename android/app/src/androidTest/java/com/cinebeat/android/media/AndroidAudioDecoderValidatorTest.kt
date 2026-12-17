@@ -3,6 +3,8 @@ package com.cinebeat.android.media
 import android.content.Context
 import android.media.MediaCodec
 import android.media.MediaFormat
+import android.media.MediaCodecInfo
+import android.os.SystemClock
 import android.media.MediaMuxer
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -75,7 +77,7 @@ class AndroidAudioDecoderValidatorTest {
     private fun createAacFixture(context: Context): File {
         val output = File.createTempFile("cinebeat-audio-fixture-", ".m4a", context.cacheDir)
         val format = MediaFormat.createAudioFormat(AAC_MIME, SAMPLE_RATE_HZ, CHANNEL_COUNT)
-        format.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfoProfile.AAC_LC)
+        format.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
         format.setInteger(MediaFormat.KEY_BIT_RATE, BIT_RATE)
         format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, PCM_FRAME_BYTES)
 
@@ -90,7 +92,9 @@ class AndroidAudioDecoderValidatorTest {
         try {
             encoder.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             encoder.start()
+            val deadline = SystemClock.elapsedRealtime() + FIXTURE_ENCODER_TIMEOUT_MS
             while (!outputEnded) {
+                check(SystemClock.elapsedRealtime() < deadline) { "AAC fixture encoder timed out" }
                 if (!inputEnded) {
                     val inputIndex = encoder.dequeueInputBuffer(CODEC_TIMEOUT_US)
                     if (inputIndex >= 0) {
@@ -156,10 +160,6 @@ class AndroidAudioDecoderValidatorTest {
         }
     }
 
-    private object MediaCodecInfoProfile {
-        const val AAC_LC = 2
-    }
-
     private companion object {
         const val AAC_MIME = "audio/mp4a-latm"
         const val SAMPLE_RATE_HZ = 44_100
@@ -169,5 +169,6 @@ class AndroidAudioDecoderValidatorTest {
         const val FRAME_COUNT = 32
         const val PCM_FRAME_BYTES = SAMPLES_PER_FRAME * CHANNEL_COUNT * 2
         const val CODEC_TIMEOUT_US = 10_000L
+        const val FIXTURE_ENCODER_TIMEOUT_MS = 30_000L
     }
 }
