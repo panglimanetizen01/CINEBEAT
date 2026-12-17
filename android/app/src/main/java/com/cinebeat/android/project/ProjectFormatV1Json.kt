@@ -125,7 +125,7 @@ object ProjectFormatV1Json {
                 })
             }
         }
-        val serialized = com.google.gson.Gson().toJson(root)
+        val serialized = com.google.gson.GsonBuilder().serializeNulls().create().toJson(root)
         // Validate in-memory models through the same strict decoder used for imported JSON.
         decode(serialized)
         return serialized
