@@ -31,11 +31,15 @@ This laboratory covers repository build and dependency integrity for CINEBEAT.
 - The workflow validates generated inputs, commits them to the working branch, dispatches GitHub Actions CI, and uploads a 7-day provenance artifact. Successful generation is separate from proof that the regular CI workflows consume the files.
 - Failed bootstrap attempts are retained as evidence; only a successful run with validation and artifact upload satisfies generation.
 
+## Verified build-input generation
+
+- Bootstrap workflow run [#5](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50053694226) completed SUCCESS: npm lock generation, Gradle 9.6.0 Wrapper generation, file validation, branch commit, GitHub Actions dispatch, and artifact upload.
+- Generated files were committed in [`9431fb156038ec7e657d2ead93929062f6dfb1e4`](https://github.com/panglimanetizen01/CINEBEAT/commit/9431fb156038ec7e657d2ead93929062f6dfb1e4).
+
 ## Known gaps
 
 - The official Gradle 9.6.0 wrapper scripts/JAR and npm lockfile were generated and committed in `9431fb156038ec7e657d2ead93929062f6dfb1e4`.
-- GitHub Actions and CircleCI configurations are being migrated to `./gradlew` and `npm ci`; exact-commit CI verification is still required before calling the migration complete.
-- Clean-room reproducibility, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation remain incomplete.
+- GitHub Actions and CircleCI configurations now use `./gradlew` and `npm ci`; exact-final-commit CI verification is still required before calling the migration complete.
 - Clean-room reproducibility, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation remain incomplete.
 - Do not mark LAB-01 complete until both CI providers pass the committed wrapper and lockfile on the same final branch commit.
 
