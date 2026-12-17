@@ -29,19 +29,19 @@ The MIME type and size are provider-supplied metadata. They are not proof of the
 ## CI coverage
 
 - GitHub Actions and CircleCI Android jobs run `:app:testDebugUnitTest`.
-- The LAB-04 tests are deterministic JVM unit tests and do not require an emulator or real document provider.
+- The bounded copier and metadata policy have JVM tests. Room-backed asset lifecycle and decoder validation require Android instrumentation/device execution.
 
 ## Known gaps
 
 - SAF picker UI integration is NOT_IMPLEMENTED; an Android importer service accepts a selected content URI.
 - Room v2 media registry, project-scoped links, and `RoomMediaAssetImporter` are implemented in source. Import orchestration creates an `IMPORTING` row before copying, runs a bounded platform-decoder probe, then atomically marks the asset `READY` and attaches it to the project reference.
 - Startup recovery is implemented as `MediaAssetRecovery` but is not yet wired into application startup.
-- The decoder probe currently requires one non-empty decoded output buffer within a bounded iteration/time budget; it does not decode the entire file. Malformed/hostile media fixtures and complete-stream validation remain outstanding.
+- `AndroidAudioDecoderValidator` requires one non-empty decoded output buffer within a bounded iteration/time budget; it does not decode the entire file. Malformed/hostile media fixtures and complete-stream validation remain outstanding.
 - Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED.
 
 ## Promotion criteria
 
-Add SAF/provider integration tests, persisted-grant recovery tests, decoder-backed format validation, hostile-file fixtures, reproducible commands, and inspected CI evidence before marking this lab complete. Keep metadata-only tests separate from actual media decoding and real-device/provider integration.
+Add SAF picker/provider integration tests, bounded-copy failure/recovery tests, full-stream decoder validation, hostile-media fixtures, startup recovery wiring, reproducible commands, and inspected exact-commit CI evidence before marking this lab complete. Keep metadata-only tests separate from actual media decoding and real-device/provider integration.
 
 
 ## Architecture checkpoint — ADR-0001 (2026-12-18)
