@@ -1,6 +1,6 @@
 # LAB-03 — Database persistence and recovery
 
-**Status:** `partial` · **Product implementation:** `implemented; CI verification pending`
+**Status:** `partial` · **Product implementation:** `implemented; emulator instrumentation failed before test execution`
 
 ## Purpose
 
