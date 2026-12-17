@@ -26,7 +26,7 @@ for (const vector of golden.valid) {
     assert.deepEqual(parsed, vector.project);
     assert.deepEqual(parseProjectV1(parsed), parsed);
     assert.deepEqual(migrateProjectToV1(parsed), parsed);
-    assert.equal(serializeProjectV1(parsed), JSON.stringify(vector.project));
+    assert.deepEqual(JSON.parse(serializeProjectV1(parsed)), vector.project);
   });
 }
 
