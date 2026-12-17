@@ -34,7 +34,7 @@ Retaining a SAF URI was rejected for the offline-first import path because it le
 
 - Use SAF only to obtain user-authorized input, then copy bytes to app-private storage with bounded streaming.
 - Store an internal asset ID, app-private relative location, measured byte count, validated media metadata, and import state.
-- Release the source URI grant after a verified copy no longer needs it.
+- Do not persist the source URI grant; close the source stream after the private copy completes.
 - Advantages: predictable offline access and no long-lived dependency on the original provider URI.
 - Risks: duplicates user data, consumes app storage, requires explicit storage/size policy, and requires robust cleanup/recovery for partial copies.
 
@@ -55,7 +55,7 @@ The exact entity fields, foreign-key actions, and transaction API must be finali
 3. Apply the existing allowlist/name/URI policy. If unknown sizes are supported, enforce the configured ceiling by counting bytes during bounded streaming; do not trust the metadata size.
 4. Validate actual encoded media using a decoder/parser boundary. A successful metadata check alone must never mark an asset playable.
 5. Persist registry state and the chosen storage locator; reconcile the project-scoped asset reference.
-6. Recover missing/revoked/moved source access or incomplete local copies explicitly. Do not silently drop references from the project.
+6. Recover incomplete local copies and pending file cleanup explicitly. Do not silently drop project asset references.
 
 ## Test requirements
 
@@ -72,4 +72,4 @@ The exact entity fields, foreign-key actions, and transaction API must be finali
 
 ## Implementation progress
 
-Strategy B is approved. The first implementation slice provides bounded streaming, SAF metadata access, and atomic app-private file storage. The next slice adds Room v2 media records and project-scoped links, a non-destructive v1-to-v2 migration, transactional reference reconciliation, and retryable cleanup. Decoder validation and picker UI remain separate gates; an unregistered file is never a usable project asset.
+Strategy B is approved. The first implementation slice provides bounded streaming, SAF metadata access, and atomic app-private file storage. Room v2 media records and project-scoped links, a non-destructive v1-to-v2 migration, transactional reference reconciliation, and retryable cleanup are now implemented in source; schema export and migration/instrumentation verification remain pending. Decoder validation and picker UI remain separate gates; an unregistered file is never a usable project asset.

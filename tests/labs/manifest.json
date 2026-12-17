@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "panglimanetizen01/CINEBEAT",
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "statusDefinitions": {
     "partial": "At least one executable test entrypoint exists; documented scope remains uncovered.",
     "scaffolded": "Lab directory and scope exist, but no executable product test entrypoint exists yet."
@@ -70,13 +70,17 @@
         "android/app/src/main/java/com/cinebeat/android/data/persistence/RoomProjectRepository.kt",
         "android/app/src/androidTest/java/com/cinebeat/android/data/persistence/RoomProjectRepositoryTest.kt",
         "android/app/build.gradle.kts",
-        ".github/workflows/ci.yml"
+        ".github/workflows/ci.yml",
+        "android/app/src/main/java/com/cinebeat/android/data/persistence/MediaAssetEntity.kt",
+        "android/app/src/main/java/com/cinebeat/android/data/persistence/ProjectAssetLinkEntity.kt",
+        "android/app/src/main/java/com/cinebeat/android/data/persistence/MediaAssetDao.kt",
+        "android/app/src/main/java/com/cinebeat/android/media/MediaAssetRecovery.kt"
       ],
       "ciJobs": [
         "GitHub Actions Android job: connectedDebugAndroidTest on API 36 Google APIs emulator"
       ],
       "knownGaps": [
-        "Room schema version 1 is the initial database schema; no prior Room schema exists, so migration tests are not applicable until the first version change. Future schema changes require explicit non-destructive Migration implementations and old-schema instrumentation tests.",
+        "Room schema v2 introduces media_assets and project_asset_links with an explicit non-destructive v1-to-v2 migration; migration instrumentation and exact-commit CI verification remain pending. Database backup/export and restore are not implemented.",
         "Database backup/export and restore are not implemented.",
         "Media asset bytes and URI permission persistence are outside this lab; real-device process-death, low-storage, and long-duration recovery validation remains open.",
         "GitHub Actions run #221 on 723ce238 completed FAILURE. `/dev/kvm` remained inaccessible and the emulator booted through TCG fallback; JUnit then rejected a non-void instrumentation test method before assertions. The test declaration fix is committed separately and requires exact-commit rerun. CircleCI green status does not include emulator instrumentation."
@@ -94,13 +98,17 @@
         "android/app/src/main/java/com/cinebeat/android/media/BoundedMediaCopier.kt",
         "android/app/src/test/java/com/cinebeat/android/media/BoundedMediaCopierTest.kt",
         "android/app/src/main/java/com/cinebeat/android/media/AppPrivateMediaStore.kt",
-        "android/app/src/main/java/com/cinebeat/android/media/AndroidMediaAssetImporter.kt"
+        "android/app/src/main/java/com/cinebeat/android/media/AndroidMediaAssetImporter.kt",
+        "android/app/src/main/java/com/cinebeat/android/data/persistence/MediaAssetEntity.kt",
+        "android/app/src/main/java/com/cinebeat/android/data/persistence/ProjectAssetLinkEntity.kt",
+        "android/app/src/main/java/com/cinebeat/android/data/persistence/MediaAssetDao.kt",
+        "android/app/src/main/java/com/cinebeat/android/media/MediaAssetRecovery.kt"
       ],
       "ciJobs": [
         "GitHub Actions and CircleCI Android jobs: :app:testDebugUnitTest"
       ],
       "knownGaps": [
-        "SAF picker UI integration, durable Room media registry, project-to-asset resolution, and startup cleanup/recovery are NOT_IMPLEMENTED; copied files are not yet registered project assets.",
+        "SAF picker UI and end-to-end Room-backed importer integration are NOT_IMPLEMENTED; Room v2 registry, project-scoped links, transactional reference reconciliation, migration, and cleanup recovery are implemented in source but awaiting tests and CI verification.",
         "Metadata validation and bounded copying do not inspect encoded media; decoder-level format validation and hostile-file fixtures remain NOT_IMPLEMENTED.",
         "Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED. Provider-reported size may be unknown; actual copied bytes are bounded by an explicit caller-supplied maximum."
       ]

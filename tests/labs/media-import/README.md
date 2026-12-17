@@ -32,7 +32,8 @@ The MIME type and size are provider-supplied metadata. They are not proof of the
 ## Known gaps
 
 - SAF picker UI integration is NOT_IMPLEMENTED; an Android importer service accepts a selected content URI.
-- Durable Room media registry, project-to-asset resolution, and startup cleanup/recovery are NOT_IMPLEMENTED. Copied files are not yet attachable or playable project assets.
+- Room v2 media registry and project-scoped links are implemented in source. The SAF importer is not yet connected to the registry; copied files are not yet attachable or playable project assets.
+- Startup recovery is implemented as `MediaAssetRecovery` but is not yet wired into application startup.
 - Decoder-level format validation and malformed/hostile media fixtures are NOT_IMPLEMENTED. The current slice only bounds and atomically stores bytes.
 - Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED.
 
