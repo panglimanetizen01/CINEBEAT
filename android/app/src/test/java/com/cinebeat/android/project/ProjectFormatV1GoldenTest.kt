@@ -60,4 +60,15 @@ class ProjectFormatV1GoldenTest {
         }
     
     }
+
+    @Test fun encoderPreservesAudioEvenWhenPresenceFlagIsUnset() {
+        val full = golden().getAsJsonArray("valid")[1].asJsonObject.getAsJsonObject("project")
+        val decoded = ProjectFormatV1Json.decode(full.toString())
+        val withDefaultPresenceFlag = decoded.copy(audioWasPresent = false)
+        val encoded = ProjectFormatV1Json.encode(withDefaultPresenceFlag)
+        val json = JsonParser.parseString(encoded).asJsonObject
+        assertTrue(json.has("audio"))
+        assertEquals(decoded.audio, ProjectFormatV1Json.decode(encoded).audio)
+    }
+
 }
