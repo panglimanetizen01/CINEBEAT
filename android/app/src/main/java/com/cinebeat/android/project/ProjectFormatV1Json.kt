@@ -52,7 +52,7 @@ data class ProjectV1(
     val analysis: ProjectAnalysisV1? = null,
 )
 
-class ProjectFormatException(message: String, cause: Throwable? = null) : IllegalArgumentException(message, cause)
+open class ProjectFormatException(message: String, cause: Throwable? = null) : IllegalArgumentException(message, cause)
 
 class UnsupportedProjectVersionException(version: String) :
     ProjectFormatException("Unsupported project schemaVersion: $version")
