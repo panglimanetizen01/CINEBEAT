@@ -1,1 +1,114 @@
-docs/QUALITY_GATES.md
+# Engineering Quality Gates
+
+## Required workflow
+
+Every change follows DIAGNOSIS → PATCH → TEST → VERIFY.
+
+Never report a command as passed unless it was executed and its result inspected. Use NOT_RUN for checks that have not been executed.
+
+## Mandatory testing-lab rule
+
+Every required test category must have a real repository laboratory before the test is considered planned or executed. A lab consists of:
+- a dedicated directory and README describing scope, prerequisites, inputs, expected outcomes, and pass/fail criteria;
+- deterministic fixtures, or a documented reason why fixtures cannot yet exist;
+- executable test entrypoints and a reproducible command;
+- a GitHub Actions and/or CircleCI job when the environment supports automation;
+- retained CI logs/artifacts or explicitly recorded NOT_RUN status;
+- clear separation between unit tests, mocks/simulators, and real device/provider integration.
+
+When the production subsystem does not exist, create the lab scaffold immediately and mark it scaffolded. Do not mark scaffolding as product test coverage or as passing. External services, paid accounts, proprietary hardware, or provider approvals must never become mandatory costs for CINEBEAT testing. Use deterministic fakes and simulators for baseline CI, and label real integration tests separately. For GitHub-hosted Linux Android emulator jobs without KVM, explicitly enable the emulator's QEMU TCG software CPU fallback (for example, `ANDROID_I_WANT_MY_TCG=yes`) and use a measured, bounded boot timeout; never assume `-accel off` alone is supported. A boot-complete signal alone is insufficient: verify ADB shell responsiveness and that Gradle detects the expected API level before treating instrumentation as started. Historical emulator provisioning failures (including run #194) remain recorded below as history; current exact-commit evidence is in the 2026-12-18 checkpoint. Inspect the exported Room schema from the same build and commit the generated schema file under `android/app/schemas`; do not hand-author generated schema output.
+
+Canonical inventory: [tests/labs/README.md](../tests/labs/README.md) and [manifest.json](../tests/labs/manifest.json). Validate it from repository root:
+
+```sh
+python3 tests/labs/validate_manifest.py
+```
+
+## Current twelve testing labs
+
+- Partial executable coverage: repository/build, contracts/schema, database persistence/recovery, and native DSP.
+- Room v1-to-v2 migration and media-import instrumentation are verified on current HEAD by GitHub Actions run #242; LAB-03 and LAB-04 remain partial because backup/restore, user-facing picker, full-stream validation, and device recovery scope remain incomplete.
+- Scaffolded product coverage: playback lifecycle, timeline editing, lyrics timing, visual effects, render output, offline/resource recovery, and security/accessibility/performance/platform compatibility.
+
+A scaffolded lab is an explicit gap, not a successful test.
+
+## CI provider coverage boundaries
+
+The two CI providers do not execute identical Android scopes. Read the checked-in workflow files before interpreting a red or green status:
+
+- CircleCI `.circleci/config.yml`: the Android job installs the configured Android compile SDK, then runs `:app:assembleDebug :app:testDebugUnitTest`. It does not start an emulator or run Room instrumentation tests. The separate `project-interchange-verify` job runs only after the Android job succeeds.
+- GitHub Actions `.github/workflows/ci.yml`: the Android job runs the same assemble/unit-test commands, verifies project interchange, and then runs `:app:connectedDebugAndroidTest` on an API 36 Google APIs emulator.
+
+Consequences:
+
+- A CircleCI Android failure must be diagnosed from the first failing command in that CircleCI job; it is not evidence of an emulator or Room instrumentation failure.
+- A successful CircleCI Android job does not prove Room instrumentation passed.
+- Room instrumentation is verified only by inspecting the GitHub Actions emulator step and its JUnit/report artifacts for the exact commit.
+- Report build/unit-test, interchange, and instrumentation results separately. Never collapse these different scopes into one generic "Android tests passed" claim.
+
+## Android instrumentation timeout policy
+
+The GitHub Actions Android job has a 60-minute job timeout, and the emulator-backed Room instrumentation step has a 40-minute step timeout. Before launching the emulator, the workflow applies the upstream-recommended udev rule to make `/dev/kvm` accessible to the runner. If KVM is absent or remains inaccessible, the step warns and the emulator may fall back to TCG through `ANDROID_I_WANT_MY_TCG=yes`. A timeout or missing compatible device is a failed/incomplete validation, never a passing test result. Preserve emulator boot diagnostics and JUnit artifacts whenever the workflow reaches its artifact-upload step. Reference: [android-emulator-runner Linux hardware acceleration guidance](https://github.com/ReactiveCircus/android-emulator-runner#running-hardware-accelerated-emulators-on-linux-runners).
+
+Historical failure (2026-12-18): GitHub Actions run [#219](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50107541007) on `9336ccc7cac8f621392dbdd0d31460c198882182` completed FAILURE. Its assemble, JVM unit-test, and Android/Desktop interchange step passed. The emulator reported inaccessible KVM and `adb: device offline`; connected-test JUnit recorded `No compatible devices connected`, so Room assertions did not execute. The workflow subsequently gained the KVM permission rule and software-emulation fallback. This historical failure is superseded for current HEAD by the exact-commit success evidence below.
+
+## LAB-04 media metadata validation
+
+LAB-04 currently includes deterministic JVM tests for metadata policy and bounded copying, Android content-URI importer and app-private storage implementations, a Room-backed import state machine, startup cleanup recovery, and instrumentation tests for importer lifecycle and an initial platform-decoder probe. GitHub Actions run #242 on exact HEAD passed all 23 connected instrumentation tests, including Room v1-to-v2 migration, importer lifecycle, private-store boundaries, and decoder-probe rejection. The exported Room schema v2 in that artifact is byte-identical to the committed repository file. The decoder probe still validates only an initial non-empty output buffer, not the complete stream. SAF picker UI is not wired into MainActivity; malformed/hostile media fixtures and low-storage/process-death recovery coverage remain open. The accepted Strategy B copies bytes into app-private storage and intentionally does not retain a persisted SAF URI grant.
+
+## Security requirements
+
+- Validate all external inputs at boundaries.
+- Treat imported media and project files as untrusted.
+- Prevent path traversal and archive extraction outside approved locations.
+- Bound file sizes, decoded dimensions, durations, and processing queues.
+- Never log private media paths, credentials, or user content unnecessarily.
+- Keep secrets and signing material out of Git.
+- Review third-party binaries, models, codecs, and licenses before distribution.
+
+## Performance requirements
+
+Establish baselines on representative low-, mid-, and high-tier devices before setting numeric performance targets. Avoid arbitrary targets without measurements. Profile CPU, memory, thermal throttling, storage I/O, and battery impact for long media operations.
+
+## Release gate
+
+A release candidate requires passing CI, documented manual test evidence, dependency/license review, known-issues disclosure, and verified export playback. Unsupported hardware or formats must fail safely with actionable feedback.
+
+
+## Observed failure — GitHub Actions run #221
+
+GitHub Actions run [#221](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50112196588) on commit `723ce23800adc06033bfb2377a9dd60e6f1f9c3c` completed with FAILURE. The Android assemble/unit/interchange step passed; the KVM permission step completed but emitted a warning that `/dev/kvm` remained inaccessible; the emulator used the TCG software fallback and booted; and `:app:connectedDebugAndroidTest` was invoked. The Room instrumentation runner then failed during JUnit test-class initialization, before any test assertion executed:
+
+```text
+InvalidTestClassError:
+Method mismatchedDatabaseMetadataFailsClosed() should be void
+```
+
+The Kotlin test method used an expression body whose final expression was generic `assertThrows`, causing the generated JVM method to return the exception rather than `void`. The test was changed to a block-bodied method that invokes `runBlocking` internally, ensuring the JUnit 4 test method returns Unit/void. This is a test declaration defect, not a Room repository assertion failure or emulator provisioning failure.
+
+The run #221 artifact (`android-unit-test-reports`, artifact ID `17144615433`, SHA-256 `8ca1e8bed67b93c0ec4bd64cd51ab4377ec2781a5076a53586ecb4ec0a49f3c9`) contains one instrumentation initialization error and no executed Room assertions. Its five JVM suites passed 31 tests with zero failures. CircleCI statuses on this commit reported all six contexts SUCCESS, but CircleCI does not run emulator-backed Room instrumentation; that green status does not override the GitHub Actions instrumentation failure.
+
+The test declaration fix was validated by GitHub Actions run #241 on its exact commit; run #242 then validated the schema-v2 branch HEAD. LAB-03 remains `partial` for backup/restore and real-device recovery gaps, not for the Room migration or current-HEAD instrumentation gate.
+
+## Observed Android plugin-resolution failure — GitHub Actions run #237
+
+GitHub Actions run [#237](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50123539588) on commit `9df6535255ae584e5328a8f278e329d4250283dc` completed FAILURE before Android compilation. The Gradle error at `android/build.gradle.kts:1` could not resolve the plugin marker `org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:2.4.10` from the configured plugin repositories. This is a plugin-resolution failure, not a Kotlin source/test or Room migration failure; emulator setup and Room instrumentation were skipped. The Compose plugin version `2.4.10` is published, and the official implementation artifact is `org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.4.10` (verified against Gradle Plugin Portal and Maven Central metadata). The settings plugin resolution strategy now maps this plugin ID directly to that official implementation module while retaining the existing repository order. Revalidate on the exact patched commit; only then continue to instrumentation/schema-v2 gates. CircleCI's Android check on the prior SHA also reported FAILURE; its job scope is assemble + JVM unit tests only, not emulator instrumentation.
+
+
+## Exact-commit CI evidence — 2026-12-18
+
+Current working branch: `work/cinebeat-foundation`  
+Exact HEAD: `698fdcc5fdf535e8da5811099bee325265afc61a`  
+GitHub Actions: [run #242](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50126084359) — SUCCESS, 5/5 jobs.  
+CircleCI: [workflow](https://app.circleci.com/workflow/2fece1b9-fed3-4531-8895-d8b38ff25f88) — six commit status contexts SUCCESS (test-lab-catalog, publishing-contract, desktop, android, native-audio, project-interchange-verify).
+
+GitHub Actions Android job #242 completed assemble, JVM unit tests, Android/Desktop interchange, and API 36 emulator instrumentation. Its JUnit artifact (ID `17150253765`, SHA-256 `b9d6e340a5559b922c50cc838f9fb08e1f259e7d593a1e0a71e384f40a116605`) contains 38 JVM tests and 23 connected instrumentation tests, all with zero failures, errors, or skips. Instrumentation breakdown: RoomProjectRepositoryTest 19/19, AppPrivateMediaStoreTest 3/3, AndroidAudioDecoderValidatorTest 1/1. The Room migration test `migrationFromV1PreservesProjectRowsAndCanonicalJson` passed.
+
+The artifact's generated Room schema v2 is 5,104 bytes and has identity hash `5484521e9b8724993a489653aa47db5b`. Its Git blob SHA is `d2245a98a02ab125d02a7bd189ba4c1f1b6808a1`, identical to the committed `android/app/schemas/com.cinebeat.android.data.persistence.CinebeatDatabase/2.json` blob; this establishes byte-for-byte artifact/repository parity.
+
+Coverage boundary remains important: CircleCI Android validates assemble and JVM unit tests; GitHub Actions is the provider that runs emulator-backed instrumentation. CircleCI's six green contexts and GitHub Actions' 5/5 green jobs are independent evidence. LAB-03 and LAB-04 remain `partial` because their broader recovery, picker, hostile-input, and full-stream requirements are not complete. No source-code change, merge, or release was made in this CI verification unit.
+
+
+## Android project lifecycle compile regression — GitHub Actions run #246
+
+GitHub Actions run [#246](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50129161679) on commit `dbf8f6b0ad98f62671447ede1d8ee1dd37b856bc` completed FAILURE. Publishing Contract v1 tests, Test Lab Catalog validation, Desktop typecheck/production build, and Native DSP tests passed. Android failed at `:app:compileDebugKotlin` before unit or instrumentation tests executed. The compiler diagnostic was `MainActivity.kt:12:43 Cannot access 'val RowColumnParentData?.weight: Float': it is internal in file.` Root cause: an explicit import of the Compose `weight` scope extension, which is exposed through RowScope/ColumnScope and must not be imported as a top-level symbol. The import is removed in the follow-up patch; the Android compile and tests must be re-run on the exact follow-up commit. CircleCI's Android status was still pending when inspected; its other four contexts were success.
