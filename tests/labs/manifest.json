@@ -119,7 +119,7 @@
         "GitHub Actions Android job: :app:testDebugUnitTest and connectedDebugAndroidTest on API 36 Google APIs emulator"
       ],
       "knownGaps": [
-        "Decoder validation now drains the selected audio track through output EOS with a five-minute deadline; valid/truncated stream fixtures and malformed/hostile media corpus remain NOT_VERIFIED. Run #249 exposed a JUnit test-method return-type defect; corrected in commit f60e89f and awaiting exact-commit CI.",
+        "Decoder validation now drains the selected audio track through output EOS with a five-minute deadline; valid/truncated stream and timeout instrumentation cases are implemented but exact-commit execution is NOT_VERIFIED; malformed/hostile media corpus remains NOT_IMPLEMENTED. Run #249 exposed a JUnit test-method return-type defect; corrected in commit f60e89f and awaiting exact-commit CI.",
         "Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED. Provider-reported size may be unknown; actual copied bytes are bounded by an explicit caller-supplied maximum.",
         "Initial Android SAF audio picker and ProjectAudioImportCoordinator are implemented; exact-commit CI and manual provider/device validation remain pending.",
         "Import UI has no progress percentage or cancellation control; valid/truncated full-stream fixtures, malformed-media fixtures, low-storage/process-death recovery, and Desktop media lifecycle remain open."

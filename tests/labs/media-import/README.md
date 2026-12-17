@@ -38,13 +38,13 @@ The MIME type and size are provider-supplied metadata. They are not proof of the
 - Initial SAF audio picker UI is wired from the active-project panel through `ProjectAudioImportCoordinator`; exact-commit CI and manual document-provider/device validation remain pending.
 - Room v2 media registry, project-scoped links, `RoomMediaAssetImporter`, and `ProjectAudioImportCoordinator` are implemented in source. The coordinator stages an opaque project audio reference, invokes the importer, persists decoded metadata, and restores the previous audio reference after a failed import when the staged reference is still current. Import orchestration creates an `IMPORTING` row before copying, runs a bounded platform-decoder probe, then atomically marks the asset `READY` and attaches it to the project reference.
 - `CinebeatApplication` now invokes `MediaAssetRecovery` on an IO application scope at process startup; failures are logged without crashing startup, and pending rows remain retryable.
-- `AndroidAudioDecoderValidator` now drains the selected track through output EOS with a five-minute wall-clock deadline and requires input EOS plus decoded payload. Exact-commit CI and fixtures proving valid full-stream completion and truncated-tail rejection remain outstanding. Malformed/hostile media corpus, low-storage/process-death recovery, and physical-device/provider coverage remain open.
+- `AndroidAudioDecoderValidator` now drains the selected track through output EOS with a five-minute wall-clock deadline and requires input EOS plus decoded payload. Instrumentation source now generates a short AAC/M4A fixture with Android MediaCodec/MediaMuxer and covers successful decode-through-EOS, truncated-container rejection, and injected decoder-deadline failure. These new tests are committed; execution on this exact commit remains pending. Malformed/hostile media corpus, low-storage/process-death recovery, and physical-device/provider coverage remain open.
 - Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED.
 - Import UI currently has no progress percentage or cancellation control. The initial Android UI does not impose a product-wide byte ceiling; bounded fixed-buffer copying is still enforced and available device storage is the practical limit.
 
 ## Promotion criteria
 
-Add SAF picker/provider integration tests, valid and truncated full-stream decoder fixtures, hostile-media fixtures, low-storage/process-death recovery tests, reproducible commands, and inspected exact-commit CI evidence before marking this lab complete. Keep metadata-only tests separate from actual media decoding and real-device/provider integration.
+Add SAF picker/provider integration tests, exact-commit execution of the new valid AAC, truncated-container, and decoder-timeout instrumentation tests; hostile-media fixtures; low-storage/process-death recovery tests, reproducible commands, and inspected exact-commit CI evidence before marking this lab complete. Keep metadata-only tests separate from actual media decoding and real-device/provider integration.
 
 
 ## Architecture checkpoint — ADR-0001 (2026-12-18)
