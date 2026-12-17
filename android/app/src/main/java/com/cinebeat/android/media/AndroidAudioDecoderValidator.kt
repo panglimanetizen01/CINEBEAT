@@ -3,6 +3,7 @@ package com.cinebeat.android.media
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import android.os.SystemClock
 import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
@@ -20,11 +21,20 @@ fun interface AudioMediaValidator {
 }
 
 /**
- * Bounded decoder probe. It parses the container, configures the platform decoder,
- * and requires at least one non-empty decoded output buffer within a fixed probe
- * budget. It does not decode the complete file or certify every later frame.
+ * Decodes the selected audio track through its end-of-stream marker.
+ *
+ * The deadline bounds work on malformed or adversarial media. The default five-minute
+ * budget is independent of declared duration because container metadata is untrusted.
+ * A timeout is a validation failure, never success.
  */
-class AndroidAudioDecoderValidator : AudioMediaValidator {
+class AndroidAudioDecoderValidator(
+    private val validationTimeoutMs: Long = DEFAULT_VALIDATION_TIMEOUT_MS,
+) : AudioMediaValidator {
+
+    init {
+        require(validationTimeoutMs > 0L) { "validationTimeoutMs must be positive" }
+    }
+
     override fun validate(file: File): DecodedAudioMetadata {
         if (!file.isFile || file.length() <= 0L) {
             throw AudioMediaValidationException("Media file is missing or empty")
@@ -53,16 +63,24 @@ class AndroidAudioDecoderValidator : AudioMediaValidator {
             val mimeType = format.getString(MediaFormat.KEY_MIME)
                 ?: throw AudioMediaValidationException("Audio track omitted its MIME type")
 
+            extractor.selectTrack(audioTrackIndex)
             decoder = MediaCodec.createDecoderByType(mimeType)
             decoder.configure(format, null, null, 0)
             decoder.start()
-            extractor.selectTrack(audioTrackIndex)
 
+            val startedAt = SystemClock.elapsedRealtime()
             val bufferInfo = MediaCodec.BufferInfo()
             var inputEnded = false
+            var outputEnded = false
             var decodedOutput = false
-            var iterations = 0
-            while (iterations < MAX_PROBE_ITERATIONS && !decodedOutput) {
+
+            while (!outputEnded) {
+                if (SystemClock.elapsedRealtime() - startedAt >= validationTimeoutMs) {
+                    throw AudioMediaValidationException(
+                        "Audio decoding exceeded the " + validationTimeoutMs + "ms validation deadline",
+                    )
+                }
+
                 if (!inputEnded) {
                     val inputIndex = decoder.dequeueInputBuffer(DEQUEUE_TIMEOUT_US)
                     if (inputIndex >= 0) {
@@ -72,11 +90,7 @@ class AndroidAudioDecoderValidator : AudioMediaValidator {
                         val sampleSize = extractor.readSampleData(inputBuffer, 0)
                         if (sampleSize < 0) {
                             decoder.queueInputBuffer(
-                                inputIndex,
-                                0,
-                                0,
-                                0L,
-                                MediaCodec.BUFFER_FLAG_END_OF_STREAM,
+                                inputIndex, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM,
                             )
                             inputEnded = true
                         } else {
@@ -87,35 +101,41 @@ class AndroidAudioDecoderValidator : AudioMediaValidator {
                     }
                 }
 
-                val outputIndex = decoder.dequeueOutputBuffer(bufferInfo, DEQUEUE_TIMEOUT_US)
-                if (outputIndex >= 0) {
-                    decodedOutput = bufferInfo.size > 0
-                    decoder.releaseOutputBuffer(outputIndex, false)
+                when (val outputIndex = decoder.dequeueOutputBuffer(bufferInfo, DEQUEUE_TIMEOUT_US)) {
+                    MediaCodec.INFO_TRY_AGAIN_LATER,
+                    MediaCodec.INFO_OUTPUT_FORMAT_CHANGED,
+                    MediaCodec.INFO_OUTPUT_BUFFERS_CHANGED -> Unit
+
+                    else -> if (outputIndex >= 0) {
+                        try {
+                            val isCodecConfig =
+                                bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
+                            if (bufferInfo.size > 0 && !isCodecConfig) decodedOutput = true
+                            if (bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) {
+                                outputEnded = true
+                            }
+                        } finally {
+                            decoder.releaseOutputBuffer(outputIndex, false)
+                        }
+                    }
                 }
-                iterations += 1
             }
 
-            if (!decodedOutput) {
+            if (!inputEnded || !decodedOutput) {
                 throw AudioMediaValidationException(
-                    "Audio decoder did not emit output within the bounded validation probe",
+                    "Audio decoder reached an invalid end-of-stream state",
                 )
             }
 
             val durationMs = if (format.containsKey(MediaFormat.KEY_DURATION)) {
                 format.getLong(MediaFormat.KEY_DURATION).takeIf { it >= 0L }?.div(1_000L)
-            } else {
-                null
-            }
+            } else null
             val sampleRate = if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
                 format.getInteger(MediaFormat.KEY_SAMPLE_RATE).takeIf { it > 0 }
-            } else {
-                null
-            }
+            } else null
             val channelCount = if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
                 format.getInteger(MediaFormat.KEY_CHANNEL_COUNT).takeIf { it > 0 }
-            } else {
-                null
-            }
+            } else null
             return DecodedAudioMetadata(mimeType, durationMs, sampleRate, channelCount)
         } catch (error: AudioMediaValidationException) {
             throw error
@@ -131,7 +151,7 @@ class AndroidAudioDecoderValidator : AudioMediaValidator {
     }
 
     companion object {
-        private const val MAX_PROBE_ITERATIONS = 512
+        private const val DEFAULT_VALIDATION_TIMEOUT_MS = 5 * 60 * 1_000L
         private const val DEQUEUE_TIMEOUT_US = 10_000L
     }
 }
