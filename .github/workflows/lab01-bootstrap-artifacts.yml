@@ -64,7 +64,7 @@ jobs:
           git fetch origin "$GITHUB_REF_NAME"
           git rebase FETCH_HEAD
           git add desktop/package-lock.json android/gradlew android/gradlew.bat android/gradle/wrapper/gradle-wrapper.jar
-          git diff --cached --check
+          git diff --cached --check -- . ':(exclude)android/gradlew.bat' # Generated Windows launcher intentionally uses CRLF line endings
           if git diff --cached --quiet; then
             echo "Generated build inputs are already current; no commit required."
           else
