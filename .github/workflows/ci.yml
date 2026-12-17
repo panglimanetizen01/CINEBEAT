@@ -43,9 +43,7 @@ jobs:
           java-version: "17"
       - uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools'
-      - name: Install Android 17 QPR2 SDK platform from preview channel
-        run: sdkmanager --channel=1 --install "platforms;android-37"
+          packages: 'platform-tools platforms;android-37.2'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.6.0"
