@@ -129,3 +129,26 @@ Persist each destination independently. A published destination must not be re-s
 ## Current implementation state
 
 No publishing backend, OAuth connection, provider adapter, distributor integration, media variant pipeline, or publishing UI has been implemented. All work in this document is a planned product/architecture requirement, not a delivered feature.
+
+
+## Non-negotiable cost and connectivity policy — approved 2026-12-17
+
+**Product constraint: FREE-ONLY, NO MANDATORY PAID SERVICES.** CINEBEAT must not require a paid subscription, paid API plan/key, paid cloud runtime, paid storage, paid transcoding, paid distributor account, or recurring third-party service in order to use its core features. Users must not be asked to supply API keys or platform passwords. Ordinary Wi-Fi or mobile-data connectivity is the only required network access for online workflows; the user's own ISP/mobile-data charges remain outside CINEBEAT's control.
+
+Core project editing, audio analysis where supported, timeline operations, rendering, local storage, and export must run on the user's device using free/open-source dependencies with reviewed licenses. Cloud compute, cloud rendering, cloud media storage, and paid hosted backends are not mandatory architecture dependencies. Any optional external integration must disclose costs before the user leaves CINEBEAT; a paid path must never be the only route to a core deliverable.
+
+**Provider API limitation:** official automated publishing may require a registered developer application, app credentials, OAuth authorization, provider review/audit, eligible account types, or partner approval. These requirements are not equivalent to a paid subscription, but they are still external prerequisites. CINEBEAT must not bypass them. If a provider requires a credential, paid plan, contract, or partner arrangement that CINEBEAT cannot provide without charging the user, that destination must use an officially supported free handoff/share/export flow where available, or be clearly marked unavailable for automation. Never claim universal automatic publishing until each provider's free and official path has been verified.
+
+**Spotify boundary:** Spotify audio delivery through a distributor can carry fees or revenue-share terms. CINEBEAT must not require a paid distributor. The no-cost baseline is to prepare a standards-compliant release package locally and let the user choose a genuinely free, eligible distribution route if one exists; otherwise clearly state that direct Spotify audio delivery is unavailable under the free-only rule. Spotify music-video upload is available only through official eligibility/partner paths; use a no-cost official handoff where available, otherwise mark direct upload unavailable. Do not silently substitute a paid distributor.
+
+**No deceptive workarounds:** no unofficial/private APIs, scraping, browser automation that violates provider terms, credential harvesting, shared platform passwords, or hidden fees. Preserve local master files and provide downloadable/exportable deliverables even when a provider cannot accept direct publishing.
+
+### Free-only acceptance gates
+
+- No mandatory user-paid subscription, API key, cloud service, storage, transcoding, or distributor.
+- No user-provided platform password or API secret.
+- Core editing and rendering work offline after installation; internet is needed only for optional online/provider actions and downloads explicitly chosen by the user.
+- Provider integrations use documented, authorized mechanisms only.
+- Every destination reports whether it supports official free direct publishing, free handoff, or is unavailable under current constraints.
+- Any cost, account eligibility, developer approval, and regional restriction is disclosed before the user starts that destination workflow.
+- If a destination cannot meet the free-only constraint, CINEBEAT must not imply that PUBLISH ALL can automatically publish there.
