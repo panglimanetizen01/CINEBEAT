@@ -1,0 +1,75 @@
+package com.cinebeat.android.media
+
+import android.content.Context
+import java.io.File
+import java.io.FileOutputStream
+import java.io.InputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.UUID
+
+/**
+ * Stores imported media under app-private internal storage. Temporary and final
+ * files are siblings so an atomic rename cannot cross filesystems. User-controlled
+ * names and provider URIs are never used as filesystem path segments.
+ */
+class AppPrivateMediaStore(context: Context) {
+    private val mediaDirectory = File(context.filesDir, MEDIA_DIRECTORY_NAME)
+
+    init {
+        check(mediaDirectory.exists() || mediaDirectory.mkdirs()) {
+            "Unable to create app-private media directory"
+        }
+        check(mediaDirectory.isDirectory) { "App-private media path is not a directory" }
+    }
+
+    fun copy(
+        input: InputStream,
+        maximumBytes: Long,
+        copier: BoundedMediaCopier = BoundedMediaCopier(),
+    ): StoredMediaFile {
+        require(maximumBytes > 0L) { "maximumBytes must be positive" }
+        val id = UUID.randomUUID().toString()
+        val temporary = File(mediaDirectory, ".$id.part")
+        val destination = File(mediaDirectory, "$id.media")
+        var moved = false
+
+        try {
+            val byteCount = FileOutputStream(temporary).use { output ->
+                val count = copier.copy(input, output, maximumBytes)
+                output.fd.sync()
+                count
+            }
+            Files.move(temporary.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE)
+            moved = true
+            return StoredMediaFile(id, destination.name, byteCount)
+        } finally {
+            if (!moved) {
+                temporary.delete()
+                destination.delete()
+            }
+        }
+    }
+
+    fun resolve(fileName: String): File {
+        require(FILE_NAME_PATTERN.matches(fileName)) { "Invalid media asset filename" }
+        val file = File(mediaDirectory, fileName)
+        check(file.canonicalFile.parentFile == mediaDirectory.canonicalFile) {
+            "Media asset path escaped its private directory"
+        }
+        return file
+    }
+
+    fun delete(fileName: String): Boolean = resolve(fileName).delete()
+
+    companion object {
+        const val MEDIA_DIRECTORY_NAME = "media-assets"
+        private val FILE_NAME_PATTERN = Regex("[0-9a-fA-F-]{36}\\.media")
+    }
+}
+
+data class StoredMediaFile(
+    val mediaAssetId: String,
+    val fileName: String,
+    val sizeBytes: Long,
+)

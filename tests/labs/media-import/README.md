@@ -4,19 +4,23 @@
 
 ## Purpose
 
-Validate untrusted audio asset metadata before an asset is registered or opened. The initial executable scope is a platform-independent metadata policy used by Android code.
+Validate untrusted audio asset metadata before an asset is registered or opened. The executable scope now includes a platform-independent metadata policy and bounded byte-copy primitive. Strategy B (app-private copy) is approved.
 
 ## Executable entrypoints
 
 - `android/app/src/main/java/com/cinebeat/android/media/MediaImportPolicy.kt`
 - `android/app/src/test/java/com/cinebeat/android/media/MediaImportPolicyTest.kt`
+- `android/app/src/main/java/com/cinebeat/android/media/BoundedMediaCopier.kt`
+- `android/app/src/test/java/com/cinebeat/android/media/BoundedMediaCopierTest.kt`
+- `android/app/src/main/java/com/cinebeat/android/media/AppPrivateMediaStore.kt`
+- `android/app/src/main/java/com/cinebeat/android/media/AndroidMediaAssetImporter.kt`
 
 ## Validated boundaries
 
 - Only `content://` URIs with a non-empty authority and no embedded user information are accepted.
 - Display names must be non-empty, at most 255 characters, and contain no control characters or path separators.
 - Accepted declared MIME types: `audio/aac`, `audio/flac`, `audio/mp4`, `audio/mpeg`, `audio/ogg`, `audio/wav`, and `audio/x-wav`.
-- Size must be known, positive, and no larger than the caller-supplied maximum. No product-wide maximum is hard-coded in this policy.
+- Provider-reported size may be unknown. If present it must be positive and no larger than the caller-supplied maximum. Actual copied bytes are authoritative and bounded by `BoundedMediaCopier`; no product-wide maximum is hard-coded.
 
 The MIME type and size are provider-supplied metadata. They are not proof of the actual file format or safe decoder behavior. A later decoder boundary must validate the bytes and enforce resource limits while streaming.
 
@@ -27,9 +31,9 @@ The MIME type and size are provider-supplied metadata. They are not proof of the
 
 ## Known gaps
 
-- Android Storage Access Framework picker integration and persisted URI read grants are NOT_IMPLEMENTED.
-- Durable media asset registry and project-to-asset resolution are NOT_IMPLEMENTED.
-- Decoder-level format validation, malformed/hostile media fixtures, and bounded streaming are NOT_IMPLEMENTED.
+- SAF picker UI integration is NOT_IMPLEMENTED; an Android importer service accepts a selected content URI.
+- Durable Room media registry, project-to-asset resolution, and startup cleanup/recovery are NOT_IMPLEMENTED. Copied files are not yet attachable or playable project assets.
+- Decoder-level format validation and malformed/hostile media fixtures are NOT_IMPLEMENTED. The current slice only bounds and atomically stores bytes.
 - Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED.
 
 ## Promotion criteria
@@ -41,4 +45,4 @@ Add SAF/provider integration tests, persisted-grant recovery tests, decoder-back
 
 The source audit confirmed that Project Format v1 uses opaque, project-scoped asset references in audio and timeline clips, while Room v1 currently stores only project records. No SAF picker, persisted URI grants, media registry, project-to-asset mapping, or decoder validation exists.
 
-A proposed lifecycle and Room data model are documented in [ADR-0001](../../docs/ADR-0001-android-media-asset-lifecycle.md). Implementation is intentionally gated on one product decision: retain SAF-backed URIs (lower storage duplication, but dependent on provider/source availability) or copy media into app-private storage (stronger offline behavior, but consumes device storage and requires explicit size policy). Project Format v1 remains unchanged. No runtime code or database schema was changed in this checkpoint.
+The accepted strategy B and lifecycle are documented in [ADR-0001](../../docs/ADR-0001-android-media-asset-lifecycle.md). The first implementation slice adds support for unknown provider sizes, bounded streaming, and atomic app-private file storage. Project Format v1 remains unchanged. Room v2 registry, project mapping, decoder validation, picker UI, recovery, and integration tests remain outstanding.

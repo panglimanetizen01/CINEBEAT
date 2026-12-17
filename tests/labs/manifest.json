@@ -90,15 +90,19 @@
       "scope": "Media import and file-boundary validation test scope for CINEBEAT.",
       "entrypoints": [
         "android/app/src/main/java/com/cinebeat/android/media/MediaImportPolicy.kt",
-        "android/app/src/test/java/com/cinebeat/android/media/MediaImportPolicyTest.kt"
+        "android/app/src/test/java/com/cinebeat/android/media/MediaImportPolicyTest.kt",
+        "android/app/src/main/java/com/cinebeat/android/media/BoundedMediaCopier.kt",
+        "android/app/src/test/java/com/cinebeat/android/media/BoundedMediaCopierTest.kt",
+        "android/app/src/main/java/com/cinebeat/android/media/AppPrivateMediaStore.kt",
+        "android/app/src/main/java/com/cinebeat/android/media/AndroidMediaAssetImporter.kt"
       ],
       "ciJobs": [
         "GitHub Actions and CircleCI Android jobs: :app:testDebugUnitTest"
       ],
       "knownGaps": [
-        "Android Storage Access Framework picker integration, persisted URI grants, durable media registry, and project-to-asset resolution are NOT_IMPLEMENTED.",
-        "Metadata validation does not inspect media bytes or prove the declared MIME type; decoder-level format validation and hostile-file fixtures remain NOT_IMPLEMENTED.",
-        "Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED."
+        "SAF picker UI integration, durable Room media registry, project-to-asset resolution, and startup cleanup/recovery are NOT_IMPLEMENTED; copied files are not yet registered project assets.",
+        "Metadata validation and bounded copying do not inspect encoded media; decoder-level format validation and hostile-file fixtures remain NOT_IMPLEMENTED.",
+        "Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED. Provider-reported size may be unknown; actual copied bytes are bounded by an explicit caller-supplied maximum."
       ]
     },
     {

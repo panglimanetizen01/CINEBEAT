@@ -28,7 +28,7 @@ object MediaImportPolicy {
             val contentUri: String,
             val displayName: String,
             val mimeType: String,
-            val sizeBytes: Long,
+            val sizeBytes: Long?,
         ) : ValidationResult
 
         data class Rejected(val reason: RejectionReason) : ValidationResult
@@ -82,10 +82,10 @@ object MediaImportPolicy {
         }
 
         val size = sizeBytes
-        if (size == null || size <= 0L) {
+        if (size != null && size <= 0L) {
             return ValidationResult.Rejected(RejectionReason.UNKNOWN_OR_EMPTY_SIZE)
         }
-        if (size > maximumSizeBytes) {
+        if (size != null && size > maximumSizeBytes) {
             return ValidationResult.Rejected(RejectionReason.FILE_TOO_LARGE)
         }
 

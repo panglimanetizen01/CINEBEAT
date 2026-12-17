@@ -1,6 +1,6 @@
 # ADR-0001 — Android media asset lifecycle
 
-- **Status:** PROPOSED — awaiting product decision on media ownership
+- **Status:** ACCEPTED — strategy B (copy into app-private storage)
 - **Date:** 2026-12-18
 - **Scope:** Android LAB-04 media import; no Project Format v1 change is proposed.
 
@@ -21,6 +21,10 @@ The product architecture defines CINEBEAT as offline-first. The Android app must
 7. Metadata is untrusted. Declared MIME type and provider-reported size are not proof of encoded format or safe decoder behavior.
 8. No arbitrary product-wide file-size ceiling may be introduced. Any limit must be an explicit product/configuration input and enforced while streaming, not only from metadata.
 9. Room schema changes require a non-destructive migration from v1, exported schema history, and migration instrumentation tests.
+
+## Decision
+
+Strategy B is approved: copy user-selected media into app-private internal storage. SAF is the user-authorized input boundary only; no persisted URI grant is retained after a successful copy. A file is not a usable asset until decoder validation and durable registry/link commit succeed.
 
 ## Candidate storage strategies
 
@@ -47,7 +51,7 @@ The product architecture defines CINEBEAT as offline-first. The Android app must
 - Project deletion cascades its links. An asset becomes eligible for cleanup only when no link references it.
 - External cleanup uses a durable pending state: mark pending in Room, perform file/grant cleanup outside the transaction, then remove the registry row. Startup recovery retries pending cleanup. Never release a grant or delete bytes based only on an in-memory reference count.
 
-The exact entity fields, foreign-key actions, and transaction API must be finalized after strategy A or B is approved and before schema v2 is implemented.
+The exact entity fields, foreign-key actions, and transaction API must be finalized before schema v2 is implemented.
 
 ## Android import and validation flow
 

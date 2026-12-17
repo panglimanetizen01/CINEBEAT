@@ -38,8 +38,27 @@ class MediaImportPolicyTest {
     }
 
     @Test
-    fun rejectsUnknownOrEmptySize() {
-        assertRejected(MediaImportPolicy.RejectionReason.UNKNOWN_OR_EMPTY_SIZE, sizeBytes = null)
+    fun acceptsUnknownProviderSizeBecauseCopyEnforcesTheActualLimit() {
+        val result = MediaImportPolicy.validate(
+            contentUri = validUri,
+            displayName = "song.mp3",
+            mimeType = "audio/mpeg",
+            sizeBytes = null,
+            maximumSizeBytes = maximumSize,
+        )
+        assertEquals(
+            MediaImportPolicy.ValidationResult.Accepted(
+                contentUri = validUri,
+                displayName = "song.mp3",
+                mimeType = "audio/mpeg",
+                sizeBytes = null,
+            ),
+            result,
+        )
+    }
+
+    @Test
+    fun rejectsNonPositiveDeclaredSize() {
         assertRejected(MediaImportPolicy.RejectionReason.UNKNOWN_OR_EMPTY_SIZE, sizeBytes = 0)
         assertRejected(MediaImportPolicy.RejectionReason.UNKNOWN_OR_EMPTY_SIZE, sizeBytes = -1)
     }
