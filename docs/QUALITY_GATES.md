@@ -31,6 +31,20 @@ python3 tests/labs/validate_manifest.py
 
 A scaffolded lab is an explicit gap, not a successful test.
 
+## CI provider coverage boundaries
+
+The two CI providers do not execute identical Android scopes. Read the checked-in workflow files before interpreting a red or green status:
+
+- CircleCI `.circleci/config.yml`: the Android job installs the configured Android compile SDK, then runs `:app:assembleDebug :app:testDebugUnitTest`. It does not start an emulator or run Room instrumentation tests. The separate `project-interchange-verify` job runs only after the Android job succeeds.
+- GitHub Actions `.github/workflows/ci.yml`: the Android job runs the same assemble/unit-test commands, verifies project interchange, and then runs `:app:connectedDebugAndroidTest` on an API 36 Google APIs emulator.
+
+Consequences:
+
+- A CircleCI Android failure must be diagnosed from the first failing command in that CircleCI job; it is not evidence of an emulator or Room instrumentation failure.
+- A successful CircleCI Android job does not prove Room instrumentation passed.
+- Room instrumentation is verified only by inspecting the GitHub Actions emulator step and its JUnit/report artifacts for the exact commit.
+- Report build/unit-test, interchange, and instrumentation results separately. Never collapse these different scopes into one generic "Android tests passed" claim.
+
 ## Security requirements
 
 - Validate all external inputs at boundaries.
