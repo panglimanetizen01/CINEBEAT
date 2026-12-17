@@ -38,11 +38,18 @@ jobs:
           paths:
             - ~/.npm
       - run:
-          name: Run publishing preflight engine tests
+          name: Run publishing preflight and Project Format tests
           command: npm --prefix desktop test
+      - run:
+          name: Prepare Desktop-generated interchange project
+          command: node tests/project_interchange.mjs prepare
       - run:
           name: TypeScript check and Vite production build
           command: npm --prefix desktop run build
+      - persist_to_workspace:
+          root: .
+          paths:
+            - build/interchange/desktop-generated-v1.json
 
   android:
     machine:
@@ -51,6 +58,8 @@ jobs:
     working_directory: ~/project
     steps:
       - checkout
+      - attach_workspace:
+          at: .
       - run:
           name: Verify Java and Android SDK tools
           command: |
@@ -69,8 +78,12 @@ jobs:
             - gradle-v1-{{ checksum "android/build.gradle.kts" }}-{{ checksum "android/app/build.gradle.kts" }}
             - gradle-v1-
       - run:
-          name: Assemble Android debug APK and run unit tests with the committed Gradle Wrapper
+          name: Assemble Android debug APK and test bidirectional project interchange
           command: ./android/gradlew -p android --no-daemon :app:assembleDebug :app:testDebugUnitTest
+      - persist_to_workspace:
+          root: .
+          paths:
+            - build/interchange/android-generated-v1.json
       - store_test_results:
           path: android/app/build/test-results/testDebugUnitTest
       - store_artifacts:
@@ -83,6 +96,18 @@ jobs:
             - ~/.gradle/daemon
             - ~/.gradle/native
             - ~/.gradle/wrapper/dists
+
+  project-interchange-verify:
+    docker:
+      - image: cimg/node:22.12.0
+    working_directory: ~/project
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - run:
+          name: Verify Android-generated project on Desktop
+          command: node tests/project_interchange.mjs verify-android
 
   native-audio:
     docker:
@@ -121,6 +146,14 @@ workflows:
             branches:
               only: /^work\/cinebeat-foundation$/
       - android:
+          requires:
+            - desktop
+          filters:
+            branches:
+              only: /^work\/cinebeat-foundation$/
+      - project-interchange-verify:
+          requires:
+            - android
           filters:
             branches:
               only: /^work\/cinebeat-foundation$/
