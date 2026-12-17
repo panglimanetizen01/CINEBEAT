@@ -66,4 +66,4 @@ Do not use `fallbackToDestructiveMigration` or silently discard user projects.
 
 ## Promotion criteria
 
-Keep this lab `partial` until the emulator tests and exported schema artifact are inspected on the same exact commit. Promote further only after backup/restore, migration, and device recovery requirements are implemented and tested.
+The exported Room v1 schema has been inspected and committed. Keep this lab `partial` until emulator instrumentation executes on a compatible device and its JUnit results pass. Promote further only after backup/restore and device recovery requirements are implemented and tested; migration tests become applicable when a prior released schema exists.
