@@ -4,6 +4,8 @@
 
 ## Product requirement
 
+**Decision:** APPROVED by the product owner on 2026-12-17. CINEBEAT will provide one central CINEBEAT account for connecting and managing multiple authorized destination accounts. The approved scope includes both Spotify delivery families: (1) audio distribution through an authorized distributor/label partner or a release-package handoff, and (2) official Spotify music-video delivery through an authorized distributor or an eligible Spotify for Artists workflow/handoff. Both Spotify paths are mandatory product capabilities, but they remain distinct workflows with separate eligibility, metadata, rights, scheduling, and completion semantics. The one-action experience is one explicit PUBLISH ALL confirmation after destination-specific preflight; it does not promise simultaneous or immediate publication.
+
 After a user finishes editing a song and music video in CINEBEAT, they can select connected destination accounts and publish the appropriate deliverables to YouTube, TikTok, Instagram, Facebook, and Spotify through one explicit confirmation action.
 
 The product should make a single publish action feel simple while keeping platform-specific rules visible. One failed destination must not cancel successful deliveries to other destinations.
