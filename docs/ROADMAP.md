@@ -5,22 +5,25 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 ## Phase 0 — Foundation
 
 - [x] Create repository and establish product scope.
-- [x] Document initial architecture and engineering quality gates.
-- [ ] Add runnable Android and Desktop build skeletons.
-- [ ] Pin dependency versions after compatibility review.
-- [ ] Add CI for formatting, static checks, and build verification.
+- [x] Document architecture, quality gates, and third-party license policy.
+- [x] Add Android and Desktop source/build configuration scaffolds.
+- [x] Pin initial Android, Kotlin, Compose, React, TypeScript, and Vite versions using official release documentation.
+- [x] Add CI workflow configuration for Android, Desktop, and native DSP.
+- [ ] Validate the complete Android and Desktop builds in CI.
+- [ ] Add Gradle wrapper launcher scripts/JAR and commit a reproducible npm lockfile.
 
 ## Phase 1 — Android application foundation
 
-- [ ] Kotlin / Jetpack Compose application shell and navigation.
-- [ ] App theme, adaptive layouts, accessibility baseline.
-- [ ] Room database, project repository, migrations.
+- [x] Minimal Kotlin / Jetpack Compose application entry screen.
+- [ ] Navigation, app theme, adaptive layouts, and accessibility baseline.
+- [ ] Room database, project repository, and migrations.
 - [ ] Media import using Android-supported document/media APIs.
 - [ ] Media3 playback with lifecycle-safe resource handling.
 - [ ] Project create/open/rename/delete and recovery behavior.
 
 ## Phase 2 — Audio analysis
 
+- [x] Initial native C++ peak, RMS, and zero-crossing primitives with CTest cases.
 - [ ] Audio decoding abstraction and supported-format matrix.
 - [ ] Waveform/envelope generation.
 - [ ] BPM and beat candidate detection.
@@ -49,14 +52,14 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 
 ## Phase 5 — Optional local ASR
 
-- [ ] Compare maintained open-source on-device ASR options.
-- [ ] Validate model licensing, binary provenance, ABI support, RAM and latency.
+- [ ] Pin and review a maintained Whisper.cpp source revision.
+- [ ] Validate model licensing, binary provenance, ABI support, RAM, CPU, and latency.
 - [ ] Add optional local transcription adapter.
 - [ ] Keep manual lyrics fully functional without ASR.
 
 ## Phase 6 — Desktop companion
 
-- [ ] React + TypeScript + Vite PWA shell.
+- [x] React + TypeScript + Vite PWA shell and basic service-worker cache.
 - [ ] Project format parser/validator and golden fixtures.
 - [ ] IndexedDB persistence and media access adapter.
 - [ ] Project review and supported editing workflows.
@@ -65,12 +68,13 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 
 ## Phase 7 — Verification and release
 
-- [ ] Execute the 12 planned testing labs and publish evidence.
+- [ ] Execute the 12 testing labs and publish evidence.
 - [ ] Device/OS compatibility matrix.
 - [ ] Media import fuzzing and malformed project tests.
 - [ ] Long-duration, low-storage, cancellation, and recovery tests.
 - [ ] Accessibility and usability review.
 - [ ] Dependency, license, and security audit.
+- [ ] Select and add the root open-source project license.
 - [ ] Release artifacts, checksums, changelog, and reproducible build notes.
 
 ## Definition of done
