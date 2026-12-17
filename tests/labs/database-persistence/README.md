@@ -1,6 +1,6 @@
 # LAB-03 — Database persistence and recovery
 
-**Status:** `partial` · **Product implementation:** `implemented; JUnit instrumentation test-class initialization defect fixed, exact-commit rerun pending`
+**Status:** `partial` · **Product implementation:** `Room v2 and media reference lifecycle implemented; migration/instrumentation verification pending`
 
 ## Purpose
 
@@ -13,7 +13,7 @@ Verify Android project metadata persistence, canonical Project Format v1 documen
 - Entities: `ProjectEntity` (`projects`), `MediaAssetEntity` (`media_assets`), and `ProjectAssetLinkEntity` (`project_asset_links`).
 - DAOs: `ProjectDao` and `MediaAssetDao`.
 - Repository: `RoomProjectRepository` validates canonical Project Format v1 and transactionally reconciles project-scoped asset links.
-- `MediaAssetRecovery` retries cleanup of interrupted imports and last-reference deletions; application-startup wiring remains pending.
+- `CinebeatApplication` invokes `MediaAssetRecovery` on an IO application scope at startup; recovery preserves files that still have project references and retries pending cleanup.
 - Canonical project payload: strict Project Format v1 JSON validated and serialized by `ProjectFormatV1Json`.
 - Exported Room schema directory: `android/app/schemas`.
 
@@ -47,7 +47,7 @@ Coverage:
 
 GitHub Actions Android job runs `connectedDebugAndroidTest` on an API 36 Google APIs emulator using `reactivecircus/android-emulator-runner`. Before startup, the workflow applies the upstream-recommended udev rule for `/dev/kvm` and verifies whether the device is readable and writable. If KVM is unavailable, `ANDROID_I_WANT_MY_TCG=yes` permits the software-emulation fallback; that fallback is slower and may be unsuitable for the hosted runner. Emulator boot timeout is 900 seconds; the instrumentation step is bounded to 40 minutes and the Android job to 60 minutes. JUnit XML and HTML connected-test reports are retained with the Android test artifact.
 
-Run #219 on commit `9336ccc7cac8f621392dbdd0d31460c198882182` completed with an emulator provisioning failure: the runner lacked permission to use `/dev/kvm`, ADB remained `device offline`, and the emulator timed out before Room tests executed. The connected-test JUnit file reported `No compatible devices connected`. JVM Android tests passed (31 tests, zero failures). This is not a Room test assertion failure; LAB-03 remains `partial` until instrumentation executes and passes on a compatible device.
+Historical run #219 on commit `9336ccc7cac8f621392dbdd0d31460c198882182` failed during emulator provisioning before Room assertions. Run #224 on pre-v2 commit `18288a53cd7afd0971bce4fe3877d96a9d0fafcb` passed 8 Room instrumentation tests and 31 JVM tests. Run #214 on `4ae371d5c1d5157f7405a5cec193ead3a66c08f8` failed before Gradle configuration because Gradle Wrapper download of Gradle 9.6.0 hit a 10-second network timeout; this is an infrastructure/download failure, not a code compilation or test failure. LAB-03 remains `partial` until v2 migration/reference instrumentation passes on an exact current commit.
 
 CircleCI currently runs Android assemble/unit tests, but this lab's emulator instrumentation step is configured in GitHub Actions only. Do not report this lab's CI as passing until the exact commit's GitHub Actions Android job completes successfully.
 
@@ -72,7 +72,7 @@ Do not use `fallbackToDestructiveMigration` or silently discard user projects.
 ## Known gaps
 
 - Backup/export and restore of the Room database are not implemented.
-- Media asset file import is implemented separately under LAB-04; the importer-to-registry orchestration and startup recovery wiring remain pending.
+- Media asset file import, Room-backed importer orchestration, and startup recovery wiring are implemented under LAB-04; end-to-end picker UI and device recovery validation remain open.
 - The v1-to-v2 migration test is implemented in instrumentation source; its execution and exported schema v2 remain pending exact-commit CI evidence.
 - Real-device long-duration, low-storage, process-death, and database-corruption recovery validation remains open.
 

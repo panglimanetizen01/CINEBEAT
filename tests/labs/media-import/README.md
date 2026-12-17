@@ -24,7 +24,7 @@ Validate untrusted audio asset metadata before an asset is registered or opened.
 - Accepted declared MIME types: `audio/aac`, `audio/flac`, `audio/mp4`, `audio/mpeg`, `audio/ogg`, `audio/wav`, and `audio/x-wav`.
 - Provider-reported size may be unknown. If present it must be positive and no larger than the caller-supplied maximum. Actual copied bytes are authoritative and bounded by `BoundedMediaCopier`; no product-wide maximum is hard-coded.
 
-The MIME type and size are provider-supplied metadata. They are not proof of the actual file format or safe decoder behavior. A later decoder boundary must validate the bytes and enforce resource limits while streaming.
+The MIME type and size are provider-supplied metadata. They are not proof of the actual file format or safe decoder behavior. `AndroidAudioDecoderValidator` probes the Android platform decoder and requires one non-empty output buffer within a bounded iteration budget; this is an initial format/decode check, not complete-file validation.
 
 ## CI coverage
 
@@ -41,11 +41,11 @@ The MIME type and size are provider-supplied metadata. They are not proof of the
 
 ## Promotion criteria
 
-Add SAF picker/provider integration tests, bounded-copy failure/recovery tests, full-stream decoder validation, hostile-media fixtures, startup recovery wiring, reproducible commands, and inspected exact-commit CI evidence before marking this lab complete. Keep metadata-only tests separate from actual media decoding and real-device/provider integration.
+Add SAF picker/provider integration tests, full-stream decoder validation, hostile-media fixtures, low-storage/process-death recovery tests, reproducible commands, and inspected exact-commit CI evidence before marking this lab complete. Keep metadata-only tests separate from actual media decoding and real-device/provider integration.
 
 
 ## Architecture checkpoint — ADR-0001 (2026-12-18)
 
-The source audit confirmed that Project Format v1 uses opaque, project-scoped asset references in audio and timeline clips, while Room v1 currently stores only project records. No SAF picker, Room v2 media registry, project-to-asset mapping, or decoder validation exists.
+The source audit confirmed that Project Format v1 uses opaque, project-scoped asset references in audio and timeline clips. Room v2 registry/reference mapping, bounded app-private import, importer orchestration, decoder probe, and startup cleanup recovery are implemented in source. SAF picker UI and full-stream decode validation remain outstanding.
 
-The accepted strategy B and lifecycle are documented in [ADR-0001](../../docs/ADR-0001-android-media-asset-lifecycle.md). The first implementation slice adds support for unknown provider sizes, bounded streaming, and atomic app-private file storage. Project Format v1 remains unchanged. Room v2 registry and project mapping are implemented; decoder validation, importer orchestration, picker UI, recovery wiring, and integration tests remain outstanding.
+The accepted strategy B and lifecycle are documented in [ADR-0001](../../docs/ADR-0001-android-media-asset-lifecycle.md). The current implementation supports unknown provider sizes, bounded streaming with an explicit caller-supplied maximum, atomic app-private file storage, and Room-backed project-scoped asset lifecycle. Project Format v1 remains unchanged. Room importer orchestration, decoder probing, and startup cleanup recovery are implemented; picker UI and full-stream decode validation remain outstanding.

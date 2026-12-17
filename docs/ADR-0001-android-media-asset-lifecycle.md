@@ -6,7 +6,7 @@
 
 ## Context
 
-Project Format v1 stores opaque `assetId` references in `audio.assetId` and timeline clip `assetId` fields. It does not define platform URIs, local filesystem paths, or binary payload storage. The Android Room v1 database currently stores only canonical project JSON and project metadata. The Android media policy validates provider-supplied URI/name/MIME/size metadata but does not open or decode media.
+Project Format v1 stores opaque `assetId` references in `audio.assetId` and timeline clip `assetId` fields. It does not define platform URIs, local filesystem paths, or binary payload storage. Android Room v2 stores project records, app-private media registry metadata, and project-scoped asset links. The media import path copies selected content into app-private storage and probes actual encoded media through the platform decoder.
 
 The product architecture defines CINEBEAT as offline-first. The Android app must not serialize provider-specific URIs or binary media into the portable project document.
 
@@ -46,7 +46,7 @@ Retaining a SAF URI was rejected for the offline-first import path because it le
 - Project deletion cascades its links. An asset becomes eligible for cleanup only when no link references it.
 - External cleanup uses a durable pending state: mark pending in Room, perform file/grant cleanup outside the transaction, then remove the registry row. Startup recovery retries pending cleanup. Never release a grant or delete bytes based only on an in-memory reference count.
 
-The exact entity fields, foreign-key actions, and transaction API must be finalized before schema v2 is implemented.
+The Room v2 entity fields, foreign-key actions, and transaction APIs are implemented in `android/app/src/main/java/com/cinebeat/android/data/persistence/`. The exported schema v2 and exact-commit migration test evidence remain CI gates.
 
 ## Android import and validation flow
 
@@ -72,4 +72,4 @@ The exact entity fields, foreign-key actions, and transaction API must be finali
 
 ## Implementation progress
 
-Strategy B is approved. The implementation now provides bounded streaming, SAF metadata access, atomic app-private file storage, Room v2 registry/reference tables, project-save/delete reconciliation, an importer orchestration state machine, and a bounded decoder probe. Room v2 media records and project-scoped links, a non-destructive v1-to-v2 migration, transactional reference reconciliation, and retryable cleanup are now implemented in source; schema export and migration/instrumentation verification remain pending. The decoder probe validates only an initial output buffer, not the complete stream. Picker UI remains a separate gate; startup cleanup recovery is invoked from `CinebeatApplication` on an IO application scope. an unregistered file is never a usable project asset.
+Strategy B is approved. The implementation now provides bounded streaming, SAF metadata access, atomic app-private file storage, Room v2 registry/reference tables, project-save/delete reconciliation, an importer orchestration state machine, and a bounded decoder probe. Room v2 media records and project-scoped links, a non-destructive v1-to-v2 migration, transactional reference reconciliation, and retryable cleanup are implemented in source. The importer state machine copies bounded bytes, probes for an initial decoded audio output buffer, and atomically marks the asset READY while attaching its project reference. The decoder probe does not validate the complete stream. Picker UI remains a separate gate; startup cleanup recovery is invoked from `CinebeatApplication` on an IO application scope. An unregistered file is never a usable project asset. Exact-commit build, schema export, migration, and instrumentation evidence remain pending.
