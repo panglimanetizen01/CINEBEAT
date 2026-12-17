@@ -49,49 +49,49 @@ class ProjectAudioImportCoordinatorTest {
     @Test
     fun successfulImportCreatesProjectReferenceAndPersistsDecodedMetadata() {
         runBlocking {
-        projects.save(ProjectFormatV1Json.encode(project("audio-project")))
-        val importer = RoomMediaAssetImporter(
-            documentImporter = SelectedMediaDocumentImporter { _, maximumBytes, mediaAssetId ->
-                val stored = mediaStore.copy(ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)), maximumBytes, mediaAssetId)
-                ImportedMediaFile(
-                    mediaAssetId = mediaAssetId,
-                    fileName = stored.fileName,
-                    displayName = "song.mp3",
-                    declaredMimeType = "audio/mpeg",
-                    providerSizeBytes = null,
-                    copiedSizeBytes = stored.sizeBytes,
-                )
-            },
-            database = database,
-            mediaStore = mediaStore,
-            validator = AudioMediaValidator {
-                DecodedAudioMetadata("audio/mpeg", 1250L, 48000, 2)
-            },
-        )
-        val coordinator = ProjectAudioImportCoordinator(
-            projects = projects,
-            importer = importer,
-            referenceIdGenerator = { "project-audio-reference" },
-            clock = { Instant.parse("2026-12-18T00:00:00Z") },
-        )
+            projects.save(ProjectFormatV1Json.encode(project("audio-project")))
+            val importer = RoomMediaAssetImporter(
+                documentImporter = SelectedMediaDocumentImporter { _, maximumBytes, mediaAssetId ->
+                    val stored = mediaStore.copy(ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)), maximumBytes, mediaAssetId)
+                    ImportedMediaFile(
+                        mediaAssetId = mediaAssetId,
+                        fileName = stored.fileName,
+                        displayName = "song.mp3",
+                        declaredMimeType = "audio/mpeg",
+                        providerSizeBytes = null,
+                        copiedSizeBytes = stored.sizeBytes,
+                    )
+                },
+                database = database,
+                mediaStore = mediaStore,
+                validator = AudioMediaValidator {
+                    DecodedAudioMetadata("audio/mpeg", 1250L, 48000, 2)
+                },
+            )
+            val coordinator = ProjectAudioImportCoordinator(
+                projects = projects,
+                importer = importer,
+                referenceIdGenerator = { "project-audio-reference" },
+                clock = { Instant.parse("2026-12-18T00:00:00Z") },
+            )
 
-        val updated = coordinator.importAudio(
-            projectId = "audio-project",
-            uri = Uri.parse("content://test.provider/document/1"),
-            maximumBytes = Long.MAX_VALUE,
-        )
+            val updated = coordinator.importAudio(
+                projectId = "audio-project",
+                uri = Uri.parse("content://test.provider/document/1"),
+                maximumBytes = Long.MAX_VALUE,
+            )
 
-        assertEquals("project-audio-reference", updated.audio?.assetId)
-        assertEquals("song.mp3", updated.audio?.displayName)
-        assertEquals(1250L, updated.audio?.durationMs)
-        assertEquals(48000L, updated.audio?.sampleRateHz)
-        assertEquals(2, updated.audio?.channels)
-        val link = database.mediaAssetDao().findProjectAssetLink("audio-project", "project-audio-reference")
-        assertNotNull(link?.mediaAssetId)
-        val asset = database.mediaAssetDao().findAsset(link!!.mediaAssetId!!)!!
-        assertEquals(MediaAssetEntity.STATE_READY, asset.state)
-        assertTrue(mediaStore.resolve(asset.fileName).isFile)
-        mediaStore.delete(asset.fileName)
+            assertEquals("project-audio-reference", updated.audio?.assetId)
+            assertEquals("song.mp3", updated.audio?.displayName)
+            assertEquals(1250L, updated.audio?.durationMs)
+            assertEquals(48000L, updated.audio?.sampleRateHz)
+            assertEquals(2, updated.audio?.channels)
+            val link = database.mediaAssetDao().findProjectAssetLink("audio-project", "project-audio-reference")
+            assertNotNull(link?.mediaAssetId)
+            val asset = database.mediaAssetDao().findAsset(link!!.mediaAssetId!!)!!
+            assertEquals(MediaAssetEntity.STATE_READY, asset.state)
+            assertTrue(mediaStore.resolve(asset.fileName).isFile)
+            mediaStore.delete(asset.fileName)
         }
     }
 
