@@ -27,7 +27,8 @@ python3 tests/labs/validate_manifest.py
 ## Current twelve testing labs
 
 - Partial executable coverage: repository/build, contracts/schema, database persistence/recovery, and native DSP.
-- Scaffolded product coverage: media import, playback lifecycle, timeline editing, lyrics timing, visual effects, render output, offline/resource recovery, and security/accessibility/performance/platform compatibility.
+- Partial executable coverage: repository/build, contracts/schema, database persistence/recovery, Android media import, and native DSP. Media import has metadata-policy JVM tests plus Android importer/Room/decoder-probe source and instrumentation tests; the Room v2 migration and media instrumentation still require exact-commit CI evidence.
+- Scaffolded product coverage: playback lifecycle, timeline editing, lyrics timing, visual effects, render output, offline/resource recovery, and security/accessibility/performance/platform compatibility.
 
 A scaffolded lab is an explicit gap, not a successful test.
 
@@ -53,7 +54,7 @@ Observed failure (2026-12-18): GitHub Actions run [#219](https://github.com/pang
 
 ## LAB-04 media metadata validation
 
-The Android JVM test suite includes deterministic checks for the initial media-import metadata policy. These tests validate a provider-supplied content URI, display name, declared MIME type, and caller-supplied size ceiling. They do not inspect media bytes, exercise a real document provider, validate decoder behavior, or prove persisted URI permission recovery. Report this scope as metadata-policy coverage only; SAF/provider and decoder integration remain separate acceptance gates.
+LAB-04 currently includes deterministic JVM tests for the metadata policy and bounded copier, Android content-URI importer and app-private storage implementations, a Room-backed import state machine, startup cleanup recovery, and Android instrumentation test sources for importer lifecycle and an initial platform-decoder probe. These source/test entrypoints do not establish that the Room v1-to-v2 migration or instrumentation passed on the current commit; inspect exact-commit GitHub Actions artifacts and generated Room schema. The decoder probe requires one non-empty output buffer within a bounded budget and does not validate the complete stream. SAF picker UI is not wired into MainActivity, malformed/hostile media fixtures are not implemented, and low-storage/process-death recovery coverage remains open. The accepted Strategy B copies bytes into app-private storage and intentionally does not retain a persisted SAF URI grant.
 
 ## Security requirements
 
