@@ -49,3 +49,8 @@ Add SAF picker/provider integration tests, full-stream decoder validation, hosti
 The source audit confirmed that Project Format v1 uses opaque, project-scoped asset references in audio and timeline clips. Room v2 registry/reference mapping, bounded app-private import, importer orchestration, decoder probe, and startup cleanup recovery are implemented in source. SAF picker UI and full-stream decode validation remain outstanding.
 
 The accepted strategy B and lifecycle are documented in [ADR-0001](../../docs/ADR-0001-android-media-asset-lifecycle.md). The current implementation supports unknown provider sizes, bounded streaming with an explicit caller-supplied maximum, atomic app-private file storage, and Room-backed project-scoped asset lifecycle. Project Format v1 remains unchanged. Room importer orchestration, decoder probing, and startup cleanup recovery are implemented; picker UI and full-stream decode validation remain outstanding.
+
+
+## Instrumentation compile follow-up — GitHub Actions run #236
+
+The Room instrumentation suite containing LAB-04 importer/reference lifecycle tests did not execute on commit `363c194ceaf5efd4e575194f4950921c496cb806`: Kotlin test compilation failed in the shared Room migration fixture at `RoomProjectRepositoryTest.kt:242` because a heterogeneous SQLite bind-argument `arrayOf` inferred an intersection type. The fixture now uses explicit `arrayOf<Any?>`; exact-commit instrumentation and schema-v2 export remain pending. LAB-04 stays `partial`.
