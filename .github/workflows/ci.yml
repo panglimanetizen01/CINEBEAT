@@ -44,7 +44,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.6.0"
-      - name: Assemble and test
+      - name: Assemble and test (AGP built-in Kotlin)
         run: gradle -p android :app:assembleDebug :app:testDebugUnitTest
 
   native-audio:
