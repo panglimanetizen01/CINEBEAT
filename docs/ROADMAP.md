@@ -77,7 +77,7 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 - [ ] Select and add the root open-source project license.
 - [ ] Release artifacts, checksums, changelog, and reproducible build notes.
 
-## Phase 8 — Multi-platform publishing (planned)
+## Phase 8 — Multi-platform publishing (approved; implementation planned)
 
 - [ ] Define a versioned publishing job and per-platform result contract.
 - [ ] Define secure account linking, OAuth consent, token refresh/revocation, and account ownership boundaries.
