@@ -235,3 +235,12 @@ The evaluator matches exactly one registry entry per platform/delivery type and 
 Direct delivery additionally requires an authorized destination account, satisfied provider eligibility, and network connectivity. A verified official handoff or local export returns `requires_user_action`, never `published`. Each destination is evaluated independently. A separate `assertPublishAllConfirmed` dispatch guard requires explicit job-level `publish_all` and rights confirmation; preflight readiness alone is not consent.
 
 The module performs no provider API call, OAuth flow, upload, background work, or credential handling. It adds no runtime dependency. Run deterministic tests with `cd desktop && npm test`; Desktop typecheck/build remains `cd desktop && npm run build`. Android parity, UI integration, queue, OAuth, and provider adapters remain NOT_IMPLEMENTED.
+
+
+## Android preflight evaluator — parity increment
+
+Android now has a typed, provider-neutral evaluator at `android/app/src/main/java/com/cinebeat/android/publishing/PublishingPreflight.kt` and JUnit coverage at `android/app/src/test/java/com/cinebeat/android/publishing/PublishingPreflightTest.kt`.
+
+The tests cover all six currently registered delivery families as fail-closed, missing/duplicate capabilities, unknown/paid cost, stale/future/non-HTTPS/non-official evidence, forbidden user secrets, all delivery media requirements, rights and metadata, direct-delivery prerequisites, independent destination outcomes, official handoff/local export semantics, and explicit PUBLISH ALL confirmation.
+
+The Android evaluator is typed and dependency-free. It is not yet connected to registry JSON loading, Compose UI, account authorization, or a dispatch queue. The TypeScript and Kotlin evaluators are separate implementations; shared golden fixtures and automated parity comparison remain a required follow-up. No provider adapter or upload is implemented.

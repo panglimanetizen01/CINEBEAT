@@ -170,3 +170,14 @@ The Desktop client contains a pure provider-neutral evaluator at `desktop/src/pu
 Only a unique, verified capability with current official HTTPS evidence, no mandatory user cost, and no user-secret requirement can proceed. Media requirements are enforced per delivery family. Direct delivery additionally requires an authorized account, provider eligibility, and connectivity. Official handoff and local export remain explicit user-action outcomes; neither is reported as published.
 
 Preflight readiness is not consent to publish. The dispatch boundary must separately call `assertPublishAllConfirmed` and require affirmative rights confirmation from the job. Each destination is evaluated independently. The evaluator currently runs in Desktop only; Android parity, UI integration, and provider adapters remain NOT_IMPLEMENTED.
+
+
+## Desktop and Android publishing preflight evaluators
+
+Provider-neutral decision logic now exists in both clients:
+- Desktop: `desktop/src/publishing/preflight.js`, tested by `tests/publishing_preflight_engine_test.mjs`.
+- Android: `android/app/src/main/java/com/cinebeat/android/publishing/PublishingPreflight.kt`, tested by `android/app/src/test/java/com/cinebeat/android/publishing/PublishingPreflightTest.kt`.
+
+Both evaluators use explicit typed inputs, per-destination decisions, evidence freshness, free-only capability gates, media requirements, rights/metadata checks, and a separate explicit PUBLISH ALL dispatch guard. Android tests run in the existing `:app:testDebugUnitTest` CI task; no new Android dependency was added.
+
+**Boundary:** these are parallel domain evaluators, not yet a shared generated implementation. Android currently accepts typed registry data; JSON registry loading, production UI integration, and dispatch wiring remain NOT_IMPLEMENTED. Golden cross-platform fixture parity should be added before treating both implementations as fully equivalent. Neither evaluator calls provider APIs or uploads media.

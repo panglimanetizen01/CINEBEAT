@@ -10,6 +10,8 @@ This laboratory covers contracts, schemas and project-format compatibility for C
 
 - `tests/publishing_contract_v1_test.py`
 - `tests/publishing_preflight_engine_test.mjs`
+- `android/app/src/main/java/com/cinebeat/android/publishing/PublishingPreflight.kt`
+- `android/app/src/test/java/com/cinebeat/android/publishing/PublishingPreflightTest.kt`
 
 ## CI coverage
 
@@ -19,7 +21,7 @@ This laboratory covers contracts, schemas and project-format compatibility for C
 
 ## Known gaps
 
-- Publishing Contract v1 and preflight behavior tests exist. Project Format v1 parser, migrations and cross-version round-trip tests are NOT_IMPLEMENTED.
+- Publishing Contract v1 and preflight behavior tests exist in Python, TypeScript and Kotlin. Project Format v1 parser, migrations and cross-version round-trip tests are NOT_IMPLEMENTED. Kotlin evaluator is not yet wired to production UI/registry JSON loading.
 
 ## Promotion criteria
 
