@@ -61,12 +61,25 @@
       "id": "LAB-03",
       "slug": "database-persistence",
       "title": "Database persistence and recovery",
-      "status": "scaffolded",
+      "status": "partial",
       "scope": "Database persistence and recovery test scope for CINEBEAT.",
-      "entrypoints": [],
-      "ciJobs": [],
+      "entrypoints": [
+        "android/app/src/main/java/com/cinebeat/android/data/persistence/CinebeatDatabase.kt",
+        "android/app/src/main/java/com/cinebeat/android/data/persistence/ProjectEntity.kt",
+        "android/app/src/main/java/com/cinebeat/android/data/persistence/ProjectDao.kt",
+        "android/app/src/main/java/com/cinebeat/android/data/persistence/RoomProjectRepository.kt",
+        "android/app/src/androidTest/java/com/cinebeat/android/data/persistence/RoomProjectRepositoryTest.kt",
+        "android/app/build.gradle.kts",
+        ".github/workflows/ci.yml"
+      ],
+      "ciJobs": [
+        "GitHub Actions Android job: connectedDebugAndroidTest on API 36 Google APIs emulator"
+      ],
       "knownGaps": [
-        "No production database or persistence adapter exists yet. Add transaction, corruption, migration and backup/restore tests with the storage implementation."
+        "Room schema version 1 is the initial database schema; no prior Room schema exists, so migration tests are not applicable until the first version change. Future schema changes require explicit non-destructive Migration implementations and old-schema instrumentation tests.",
+        "Database backup/export and restore are not implemented.",
+        "Media asset bytes and URI permission persistence are outside this lab; real-device process-death, low-storage, and long-duration recovery validation remains open.",
+        "The implementation and tests are committed, but CI evidence for the current exact commit is pending."
       ]
     },
     {
