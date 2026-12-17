@@ -1,0 +1,28 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://cinebeat.dev/schemas/publishing-result-v1.schema.json",
+  "title":"CINEBEAT Publishing Destination Result v1",
+  "type":"object","additionalProperties":false,
+  "required":["contractVersion","jobId","destinationId","platform","deliveryType","deliveryMode","status","attemptCount","updatedAt"],
+  "properties":{
+    "contractVersion":{"const":1},
+    "jobId":{"type":"string","minLength":1,"maxLength":128},
+    "destinationId":{"type":"string","minLength":1,"maxLength":128},
+    "platform":{"enum":["youtube","tiktok","instagram","facebook","spotify"]},
+    "deliveryType":{"enum":["social_video","spotify_audio_release","spotify_music_video"]},
+    "deliveryMode":{"enum":["direct_free","official_handoff","local_export","unsupported"]},
+    "status":{"enum":["queued","uploading","processing","published","preflight_failed","failed_retryable","failed_permanent","requires_user_action","cancelled","handed_off","exported","unsupported"]},
+    "attemptCount":{"type":"integer","minimum":0},
+    "updatedAt":{"type":"string","format":"date-time"},
+    "providerRequestId":{"type":"string","minLength":1,"maxLength":256},
+    "publishedUrl":{"type":"string","format":"uri","maxLength":2048},
+    "handoffUrl":{"type":"string","format":"uri","maxLength":2048},
+    "exportAssetId":{"type":"string","minLength":1,"maxLength":128},
+    "error":{"type":"object","additionalProperties":false,"required":["code","message","retryable"],"properties":{
+      "code":{"type":"string","minLength":1,"maxLength":128},
+      "message":{"type":"string","minLength":1,"maxLength":2000},
+      "retryable":{"type":"boolean"}
+    }},
+    "nextRetryAt":{"type":"string","format":"date-time"}
+  }
+}

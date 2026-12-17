@@ -79,7 +79,7 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 
 ## Phase 8 — Multi-platform publishing (approved; free-only constraint applies)
 
-- [ ] Define a versioned publishing job and per-platform result contract.
+- [ ] Define a versioned publishing job and per-platform result contract (v1 schemas, fixtures, and semantic tests committed; awaiting CI verification).
 - [ ] Define secure account linking, OAuth consent, token refresh/revocation, and account ownership boundaries.
 - [ ] Implement a platform capability registry and per-target media/metadata preflight.
 - [ ] Implement durable publish queue, idempotency, retries, cancellation, and per-platform status tracking.

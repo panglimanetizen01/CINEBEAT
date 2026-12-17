@@ -94,6 +94,8 @@ CI evidence (baseline commit `1060bce8d713489bb8c3b7dc0c428b429da60d14`, 2026-12
 
 CINEBEAT core functionality must not require paid subscriptions, paid API plans/keys, paid cloud compute/storage/transcoding, or paid distributors. Editing, processing, rendering, project storage, and export are local-first. Wi-Fi or mobile data is used for optional online/provider actions; the user's own connectivity charges remain external. Official platforms may impose free developer registration, OAuth, audits, account eligibility, or partner approval. Where no official no-cost route exists, CINEBEAT must disclose the limitation and provide local export/handoff where possible rather than promise unsupported automation. See [Free-only publishing policy](docs/MULTI_PLATFORM_PUBLISHING.md#non-negotiable-cost-and-connectivity-policy--approved-2026-12-17).
 
+Publishing contract schemas and deterministic examples are maintained separately from Project Format v1 under [core/publishing-contract/v1](core/publishing-contract/v1); see [publishing architecture and contract](docs/MULTI_PLATFORM_PUBLISHING.md).
+
 ## Engineering rules
 
 1. Work on a feature branch; do not push implementation commits directly to main.
