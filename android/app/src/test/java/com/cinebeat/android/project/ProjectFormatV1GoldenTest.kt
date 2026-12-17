@@ -22,7 +22,9 @@ class ProjectFormatV1GoldenTest {
             assertEquals(1, project.schemaVersion)
             assertTrue(project.projectId.isNotBlank())
             assertTrue(project.name.isNotBlank())
-            assertEquals(project, ProjectFormatV1Json.decode(ProjectFormatV1Json.encode(project)))
+            val encoded = ProjectFormatV1Json.encode(project)
+            assertEquals(project, ProjectFormatV1Json.decode(encoded))
+            assertEquals(item.getAsJsonObject("project"), JsonParser.parseString(encoded).asJsonObject)
         }
     }
 
