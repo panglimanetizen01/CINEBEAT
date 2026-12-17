@@ -61,7 +61,8 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 ## Phase 6 — Desktop companion
 
 - [x] React + TypeScript + Vite PWA shell and basic service-worker cache.
-- [ ] Project format parser/validator and golden fixtures.
+- [x] Strict Project Format v1 parser/validator, deterministic serializers, and shared golden fixtures on Android and Desktop.
+- [ ] Device-level Android/Desktop project file handoff validation.
 - [ ] IndexedDB persistence and media access adapter.
 - [ ] Project review and supported editing workflows.
 - [ ] Browser capability detection and offline behavior.
