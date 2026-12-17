@@ -1,6 +1,7 @@
 package com.cinebeat.android.data.persistence
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
@@ -17,6 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.Instant
 
 @RunWith(AndroidJUnit4::class)
 class RoomProjectRepositoryTest {
@@ -190,6 +192,75 @@ class RoomProjectRepositoryTest {
         database.mediaAssetDao().attachAssetToProjectReference("only-project", "asset", asset.mediaAssetId)
         assertTrue(repository.deleteById("only-project"))
         assertEquals(MediaAssetEntity.STATE_CLEANUP_PENDING, database.mediaAssetDao().findAsset(asset.mediaAssetId)?.state)
+    }
+
+
+    @Test
+    fun migrationFromV1PreservesProjectRowsAndCanonicalJson() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val databaseName = "cinebeat-room-migration-v1-v2.db"
+        context.deleteDatabase(databaseName)
+        val sourceJson = projectJson("legacy-project", "Legacy project")
+        val canonicalJson = com.cinebeat.android.project.ProjectFormatV1Json.encode(
+            com.cinebeat.android.project.ProjectFormatV1Json.decode(sourceJson),
+        )
+        val timestamp = Instant.parse("2026-12-17T00:00:00Z").toEpochMilli()
+        val legacyDatabaseFile = context.getDatabasePath(databaseName)
+        legacyDatabaseFile.parentFile?.mkdirs()
+        val legacyDatabase = SQLiteDatabase.openOrCreateDatabase(legacyDatabaseFile, null)
+        try {
+            legacyDatabase.execSQL(
+                """
+                CREATE TABLE projects (
+                    projectId TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    schemaVersion INTEGER NOT NULL,
+                    createdAtEpochMs INTEGER NOT NULL,
+                    updatedAtEpochMs INTEGER NOT NULL,
+                    documentJson TEXT NOT NULL,
+                    PRIMARY KEY(projectId)
+                )
+                """.trimIndent(),
+            )
+            legacyDatabase.execSQL(
+                "CREATE INDEX index_projects_updatedAtEpochMs ON projects(updatedAtEpochMs)",
+            )
+            legacyDatabase.execSQL(
+                "CREATE TABLE room_master_table (id INTEGER PRIMARY KEY, identity_hash TEXT)",
+            )
+            legacyDatabase.execSQL(
+                "INSERT OR REPLACE INTO room_master_table (id, identity_hash) VALUES(42, 'c0c65ae7486d9811af03d4418e43225d')",
+            )
+            legacyDatabase.execSQL(
+                """
+                INSERT INTO projects (
+                    projectId, name, schemaVersion, createdAtEpochMs, updatedAtEpochMs, documentJson
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """.trimIndent(),
+                arrayOf("legacy-project", "Legacy project", 1, timestamp, timestamp, canonicalJson),
+            )
+            legacyDatabase.version = 1
+        } finally {
+            legacyDatabase.close()
+        }
+
+        val migratedDatabase = Room.databaseBuilder(
+            context,
+            CinebeatDatabase::class.java,
+            databaseName,
+        ).addMigrations(CinebeatDatabase.MIGRATION_1_2).build()
+        try {
+            val loaded = RoomProjectRepository(migratedDatabase).findById("legacy-project")
+            assertEquals("Legacy project", loaded?.name)
+            assertEquals(
+                canonicalJson,
+                migratedDatabase.projectDao().findById("legacy-project")?.documentJson,
+            )
+            assertTrue(migratedDatabase.mediaAssetDao().listAssets().isEmpty())
+        } finally {
+            migratedDatabase.close()
+            context.deleteDatabase(databaseName)
+        }
     }
 
     private fun readyAsset(id: String, fileName: String) = MediaAssetEntity(
