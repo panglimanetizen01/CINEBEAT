@@ -77,7 +77,7 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 - [ ] Select and add the root open-source project license.
 - [ ] Release artifacts, checksums, changelog, and reproducible build notes.
 
-## Phase 8 — Multi-platform publishing (approved; implementation planned)
+## Phase 8 — Multi-platform publishing (approved; free-only constraint applies)
 
 - [ ] Define a versioned publishing job and per-platform result contract.
 - [ ] Define secure account linking, OAuth consent, token refresh/revocation, and account ownership boundaries.
@@ -87,11 +87,12 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 - [ ] Add TikTok Content Posting API adapter; complete required developer audit before public Direct Post.
 - [ ] Add Instagram professional-account publishing adapter using the approved Meta API and permissions.
 - [ ] Add Facebook Page video/Reels publishing adapter using approved Page permissions.
-- [ ] Define Spotify audio delivery via an authorized music distributor/partner; do not assume a public Spotify consumer upload API exists.
-- [ ] Support Spotify music-video delivery through an authorized distributor, or a documented Spotify for Artists handoff where direct upload is available to the artist.
+- [ ] Define Spotify audio delivery without mandating a paid distributor; prepare a local release package and verify any genuinely free official route. If none exists, clearly mark direct Spotify delivery unavailable under the free-only rule.
+- [ ] Support Spotify music-video delivery only through a verified no-cost official eligible/partner route or handoff; never require a paid distributor.
 - [ ] Generate platform-specific exports, captions, thumbnails, and metadata without destructive edits to the master render.
 - [ ] Add mocked contract tests, provider sandbox tests, failure/retry tests, token-security tests, and end-to-end publishing evidence.
-- [ ] Document platform approvals, quotas, account eligibility, media restrictions, rights/consent checks, and operational costs.
+- [ ] Document platform approvals, quotas, account eligibility, media restrictions, rights/consent checks, and disclose any external cost before the user chooses a route.
+- [ ] Enforce the free-only architecture gate: no mandatory paid API, cloud backend, storage, transcoding, subscription, or distributor; use free official handoff/export or mark unsupported.
 
 ## Definition of done
 
