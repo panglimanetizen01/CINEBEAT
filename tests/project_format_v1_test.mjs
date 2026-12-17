@@ -7,7 +7,7 @@ import {
   ProjectFormatError,
   serializeProjectV1,
   UnsupportedProjectVersionError,
-} from "../desktop/src/project/project-format-v1.ts";
+} from "../desktop/src/project/project-format-v1.js";
 
 const golden = JSON.parse(readFileSync(
   new URL("./fixtures/project-format-v1-golden.json", import.meta.url),
