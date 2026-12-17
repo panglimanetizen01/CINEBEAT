@@ -49,7 +49,7 @@ Implemented scaffold:
 - LAB-01 through LAB-12 test plans and initial CI workflow.
 
 Not implemented yet:
-- Android media import/playback and media-asset persistence; Room v1 project persistence is implemented with fail-closed document validation, but its emulator instrumentation result on the current commit is still pending.
+- Android media import/playback and media-asset persistence; Room v1 project persistence is implemented with fail-closed document validation. The latest exact-commit emulator instrumentation attempt (GitHub Actions run #194 on `c7cf66c91968160e81fc33a20616bab449591a32`) failed before Room assertions could execute: QEMU TCG boot was extremely slow, ADB property queries became unresponsive, and Gradle reported `Unknown API Level` / `No compatible devices connected`. Room instrumentation therefore remains unverified; this is evidence of an emulator/device-detection failure, not a Room assertion failure.
 - Audio decoding, BPM/beat/section analysis, and Android JNI integration.
 - Whisper.cpp native integration and model management.
 - Functional timeline, template rendering, transitions, and effects.
