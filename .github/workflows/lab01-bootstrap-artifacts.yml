@@ -1,0 +1,63 @@
+name: LAB-01 Bootstrap Reproducible Build Inputs
+
+on:
+  push:
+    branches:
+      - "work/**"
+    paths:
+      - ".github/workflows/lab01-bootstrap-artifacts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  generate-build-inputs:
+    name: Generate official Gradle Wrapper and npm lockfile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.0"
+      - name: Generate npm lockfile using npm registry metadata
+        working-directory: desktop
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Generate Gradle 9.6.0 wrapper in an isolated directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cinebeat-wrapper"
+          cd "$RUNNER_TEMP/cinebeat-wrapper"
+          gradle wrapper --gradle-version 9.6.0 --distribution-type bin
+          test -s gradlew
+          test -s gradlew.bat
+          test -s gradle/wrapper/gradle-wrapper.jar
+          mkdir -p "$GITHUB_WORKSPACE/android/gradle/wrapper"
+          cp gradlew "$GITHUB_WORKSPACE/android/gradlew"
+          cp gradlew.bat "$GITHUB_WORKSPACE/android/gradlew.bat"
+          cp gradle/wrapper/gradle-wrapper.jar "$GITHUB_WORKSPACE/android/gradle/wrapper/gradle-wrapper.jar"
+      - name: Validate generated build inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s desktop/package-lock.json
+          test -s android/gradlew
+          test -s android/gradlew.bat
+          test -s android/gradle/wrapper/gradle-wrapper.jar
+          grep -F 'gradle-9.6.0-bin.zip' android/gradle/wrapper/gradle-wrapper.properties
+          node --version
+          npm --version
+          sha256sum desktop/package-lock.json android/gradlew android/gradlew.bat android/gradle/wrapper/gradle-wrapper.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cinebeat-lab01-build-inputs
+          path: |
+            desktop/package-lock.json
+            android/gradlew
+            android/gradlew.bat
+            android/gradle/wrapper/gradle-wrapper.jar
+          if-no-files-found: error
+          retention-days: 7
