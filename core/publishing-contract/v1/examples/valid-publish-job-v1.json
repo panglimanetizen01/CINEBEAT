@@ -38,7 +38,12 @@
           "sizeBytes": 1048576,
           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         }
-      ]
+      ],
+      "costPolicy": {
+        "noMandatoryUserCost": true,
+        "providerPrerequisitesDisclosed": true,
+        "verifiedAt": "2026-12-17T09:59:50Z"
+      }
     },
     {
       "destinationId": "spotify-audio-release",
@@ -78,7 +83,12 @@
           "sizeBytes": 512000,
           "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
         }
-      ]
+      ],
+      "costPolicy": {
+        "noMandatoryUserCost": true,
+        "providerPrerequisitesDisclosed": true,
+        "verifiedAt": "2026-12-17T09:59:50Z"
+      }
     }
   ]
 }

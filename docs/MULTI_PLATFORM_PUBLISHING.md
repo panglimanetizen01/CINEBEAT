@@ -145,6 +145,7 @@ Canonical artifacts:
 - Each destination has a unique `destinationId` and a distinct idempotency key. Retries target only the failed destination; successful destinations are not resubmitted.
 - Social platforms use `social_video`; Spotify uses `spotify_audio_release` or `spotify_music_video`.
 - Media references contain opaque local `assetId`, MIME type, byte size, and SHA-256 digest. They do not expose filesystem paths or embed media bytes.
+- Every destination carries a verified free-only cost-policy snapshot: no mandatory user cost and disclosure of provider prerequisites. Direct delivery also requires an authorized opaque account reference.
 - Account references are opaque CINEBEAT references. Tokens, passwords, API keys, client secrets, and authorization headers are forbidden from contract documents.
 - Job delivery modes are `direct_free`, `official_handoff`, or `local_export`. A destination without a verified compliant route is not submitted as an executable job; it is represented as `unsupported` in capability/result state.
 
@@ -160,7 +161,7 @@ A result is per destination, never a single all-or-nothing job status. It carrie
 
 ### Compatibility and validation
 
-This is an additive contract family. Do not add publishing fields to Project Format v1. Any incompatible publishing change requires a new contract version and compatibility/migration notes; unknown fields are rejected by the v1 schemas. The JSON Schemas use Draft 2020-12. Run semantic fixture tests with `python3 -m unittest discover -s tests -p '*_test.py' -v`; consumers must also use a Draft 2020-12 JSON Schema validator.
+This is an additive contract family. Do not add publishing fields to Project Format v1. Any incompatible publishing change requires a new contract version and compatibility/migration notes; unknown fields are rejected by the v1 schemas. Social video requires a video asset; Spotify audio release requires audio plus cover artwork; Spotify music video requires video. The JSON Schemas use Draft 2020-12. Run semantic fixture tests with `python3 -m unittest discover -s tests -p '*_test.py' -v`; consumers must also use a Draft 2020-12 JSON Schema validator.
 
 **Validation status at introduction:** test source and fixtures committed; automated execution is pending CI for the resulting commit. These artifacts do not imply a working queue, OAuth flow, backend, or provider adapter.
 

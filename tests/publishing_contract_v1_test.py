@@ -33,7 +33,7 @@ def validate_job(job):
     if not isinstance(job["destinations"],list) or not job["destinations"]: raise ValueError("at least one destination required")
     ids,keys=set(),set()
     for d in job["destinations"]:
-        required_d={"destinationId","platform","deliveryType","deliveryMode","idempotencyKey","metadata","media"}
+        required_d={"destinationId","platform","deliveryType","deliveryMode","idempotencyKey","costPolicy","metadata","media"}
         if not required_d.issubset(d): raise ValueError("destination fields missing")
         if d["destinationId"] in ids or d["idempotencyKey"] in keys: raise ValueError("destination and idempotency keys must be unique")
         ids.add(d["destinationId"]); keys.add(d["idempotencyKey"])
@@ -41,7 +41,15 @@ def validate_job(job):
         if d["deliveryMode"] not in {"direct_free","official_handoff","local_export"}: raise ValueError("unknown job delivery mode")
         if d["platform"]!="spotify" and d["deliveryType"]!="social_video": raise ValueError("social platform delivery type mismatch")
         if d["platform"]=="spotify" and d["deliveryType"] not in {"spotify_audio_release","spotify_music_video"}: raise ValueError("Spotify delivery type mismatch")
+        policy=d["costPolicy"]
+        if set(policy)!={"noMandatoryUserCost","providerPrerequisitesDisclosed","verifiedAt"} or policy["noMandatoryUserCost"] is not True or policy["providerPrerequisitesDisclosed"] is not True: raise ValueError("free-only cost disclosure gate required")
+        dt(policy["verifiedAt"])
+        if d["deliveryMode"]=="direct_free" and not d.get("accountRef"): raise ValueError("direct delivery requires an authorized account reference")
         if not isinstance(d["media"],list) or not d["media"]: raise ValueError("media references required")
+        kinds={m.get("kind") for m in d["media"]}
+        if d["deliveryType"]=="social_video" and "video" not in kinds: raise ValueError("social video requires video media")
+        if d["deliveryType"]=="spotify_audio_release" and not {"audio","cover_art"}.issubset(kinds): raise ValueError("Spotify audio release requires audio and cover art")
+        if d["deliveryType"]=="spotify_music_video" and "video" not in kinds: raise ValueError("Spotify music video requires video media")
         for m in d["media"]:
             if not re.fullmatch(r"[a-f0-9]{64}",m.get("sha256","")): raise ValueError("invalid media digest")
             if not isinstance(m.get("sizeBytes"),int) or m["sizeBytes"]<1: raise ValueError("invalid media size")
@@ -83,6 +91,12 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ValueError): validate_job(bad)
     def test_platform_delivery_family(self):
         bad=copy.deepcopy(self.job); bad["destinations"][0]["deliveryType"]="spotify_audio_release"
+        with self.assertRaises(ValueError): validate_job(bad)
+    def test_requires_free_only_cost_disclosure(self):
+        bad=copy.deepcopy(self.job); bad["destinations"][0]["costPolicy"]["noMandatoryUserCost"]=False
+        with self.assertRaises(ValueError): validate_job(bad)
+    def test_requires_release_audio_and_artwork(self):
+        bad=copy.deepcopy(self.job); bad["destinations"][1]["media"]=[bad["destinations"][1]["media"][0]]
         with self.assertRaises(ValueError): validate_job(bad)
     def test_rejects_credentials(self):
         bad=copy.deepcopy(self.job); bad["destinations"][0]["accessToken"]="secret"
