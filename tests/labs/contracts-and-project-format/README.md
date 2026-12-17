@@ -30,7 +30,8 @@ This laboratory covers contracts, schemas and project-format compatibility for C
 
 ## Known gaps
 
-- Project Format v1 strict parsing and per-platform encode/decode round trips are implemented and exercised against shared golden fixtures on Desktop and Android.
+- Project Format v1 strict parsing and per-platform encode/decode round trips are implemented and exercised against shared golden fixtures on Desktop and Android. Android serialization output is compared structurally with each shared valid JSON fixture; both serializers reject invalid in-memory models.
+- CI diagnosis on 2026-12-17 found Android test compilation failed because the test called `migrateToV1(String)` while only a `Reader` overload existed. The overload was added; the Android test now also compares serialized JSON with the shared fixture. Re-run both providers before promotion.
 - No legacy project schema is currently defined; migration is an explicit v1 identity migration. Unknown/future versions fail closed.
 - Device-level Android-to-Desktop file handoff is not yet tested. Persistence, timeline editing, and media asset resolution remain outside this lab.
 - The Android and Desktop publishing-readiness panels are implemented as read-only views over the canonical provider registry and their platform preflight evaluators. They do not connect accounts, perform OAuth, dispatch jobs, or upload media.
