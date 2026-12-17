@@ -8,16 +8,59 @@
         "tableName": "projects",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`projectId` TEXT NOT NULL, `name` TEXT NOT NULL, `schemaVersion` INTEGER NOT NULL, `createdAtEpochMs` INTEGER NOT NULL, `updatedAtEpochMs` INTEGER NOT NULL, `documentJson` TEXT NOT NULL, PRIMARY KEY(`projectId`))",
         "fields": [
-          {"fieldPath":"projectId","columnName":"projectId","affinity":"TEXT","notNull":true},
-          {"fieldPath":"name","columnName":"name","affinity":"TEXT","notNull":true},
-          {"fieldPath":"schemaVersion","columnName":"schemaVersion","affinity":"INTEGER","notNull":true},
-          {"fieldPath":"createdAtEpochMs","columnName":"createdAtEpochMs","affinity":"INTEGER","notNull":true},
-          {"fieldPath":"updatedAtEpochMs","columnName":"updatedAtEpochMs","affinity":"INTEGER","notNull":true},
-          {"fieldPath":"documentJson","columnName":"documentJson","affinity":"TEXT","notNull":true}
+          {
+            "fieldPath": "projectId",
+            "columnName": "projectId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "schemaVersion",
+            "columnName": "schemaVersion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtEpochMs",
+            "columnName": "createdAtEpochMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtEpochMs",
+            "columnName": "updatedAtEpochMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "documentJson",
+            "columnName": "documentJson",
+            "affinity": "TEXT",
+            "notNull": true
+          }
         ],
-        "primaryKey": {"autoGenerate":false,"columnNames":["projectId"]},
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "projectId"
+          ]
+        },
         "indices": [
-          {"name":"index_projects_updatedAtEpochMs","unique":false,"columnNames":["updatedAtEpochMs"],"orders":[],"createSql":"CREATE INDEX IF NOT EXISTS `index_projects_updatedAtEpochMs` ON `${TABLE_NAME}` (`updatedAtEpochMs`)"}
+          {
+            "name": "index_projects_updatedAtEpochMs",
+            "unique": false,
+            "columnNames": [
+              "updatedAtEpochMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_projects_updatedAtEpochMs` ON `${TABLE_NAME}` (`updatedAtEpochMs`)"
+          }
         ]
       }
     ],
