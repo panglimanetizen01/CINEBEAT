@@ -62,7 +62,8 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 
 - [x] React + TypeScript + Vite PWA shell and basic service-worker cache.
 - [x] Strict Project Format v1 parser/validator, deterministic serializers, and shared golden fixtures on Android and Desktop.
-- [ ] Device-level Android/Desktop project file handoff validation.
+- [x] CI-level actual file interchange: Desktop serializer → Android JVM decoder/serializer → Desktop parser; verified by GitHub Actions and CircleCI on `48ac1e60b5beb1de9a80b1fe6b86a07e5794d408`.
+- [ ] Physical device-level Android/Desktop project file handoff validation.
 - [ ] IndexedDB persistence and media access adapter.
 - [ ] Project review and supported editing workflows.
 - [ ] Browser capability detection and offline behavior.
@@ -106,5 +107,7 @@ A feature is done only when implementation, automated tests, relevant manual val
 - [x] Implement strict Desktop and Android Project Format v1 decoders.
 - [x] Implement deterministic Desktop and Android serialization round trips.
 - [x] Add shared valid/invalid golden vectors and run them from both platform test suites.
-- [ ] Validate an actual Android-generated project file on Desktop and a Desktop-generated file on Android; add device-level handoff coverage.
+- [x] Validate Desktop-generated JSON on Android and Android-generated JSON on Desktop through actual platform serializer/parser implementations in CI; GitHub Actions run [#161](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50063662352) and CircleCI `project-interchange-verify` both passed on commit `48ac1e60b5beb1de9a80b1fe6b86a07e5794d408`.
+- [ ] Add physical Android-device/Desktop runtime file handoff coverage.
+
 - [ ] Define and implement legacy migration only when a prior persisted schema is identified; unknown versions currently fail closed.
