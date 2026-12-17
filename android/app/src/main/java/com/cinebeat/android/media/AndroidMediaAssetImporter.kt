@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.util.UUID
 
 /**
  * SAF content-URI boundary for copying a selected document into private storage.
@@ -15,7 +16,11 @@ class AndroidMediaAssetImporter(
     private val contentResolver: ContentResolver,
     private val mediaStore: AppPrivateMediaStore,
 ) {
-    fun import(uri: Uri, maximumBytes: Long): ImportedMediaFile {
+    fun import(
+        uri: Uri,
+        maximumBytes: Long,
+        mediaAssetId: String = UUID.randomUUID().toString(),
+    ): ImportedMediaFile {
         if (maximumBytes <= 0L) {
             throw InvalidMediaMetadataException(MediaImportPolicy.RejectionReason.INVALID_MAXIMUM_SIZE)
         }
@@ -37,7 +42,7 @@ class AndroidMediaAssetImporter(
 
         val input = contentResolver.openInputStream(uri)
             ?: throw FileNotFoundException("Document provider returned no input stream")
-        val stored = input.use { mediaStore.copy(it, maximumBytes) }
+        val stored = input.use { mediaStore.copy(it, maximumBytes, mediaAssetId) }
         return ImportedMediaFile(
             mediaAssetId = stored.mediaAssetId,
             fileName = stored.fileName,

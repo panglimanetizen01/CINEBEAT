@@ -14,6 +14,8 @@ Validate untrusted audio asset metadata before an asset is registered or opened.
 - `android/app/src/test/java/com/cinebeat/android/media/BoundedMediaCopierTest.kt`
 - `android/app/src/main/java/com/cinebeat/android/media/AppPrivateMediaStore.kt`
 - `android/app/src/main/java/com/cinebeat/android/media/AndroidMediaAssetImporter.kt`
+- `android/app/src/main/java/com/cinebeat/android/media/AndroidAudioDecoderValidator.kt`
+- `android/app/src/main/java/com/cinebeat/android/media/RoomMediaAssetImporter.kt`
 
 ## Validated boundaries
 
@@ -32,9 +34,9 @@ The MIME type and size are provider-supplied metadata. They are not proof of the
 ## Known gaps
 
 - SAF picker UI integration is NOT_IMPLEMENTED; an Android importer service accepts a selected content URI.
-- Room v2 media registry and project-scoped links are implemented in source. The SAF importer is not yet connected to the registry; copied files are not yet attachable or playable project assets.
+- Room v2 media registry, project-scoped links, and `RoomMediaAssetImporter` are implemented in source. Import orchestration creates an `IMPORTING` row before copying, runs a bounded platform-decoder probe, then atomically marks the asset `READY` and attaches it to the project reference.
 - Startup recovery is implemented as `MediaAssetRecovery` but is not yet wired into application startup.
-- Decoder-level format validation and malformed/hostile media fixtures are NOT_IMPLEMENTED. The current slice only bounds and atomically stores bytes.
+- The decoder probe currently requires one non-empty decoded output buffer within a bounded iteration/time budget; it does not decode the entire file. Malformed/hostile media fixtures and complete-stream validation remain outstanding.
 - Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED.
 
 ## Promotion criteria

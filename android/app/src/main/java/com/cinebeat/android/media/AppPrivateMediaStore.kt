@@ -26,10 +26,11 @@ class AppPrivateMediaStore(context: Context) {
     fun copy(
         input: InputStream,
         maximumBytes: Long,
+        mediaAssetId: String = UUID.randomUUID().toString(),
         copier: BoundedMediaCopier = BoundedMediaCopier(),
     ): StoredMediaFile {
         require(maximumBytes > 0L) { "maximumBytes must be positive" }
-        val id = UUID.randomUUID().toString()
+        val id = UUID.fromString(mediaAssetId).toString()
         val temporary = File(mediaDirectory, ".$id.part")
         val destination = File(mediaDirectory, "$id.media")
         var moved = false
