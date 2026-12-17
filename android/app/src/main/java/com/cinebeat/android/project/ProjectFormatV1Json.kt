@@ -78,7 +78,7 @@ object ProjectFormatV1Json {
             addProperty("name", project.name)
             addProperty("createdAt", project.createdAt)
             project.updatedAt?.let { addProperty("updatedAt", it) }
-            if (project.audioWasPresent) {
+            if (project.audioWasPresent || project.audio != null) {
                 val audio = project.audio
                 if (audio == null) add("audio", com.google.gson.JsonNull.INSTANCE)
                 else add("audio", JsonObject().apply {
