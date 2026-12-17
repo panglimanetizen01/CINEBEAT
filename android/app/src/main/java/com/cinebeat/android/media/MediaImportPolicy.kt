@@ -68,7 +68,7 @@ object MediaImportPolicy {
             normalizedName.length > MAX_DISPLAY_NAME_LENGTH ||
             normalizedName == "." ||
             normalizedName == ".." ||
-            normalizedName.any { it.isISOControl() || it == '/' || it.code == 92 }
+            normalizedName.any { (it.code in 0..31 || it.code in 127..159) || it == '/' || it.code == 92 }
         ) {
             return ValidationResult.Rejected(RejectionReason.INVALID_DISPLAY_NAME)
         }
