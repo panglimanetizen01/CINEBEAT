@@ -49,7 +49,7 @@ jobs:
           node-version: "22.12.0"
       - name: Install dependencies
         working-directory: desktop
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Test publishing preflight engine
         working-directory: desktop
         run: npm test
@@ -70,10 +70,9 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-37.2'
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "9.6.0"
-      - name: Assemble and test (Android 17 QPR2 compile SDK)
-        run: gradle -p android :app:assembleDebug :app:testDebugUnitTest
+      - name: Assemble and test with the committed Gradle Wrapper
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
 
   native-audio:
     name: Native DSP tests
