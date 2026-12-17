@@ -307,6 +307,7 @@ class RoomProjectRepositoryTest {
         assertEquals(imported.mediaAssetId, link?.mediaAssetId)
         assertEquals(MediaAssetEntity.STATE_READY, database.mediaAssetDao().findAsset(imported.mediaAssetId)?.state)
         store.delete(imported.fileName)
+        Unit
     }
 
 
@@ -437,6 +438,7 @@ class RoomProjectRepositoryTest {
         assertTrue(store.resolve(stored.fileName).isFile)
         assertNotNull(database.mediaAssetDao().findAsset(stored.mediaAssetId))
         store.delete(stored.fileName)
+        Unit
     }
 
     @Test
