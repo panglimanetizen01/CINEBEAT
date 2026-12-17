@@ -88,7 +88,7 @@ Android (with JDK 17 and Gradle 9.6.0 installed):
 gradle -p android :app:assembleDebug :app:testDebugUnitTest
 ```
 
-These commands describe the configured workflow; do not treat them as passed until executed. Current verification state: **NOT_RUN**.
+CI evidence (baseline commit `1060bce8d713489bb8c3b7dc0c428b429da60d14`, 2026-12-17): CircleCI reported **SUCCESS** for Android, Desktop, and Native DSP (3/3 status checks); GitHub Actions run [#35](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50018659601) also completed successfully (3/3 jobs). [CircleCI workflow](https://app.circleci.com/workflow/403cb350-8569-42f9-b9b9-cb1145647c1f). This evidence applies only to that exact commit. Local execution in this session: **NOT_RUN**. Every subsequent commit requires its own CI verification.
 
 ## Engineering rules
 
