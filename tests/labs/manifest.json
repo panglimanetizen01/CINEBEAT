@@ -80,10 +80,10 @@
         "GitHub Actions Android job: connectedDebugAndroidTest on API 36 Google APIs emulator"
       ],
       "knownGaps": [
-        "Room schema v2 introduces media_assets and project_asset_links with an explicit non-destructive v1-to-v2 migration; migration instrumentation and exact-commit CI verification remain pending. Database backup/export and restore are not implemented.",
+        "Room schema v2 adds media_assets and project_asset_links through a non-destructive v1-to-v2 migration. The migration instrumentation test and generated schema v2 require exact-commit CI verification. Database backup/export and restore are not implemented.",
         "Database backup/export and restore are not implemented.",
-        "Media asset bytes and URI permission persistence are outside this lab; real-device process-death, low-storage, and long-duration recovery validation remains open.",
-        "GitHub Actions run #221 on 723ce238 completed FAILURE. `/dev/kvm` remained inaccessible and the emulator booted through TCG fallback; JUnit then rejected a non-void instrumentation test method before assertions. The test declaration fix is committed separately and requires exact-commit rerun. CircleCI green status does not include emulator instrumentation."
+        "Media import/registry orchestration and startup cleanup wiring remain incomplete; real-device process-death, low-storage, and long-duration recovery validation remains open.",
+        "Historical GitHub Actions run #224 on 18288a53 completed SUCCESS: 8 Room instrumentation tests and 31 JVM tests passed with zero failures. This does not validate Room v2, which is awaiting exact-commit CI."
       ]
     },
     {
