@@ -27,7 +27,7 @@ python3 tests/labs/validate_manifest.py
 ## Current twelve testing labs
 
 - Partial executable coverage: repository/build, contracts/schema, database persistence/recovery, and native DSP.
-- Room v1-to-v2 migration and media-import instrumentation are verified on current HEAD by GitHub Actions run #242; LAB-03 and LAB-04 remain partial because backup/restore, user-facing picker, full-stream validation, and device recovery scope remain incomplete.
+- Historical Room v1-to-v2 migration and media-import instrumentation evidence is GitHub Actions run #242; it is not evidence for later commits. The current source adds full-stream decoder draining, but exact-commit CI and the wider LAB-03/LAB-04 recovery and device gates remain pending.
 - Scaffolded product coverage: playback lifecycle, timeline editing, lyrics timing, visual effects, render output, offline/resource recovery, and security/accessibility/performance/platform compatibility.
 
 A scaffolded lab is an explicit gap, not a successful test.
@@ -54,7 +54,7 @@ Historical failure (2026-12-18): GitHub Actions run [#219](https://github.com/pa
 
 ## LAB-04 media metadata validation
 
-LAB-04 currently includes deterministic JVM tests for metadata policy and bounded copying, Android content-URI importer and app-private storage implementations, a Room-backed import state machine, startup cleanup recovery, and instrumentation tests for importer lifecycle and an initial platform-decoder probe. GitHub Actions run #242 on exact HEAD passed all 23 connected instrumentation tests, including Room v1-to-v2 migration, importer lifecycle, private-store boundaries, and decoder-probe rejection. The exported Room schema v2 in that artifact is byte-identical to the committed repository file. The decoder probe still validates only an initial non-empty output buffer, not the complete stream. SAF picker UI is not wired into MainActivity; malformed/hostile media fixtures and low-storage/process-death recovery coverage remain open. The accepted Strategy B copies bytes into app-private storage and intentionally does not retain a persisted SAF URI grant.
+LAB-04 includes deterministic JVM tests for metadata policy and bounded copying, Android content-URI importer and app-private storage implementations, a Room-backed import state machine, startup cleanup recovery, and instrumentation tests for importer lifecycle. Historical GitHub Actions run #242 passed 23 connected instrumentation tests and verified Room migration/schema parity on its own commit; it does not validate the later SAF picker or decoder changes. The decoder implementation now feeds the selected track until decoder output EOS, requires input EOS plus non-empty decoded payload, and fails closed after a five-minute wall-clock deadline. Exact-commit CI for this implementation is pending, and no instrumentation fixture yet proves valid full-stream success or truncated-tail rejection. Malformed/hostile media fixtures, real-provider/device checks, and low-storage/process-death recovery remain open. Strategy B copies bytes into app-private storage and intentionally does not retain a persisted SAF URI grant.
 
 ## Security requirements
 

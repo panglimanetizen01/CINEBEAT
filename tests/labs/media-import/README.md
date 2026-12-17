@@ -26,30 +26,30 @@ Validate untrusted audio asset metadata before an asset is registered or opened.
 - Accepted declared MIME types: `audio/aac`, `audio/flac`, `audio/mp4`, `audio/mpeg`, `audio/ogg`, `audio/wav`, and `audio/x-wav`.
 - Provider-reported size may be unknown. If present it must be positive and no larger than the caller-supplied maximum. Actual copied bytes are authoritative and bounded by `BoundedMediaCopier`; no product-wide maximum is hard-coded.
 
-The MIME type and size are provider-supplied metadata. They are not proof of the actual file format or safe decoder behavior. `AndroidAudioDecoderValidator` probes the Android platform decoder and requires one non-empty output buffer within a bounded iteration budget; this is an initial format/decode check, not complete-file validation.
+The MIME type and size are provider-supplied metadata. They are not proof of the actual file format or safe decoder behavior. `AndroidAudioDecoderValidator` feeds the selected audio track to the platform decoder until output EOS, requires input EOS and at least one non-empty non-codec-config output buffer, and enforces a five-minute wall-clock deadline. This is full-track decode validation, but success/truncation fixtures and device-specific timeout behavior still require test coverage.
 
 ## CI coverage
 
 - GitHub Actions and CircleCI Android jobs run `:app:testDebugUnitTest`.
-- The bounded copier and metadata policy have JVM tests; the Room-backed importer state machine has instrumentation tests with an injected document importer, including decoder-failure rollback that removes both the private copy and incomplete registry row. Room-backed asset lifecycle and the initial decoder-probe behavior have exact-HEAD Android instrumentation evidence in GitHub Actions run #242; real-device/provider coverage beyond the CI emulator remains open.
+- The bounded copier and metadata policy have JVM tests; the Room-backed importer state machine has instrumentation tests with an injected document importer, including decoder-failure rollback that removes both the private copy and incomplete registry row. Room-backed asset lifecycle and the earlier decoder-probe behavior have historical Android instrumentation evidence in GitHub Actions run #242; that run predates the full-stream decoder change. Exact-commit CI for the full-stream implementation is pending.
 
 ## Known gaps
 
 - Initial SAF audio picker UI is wired from the active-project panel through `ProjectAudioImportCoordinator`; exact-commit CI and manual document-provider/device validation remain pending.
 - Room v2 media registry, project-scoped links, `RoomMediaAssetImporter`, and `ProjectAudioImportCoordinator` are implemented in source. The coordinator stages an opaque project audio reference, invokes the importer, persists decoded metadata, and restores the previous audio reference after a failed import when the staged reference is still current. Import orchestration creates an `IMPORTING` row before copying, runs a bounded platform-decoder probe, then atomically marks the asset `READY` and attaches it to the project reference.
 - `CinebeatApplication` now invokes `MediaAssetRecovery` on an IO application scope at process startup; failures are logged without crashing startup, and pending rows remain retryable.
-- `AndroidAudioDecoderValidator` requires one non-empty decoded output buffer within a bounded iteration/time budget; it does not decode the entire file. Malformed/hostile media fixtures and complete-stream validation remain outstanding.
+- `AndroidAudioDecoderValidator` now drains the selected track through output EOS with a five-minute wall-clock deadline and requires input EOS plus decoded payload. Exact-commit CI and fixtures proving valid full-stream completion and truncated-tail rejection remain outstanding. Malformed/hostile media corpus, low-storage/process-death recovery, and physical-device/provider coverage remain open.
 - Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED.
 - Import UI currently has no progress percentage or cancellation control. The initial Android UI does not impose a product-wide byte ceiling; bounded fixed-buffer copying is still enforced and available device storage is the practical limit.
 
 ## Promotion criteria
 
-Add SAF picker/provider integration tests, full-stream decoder validation, hostile-media fixtures, low-storage/process-death recovery tests, reproducible commands, and inspected exact-commit CI evidence before marking this lab complete. Keep metadata-only tests separate from actual media decoding and real-device/provider integration.
+Add SAF picker/provider integration tests, valid and truncated full-stream decoder fixtures, hostile-media fixtures, low-storage/process-death recovery tests, reproducible commands, and inspected exact-commit CI evidence before marking this lab complete. Keep metadata-only tests separate from actual media decoding and real-device/provider integration.
 
 
 ## Architecture checkpoint — ADR-0001 (2026-12-18)
 
-The source audit confirmed that Project Format v1 uses opaque, project-scoped asset references in audio and timeline clips. Room v2 registry/reference mapping, bounded app-private import, importer orchestration, decoder probe, startup cleanup recovery, and the initial SAF picker UI are implemented in source. Full-stream decode validation remains outstanding.
+The source audit confirmed that Project Format v1 uses opaque, project-scoped asset references in audio and timeline clips. Room v2 registry/reference mapping, bounded app-private import, importer orchestration, decoder probe, startup cleanup recovery, and the initial SAF picker UI are implemented in source. Full-track decoder draining is implemented; valid/truncated stream fixtures and exact-commit validation remain outstanding.
 
 The accepted strategy B and lifecycle are documented in [ADR-0001](../../docs/ADR-0001-android-media-asset-lifecycle.md). The current implementation supports unknown provider sizes, bounded streaming with an explicit caller-supplied maximum, atomic app-private file storage, and Room-backed project-scoped asset lifecycle. Project Format v1 remains unchanged. Room importer orchestration, decoder probing, startup cleanup recovery, and initial picker UI are implemented; full-stream decode validation remains outstanding.
 
