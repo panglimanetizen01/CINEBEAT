@@ -19,6 +19,7 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 - [ ] Navigation, app theme, adaptive layouts, and accessibility baseline.
 - [x] Initial Room v1 database, canonical Project Format v1 repository, exported schema configuration, and fail-closed corrupt-record handling; future schema migrations remain gated on the first database version change.
 - [ ] Media import using Android-supported document/media APIs.
+- [ ] Complete media import: metadata policy and deterministic JVM tests are implemented as the first LAB-04 slice; SAF selection, persisted URI grants, asset registry, and decoder validation remain open.
 - [ ] Media3 playback with lifecycle-safe resource handling.
 - [ ] Project create/open/rename/delete and recovery behavior.
 
