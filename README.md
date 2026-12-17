@@ -90,6 +90,10 @@ gradle -p android :app:assembleDebug :app:testDebugUnitTest
 
 CI evidence (baseline commit `1060bce8d713489bb8c3b7dc0c428b429da60d14`, 2026-12-17): CircleCI reported **SUCCESS** for Android, Desktop, and Native DSP (3/3 status checks); GitHub Actions run [#35](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50018659601) also completed successfully (3/3 jobs). [CircleCI workflow](https://app.circleci.com/workflow/403cb350-8569-42f9-b9b9-cb1145647c1f). This evidence applies only to that exact commit. Additional local checks in this session: Native DSP CMake configure/build/CTest **PASS**; Draft 2020-12 schema meta-validation, the empty-project fixture, and four negative validation cases **PASS**. Full local Android and Desktop builds: **NOT_RUN** because the environment could not resolve `github.com` for repository cloning. Every subsequent commit requires its own CI verification.
 
+## Non-negotiable product cost policy
+
+CINEBEAT core functionality must not require paid subscriptions, paid API plans/keys, paid cloud compute/storage/transcoding, or paid distributors. Editing, processing, rendering, project storage, and export are local-first. Wi-Fi or mobile data is used for optional online/provider actions; the user's own connectivity charges remain external. Official platforms may impose free developer registration, OAuth, audits, account eligibility, or partner approval. Where no official no-cost route exists, CINEBEAT must disclose the limitation and provide local export/handoff where possible rather than promise unsupported automation. See [Free-only publishing policy](docs/MULTI_PLATFORM_PUBLISHING.md#non-negotiable-cost-and-connectivity-policy--approved-2026-12-17).
+
 ## Engineering rules
 
 1. Work on a feature branch; do not push implementation commits directly to main.
