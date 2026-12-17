@@ -112,4 +112,41 @@ class PublishingPreflightGoldenTest {
             }
         }
     }
+    @Test fun publishingReadinessPreviewKeepsAllCanonicalRoutesDenied() {
+        val registry = readRegistry()
+        val destinations = registry.entries.mapIndexed { index, capability ->
+            PreflightDestination(
+                jobId = "capability-preview",
+                destinationId = "${capability.platform.name.lowercase()}-${capability.deliveryType.name.lowercase()}-$index",
+                platform = capability.platform,
+                deliveryType = capability.deliveryType,
+                mediaKinds = when (capability.deliveryType) {
+                    DeliveryType.SPOTIFY_AUDIO_RELEASE -> setOf("audio", "cover_art")
+                    DeliveryType.SOCIAL_VIDEO, DeliveryType.SPOTIFY_MUSIC_VIDEO -> setOf("video")
+                },
+            )
+        }
+        val reports = evaluateDestinations(
+            registry = registry,
+            destinations = destinations,
+            context = PreflightContext(
+                networkAvailable = false,
+                accountAuthorized = false,
+                eligibilitySatisfied = false,
+                metadataComplete = false,
+                rightsConfirmed = false,
+                maxEvidenceAge = Duration.ofDays(30),
+            ),
+            now = Instant.parse("2026-12-17T12:00:00Z"),
+        )
+
+        assertEquals(6, reports.size)
+        assertEquals(6, reports.map { it.destinationId }.toSet().size)
+        assertTrue(reports.all { it.status == PreflightStatus.UNVERIFIED })
+        assertTrue(reports.all { it.decision == PreflightDecision.DENY })
+        assertTrue(reports.all {
+            it.capabilitySnapshot.implementationStatus == ImplementationStatus.NOT_IMPLEMENTED
+        })
+    }
+
 }
