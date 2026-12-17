@@ -70,6 +70,64 @@ object ProjectFormatV1Json {
 
     fun decode(json: String): ProjectV1 = json.reader().use(::decode)
 
+    fun encode(project: ProjectV1): String {
+        requireProject(project.schemaVersion == 1, "Only Project Format v1 can be encoded")
+        val root = JsonObject().apply {
+            addProperty("schemaVersion", 1)
+            addProperty("projectId", project.projectId)
+            addProperty("name", project.name)
+            addProperty("createdAt", project.createdAt)
+            project.updatedAt?.let { addProperty("updatedAt", it) }
+            if (project.audioWasPresent) {
+                val audio = project.audio
+                if (audio == null) add("audio", com.google.gson.JsonNull.INSTANCE)
+                else add("audio", JsonObject().apply {
+                    audio.assetId?.let { addProperty("assetId", it) }
+                    audio.displayName?.let { addProperty("displayName", it) }
+                    audio.durationMs?.let { addProperty("durationMs", it) }
+                    audio.sampleRateHz?.let { addProperty("sampleRateHz", it) }
+                    audio.channels?.let { addProperty("channels", it) }
+                })
+            }
+            add("timeline", JsonObject().apply {
+                addProperty("durationMs", project.timelineDurationMs)
+                add("tracks", com.google.gson.JsonArray().apply {
+                    project.tracks.forEach { track ->
+                        add(JsonObject().apply {
+                            addProperty("trackId", track.trackId)
+                            addProperty("kind", track.kind.name.lowercase())
+                            add("clips", com.google.gson.JsonArray().apply {
+                                track.clips.forEach { clip ->
+                                    add(JsonObject().apply {
+                                        addProperty("clipId", clip.clipId)
+                                        addProperty("assetId", clip.assetId)
+                                        addProperty("startMs", clip.startMs)
+                                        addProperty("durationMs", clip.durationMs)
+                                        clip.sourceInMs?.let { addProperty("sourceInMs", it) }
+                                        clip.sourceOutMs?.let { addProperty("sourceOutMs", it) }
+                                    })
+                                }
+                            })
+                        })
+                    }
+                })
+            })
+            project.analysis?.let { analysis ->
+                add("analysis", JsonObject().apply {
+                    analysis.algorithmVersion?.let { addProperty("algorithmVersion", it) }
+                    analysis.bpm?.let { addProperty("bpm", it) }
+                    analysis.confidence?.let { addProperty("confidence", it) }
+                    analysis.beatTimesMs?.let { beats ->
+                        add("beatTimesMs", com.google.gson.JsonArray().apply {
+                            beats.forEach(::add)
+                        })
+                    }
+                })
+            }
+        }
+        return com.google.gson.Gson().toJson(root)
+    }
+
     /** Version 1 is the only supported source and target; this is an explicit no-op migration. */
     fun migrateToV1(reader: Reader): ProjectV1 = decode(reader)
 
