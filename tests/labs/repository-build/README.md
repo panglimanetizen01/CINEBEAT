@@ -46,3 +46,8 @@ This laboratory covers repository build and dependency integrity for CINEBEAT.
 ## Promotion criteria
 
 Add deterministic fixtures, explicit expected outcomes, reproducible commands, supported-environment notes, pass/fail criteria and inspected CI evidence before marking this lab complete. Keep mock/simulator results separate from real device/provider integration.
+
+
+## Observed plugin-resolution failure — GitHub Actions run #237
+
+Run [#237](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50123539588) failed while resolving the Compose Compiler Gradle plugin marker `org.jetbrains.kotlin.plugin.compose.gradle.plugin:2.4.10`, before Android compilation or tests. The requested plugin version is published. To avoid relying on the separate marker lookup, `android/settings.gradle.kts` now maps the Compose plugin ID to the official implementation module `org.jetbrains.kotlin:compose-compiler-gradle-plugin:<requested version>` using Gradle's documented `pluginManagement.resolutionStrategy.eachPlugin/useModule` mechanism. This is a resolution-path adjustment, not a Kotlin version upgrade. Exact-commit Android build, JVM tests, and emulator instrumentation remain NOT_RUN pending the next CI run.

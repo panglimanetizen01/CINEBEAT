@@ -239,7 +239,7 @@ class RoomProjectRepositoryTest {
                     projectId, name, schemaVersion, createdAtEpochMs, updatedAtEpochMs, documentJson
                 ) VALUES (?, ?, ?, ?, ?, ?)
                 """.trimIndent(),
-                arrayOf<Any?>("legacy-project", "Legacy project", 1, timestamp, timestamp, canonicalJson),
+                arrayOf("legacy-project", "Legacy project", 1, timestamp, timestamp, canonicalJson),
             )
             legacyDatabase.version = 1
         } finally {
