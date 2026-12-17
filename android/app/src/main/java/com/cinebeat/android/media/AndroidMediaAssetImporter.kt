@@ -5,7 +5,6 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import java.io.FileNotFoundException
 import java.io.IOException
-import java.util.UUID
 
 /**
  * SAF content-URI boundary for copying a selected document into private storage.
