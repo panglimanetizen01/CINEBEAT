@@ -79,7 +79,7 @@ The exported Room v1 schema has been inspected and committed. Keep this lab `par
 
 ## CI result — GitHub Actions run #221
 
-Run [#221](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50112196588) on commit `723ce23800adc06033bfb2377a9dd60e6f1f9c3c` completed FAILURE. The Android assemble/unit/interchange step passed, the KVM permission step passed, and the API 36 emulator booted. The connected instrumentation command ran but JUnit rejected the test class before executing assertions:
+Run [#221](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50112196588) on commit `723ce23800adc06033bfb2377a9dd60e6f1f9c3c` completed FAILURE. The Android assemble/unit/interchange step passed. The KVM permission step completed but warned that `/dev/kvm` remained inaccessible; the emulator used the TCG software fallback and booted. The connected instrumentation command ran but JUnit rejected the test class before executing assertions:
 
 ```text
 InvalidTestClassError:

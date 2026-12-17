@@ -76,7 +76,7 @@ A release candidate requires passing CI, documented manual test evidence, depend
 
 ## Observed failure — GitHub Actions run #221
 
-GitHub Actions run [#221](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50112196588) on commit `723ce23800adc06033bfb2377a9dd60e6f1f9c3c` completed with FAILURE. The Android assemble/unit/interchange step passed; the KVM permission step passed; the API 36 emulator booted; and `:app:connectedDebugAndroidTest` was invoked. The Room instrumentation runner then failed during JUnit test-class initialization, before any test assertion executed:
+GitHub Actions run [#221](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50112196588) on commit `723ce23800adc06033bfb2377a9dd60e6f1f9c3c` completed with FAILURE. The Android assemble/unit/interchange step passed; the KVM permission step completed but emitted a warning that `/dev/kvm` remained inaccessible; the emulator used the TCG software fallback and booted; and `:app:connectedDebugAndroidTest` was invoked. The Room instrumentation runner then failed during JUnit test-class initialization, before any test assertion executed:
 
 ```text
 InvalidTestClassError:

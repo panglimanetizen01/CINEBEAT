@@ -79,7 +79,7 @@
         "Room schema version 1 is the initial database schema; no prior Room schema exists, so migration tests are not applicable until the first version change. Future schema changes require explicit non-destructive Migration implementations and old-schema instrumentation tests.",
         "Database backup/export and restore are not implemented.",
         "Media asset bytes and URI permission persistence are outside this lab; real-device process-death, low-storage, and long-duration recovery validation remains open.",
-        "GitHub Actions run #221 on 723ce238 completed FAILURE because a JUnit instrumentation test method returned a non-void value; the test declaration fix is committed separately and requires exact-commit rerun. CircleCI green status does not include emulator instrumentation."
+        "GitHub Actions run #221 on 723ce238 completed FAILURE. `/dev/kvm` remained inaccessible and the emulator booted through TCG fallback; JUnit then rejected a non-void instrumentation test method before assertions. The test declaration fix is committed separately and requires exact-commit rerun. CircleCI green status does not include emulator instrumentation."
       ]
     },
     {
