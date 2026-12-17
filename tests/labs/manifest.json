@@ -22,8 +22,7 @@
         "GitHub Actions and CircleCI; see workflow files for exact job mapping"
       ],
       "knownGaps": [
-        "Generated Gradle Wrapper scripts/JAR and npm lockfile are not yet committed; hosted bootstrap workflow has generated npm lock metadata but wrapper generation is still under verification.",
-        "Desktop package-lock.json is absent; package.json pins direct versions but CI uses npm install, so transitive dependency resolution is not locked.",
+        "GitHub Actions and CircleCI have been updated to consume the committed Gradle Wrapper and npm lockfile; the migration is not verified until both providers pass on the exact same final commit.",
         "Clean-room reproducibility, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation remain incomplete."
       ]
     },
