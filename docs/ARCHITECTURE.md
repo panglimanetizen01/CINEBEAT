@@ -31,7 +31,17 @@ Planned boundaries:
 - Data: Room persistence and Android document/media access.
 - Media: Media3 playback, native DSP JNI adapter, local ASR adapter, and render adapter.
 
-The current app is a Compose shell with a read-only publishing readiness panel backed by the canonical registry and Kotlin preflight evaluator. The panel does not connect accounts, perform OAuth, make network requests, dispatch jobs, or upload media. Media3 and Room dependencies are not yet integrated.
+The current app is a Compose shell with a read-only publishing readiness panel backed by the canonical registry and Kotlin preflight evaluator. The panel does not connect accounts, perform OAuth, make network requests, dispatch jobs, or upload media. Room 2.8.5 is integrated through KSP 2.3.15. `CinebeatDatabase` owns the version-1 SQLite database; `ProjectDao` stores project metadata and the canonical Project Format v1 JSON document, and `RoomProjectRepository` validates/normalizes documents through `ProjectFormatV1Json` before writes. Reads fail closed with `CorruptProjectRecordException` and preserve the invalid row for recovery instead of silently deleting it. The exported Room schema is maintained under `android/app/schemas`. Version 1 is the initial database schema, so there is no prior Room schema to migrate; every future version increase must add an explicit migration and migration test. No destructive-migration fallback is configured. Media3 remains unintegrated.
+
+### Android persistence contract
+
+- Table `projects` is keyed by the stable `projectId` from Project Format v1.
+- Persisted metadata includes `name`, `schemaVersion`, `createdAtEpochMs`, and `updatedAtEpochMs`; the complete validated JSON document remains the canonical project payload.
+- Project document JSON is not a second database schema. The existing `core/project-format/schema/cinebeat-project-v1.schema.json` and Android/Desktop serializers remain authoritative.
+- A save validates and canonicalizes the document before the atomic Room upsert. List ordering is deterministic: latest update first, then project ID.
+- Invalid imported documents are rejected before database writes. Invalid stored documents surface a typed error and are not automatically discarded.
+- Media binaries are not stored in this table. Asset bytes and durable document/media access remain separate work.
+- The initial Room schema is version 1. There is no legacy database to migrate; any future schema change must ship a reviewed `Migration`, exported schema history, and instrumentation migration tests. Destructive fallback is prohibited.
 
 ## 4. Desktop
 
