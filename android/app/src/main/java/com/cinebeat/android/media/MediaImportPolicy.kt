@@ -58,7 +58,7 @@ object MediaImportPolicy {
             return ValidationResult.Rejected(RejectionReason.INVALID_MAXIMUM_SIZE)
         }
 
-        if (!isContentUri(contentUri)) {
+        if (!isSupportedContentUri(contentUri)) {
             return ValidationResult.Rejected(RejectionReason.INVALID_CONTENT_URI)
         }
 
@@ -97,7 +97,7 @@ object MediaImportPolicy {
         )
     }
 
-    private fun isContentUri(value: String): Boolean = try {
+    internal fun isSupportedContentUri(value: String): Boolean = try {
         val uri = URI(value)
         uri.scheme?.equals("content", ignoreCase = true) == true &&
             !uri.rawAuthority.isNullOrBlank() &&

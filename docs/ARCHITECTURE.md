@@ -59,13 +59,11 @@ Media binaries are not embedded in project JSON. Asset references must not assum
 
 ## Media import boundary
 
-The detailed Android asset lifecycle proposal and its unresolved storage-strategy decision are recorded in [ADR-0001](ADR-0001-android-media-asset-lifecycle.md). No Room v2 schema or media runtime code is approved by that proposal until the product chooses whether imported bytes remain provider-backed or are copied into app-private storage.
+The accepted Android media lifecycle and Room v2 requirements are recorded in [ADR-0001](ADR-0001-android-media-asset-lifecycle.md). Strategy B is selected: SAF provides user-authorized input, and imported bytes are copied into app-private internal storage. Provider URIs and platform paths never enter Project Format v1 JSON.
 
+The first implementation slice adds `AndroidMediaAssetImporter`, `AppPrivateMediaStore`, and `BoundedMediaCopier`. It accepts an unknown provider-reported size, but requires an explicit positive caller-supplied maximum and enforces that limit against actual bytes read. The store uses random internal filenames, a sibling temporary file, file sync, and an atomic move; failed copies discard their temporary destination.
 
-
-Android media selection is intended to use the Storage Access Framework and content URIs; media bytes must remain outside Project Format v1 JSON. The initial Android `MediaImportPolicy` validates provider metadata before registration: content URI authority, display-name boundaries, an explicit audio MIME allowlist, and a caller-supplied positive size ceiling.
-
-This policy is deliberately metadata-only. A document provider's MIME type and reported size do not prove the actual encoded format or safe decoder behavior. Do not treat a successful metadata check as successful media decoding. The SAF picker, persisted URI permission grants, durable media asset registry, decoder-level validation, and Desktop asset adapter remain unimplemented. Keep media registry records separate from the portable project document; project JSON may reference an asset ID but must not embed media bytes or provider-specific absolute paths.
+This slice is not yet a complete media asset lifecycle. Copied files are not registered or attached to projects until decoder validation, durable Room media registry/project-asset links, crash recovery, and picker UI are implemented. Metadata/MIME declarations are untrusted and do not prove the encoded media format.
 
 ## 6. Audio analysis
 

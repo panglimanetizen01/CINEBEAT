@@ -16,6 +16,12 @@ class AndroidMediaAssetImporter(
     private val mediaStore: AppPrivateMediaStore,
 ) {
     fun import(uri: Uri, maximumBytes: Long): ImportedMediaFile {
+        if (maximumBytes <= 0L) {
+            throw InvalidMediaMetadataException(MediaImportPolicy.RejectionReason.INVALID_MAXIMUM_SIZE)
+        }
+        if (!MediaImportPolicy.isSupportedContentUri(uri.toString())) {
+            throw InvalidMediaMetadataException(MediaImportPolicy.RejectionReason.INVALID_CONTENT_URI)
+        }
         val metadata = readMetadata(uri)
         val validation = MediaImportPolicy.validate(
             contentUri = uri.toString(),

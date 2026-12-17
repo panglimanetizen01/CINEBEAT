@@ -16,8 +16,8 @@ The product architecture defines CINEBEAT as offline-first. The Android app must
 2. Asset IDs are treated as project-scoped unless the contract explicitly guarantees global uniqueness. Current schema does not make that guarantee.
 3. Android content URIs, permission grants, decoder state, and local storage locations stay in Android's data layer.
 4. A project may contain unresolved asset references after interchange; parsing a valid project must not require that the current device already owns every referenced asset.
-5. A media record or URI grant must not be deleted/released while any project reference still uses it.
-6. Project deletion and reference reconciliation must be transactional in Room. URI permission changes are external side effects and require retryable state.
+5. A media record or its app-private file must not be deleted while any project reference still uses it.
+6. Project deletion and reference reconciliation must be transactional in Room. File deletion is an external side effect and requires durable retryable cleanup state.
 7. Metadata is untrusted. Declared MIME type and provider-reported size are not proof of encoded format or safe decoder behavior.
 8. No arbitrary product-wide file-size ceiling may be introduced. Any limit must be an explicit product/configuration input and enforced while streaming, not only from metadata.
 9. Room schema changes require a non-destructive migration from v1, exported schema history, and migration instrumentation tests.
@@ -26,16 +26,11 @@ The product architecture defines CINEBEAT as offline-first. The Android app must
 
 Strategy B is approved: copy user-selected media into app-private internal storage. SAF is the user-authorized input boundary only; no persisted URI grant is retained after a successful copy. A file is not a usable asset until decoder validation and durable registry/link commit succeed.
 
-## Candidate storage strategies
+## Rejected alternative
 
-### A. Retain the selected SAF document URI
+Retaining a SAF URI was rejected for the offline-first import path because it leaves playback dependent on the provider and source document remaining available.
 
-- Use the system document picker and persist only the read grant needed by CINEBEAT.
-- Store the URI and permission lifecycle in a platform-specific asset registry.
-- Advantages: avoids duplicating the user's media and can avoid an import copy.
-- Risks: the source document can be moved/deleted, a provider can revoke access, and remote/cloud-backed documents may not be available offline. Android documentation explicitly warns that a persisted grant does not preserve access after a document is moved or deleted.
-
-### B. Copy the selected media into app-private storage
+## Selected storage strategy — B: app-private copy
 
 - Use SAF only to obtain user-authorized input, then copy bytes to app-private storage with bounded streaming.
 - Store an internal asset ID, app-private relative location, measured byte count, validated media metadata, and import state.
@@ -70,7 +65,8 @@ The exact entity fields, foreign-key actions, and transaction API must be finali
 - Saving a project removes stale links and adds new links transactionally.
 - Deleting one project does not release/delete an asset still referenced by another project.
 - Last-reference deletion marks cleanup pending; simulated crashes at each cleanup boundary are recoverable and idempotent.
-- Persisted grant loss, moved/deleted source, provider exceptions, unknown size, over-limit streaming, malformed media, truncated input, and decoder resource limits fail safely.
+- Provider exceptions, unknown provider size, over-limit streaming, malformed media, truncated input, decoder resource limits, low-storage failures, and interrupted copies fail safely.
+- Partial files and unregistered orphan files are recoverable and never appear as project assets.
 - No media bytes, SAF URI, or Android path appear in Project Format v1 JSON.
 - Desktop remains platform-neutral; its asset adapter and project handoff are separate follow-up work.
 
