@@ -28,6 +28,9 @@ jobs:
           paths:
             - ~/.npm
       - run:
+          name: Run publishing preflight engine tests
+          command: npm --prefix desktop test
+      - run:
           name: TypeScript check and Vite production build
           command: npm --prefix desktop run build
 

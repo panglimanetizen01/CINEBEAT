@@ -219,3 +219,19 @@ Canonical artifacts:
 - Every report is scoped to one destination. A failed destination does not erase another destination's successful result.
 
 The initial registry intentionally marks all six delivery families `not_implemented` with unknown provider cost and no evidence. This is an honest baseline, not a provider capability assessment. The Spotify fixture is denied because neither a Spotify adapter nor a free official audio route has been implemented and verified. The schemas use JSON Schema Draft 2020-12; semantic tests run through the existing Python standard-library test command.
+
+
+## Desktop runtime preflight evaluator — implementation increment
+
+**Status:** source and deterministic Node.js tests added; CI verification pending. This is a Desktop-only evaluator, not a publishing adapter or a complete Android/Desktop runtime.
+
+Canonical implementation:
+- `desktop/src/publishing/preflight.js`
+- `desktop/src/publishing/preflight.d.ts`
+- `tests/publishing_preflight_engine_test.mjs`
+
+The evaluator matches exactly one registry entry per platform/delivery type and fails closed for missing or duplicate entries, unverified implementation, unknown/paid cost, missing or stale official HTTPS evidence, unsupported delivery mode, invalid media, missing rights confirmation, or incomplete metadata. The maximum evidence age is supplied by the caller; there is no hidden freshness default.
+
+Direct delivery additionally requires an authorized destination account, satisfied provider eligibility, and network connectivity. A verified official handoff or local export returns `requires_user_action`, never `published`. Each destination is evaluated independently. A separate `assertPublishAllConfirmed` dispatch guard requires explicit job-level `publish_all` and rights confirmation; preflight readiness alone is not consent.
+
+The module performs no provider API call, OAuth flow, upload, background work, or credential handling. It adds no runtime dependency. Run deterministic tests with `cd desktop && npm test`; Desktop typecheck/build remains `cd desktop && npm run build`. Android parity, UI integration, queue, OAuth, and provider adapters remain NOT_IMPLEMENTED.

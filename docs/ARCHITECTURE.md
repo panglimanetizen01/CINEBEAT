@@ -161,3 +161,12 @@ Publishing requests and per-destination outcomes are versioned independently und
 ### Provider capability and preflight boundary
 
 Platform support is data-driven and fails closed. The versioned capability registry and per-destination preflight contracts live beside Publishing Contract v1 under `core/publishing-contract/v1`. A capability is actionable only after implementation, official documentation evidence, no-mandatory-user-cost verification, and prerequisite disclosure. Missing or stale evidence is not treated as support. These files define contracts and fixtures; they do not imply runtime provider adapters exist.
+
+
+## 14. Desktop publishing preflight runtime
+
+The Desktop client contains a pure provider-neutral evaluator at `desktop/src/publishing/preflight.js`. It consumes a v1 capability registry, one destination's media/metadata/rights/account/eligibility context, and an explicit evidence-freshness window. It emits a destination-scoped Publishing Preflight v1 report. It does not perform network requests, OAuth, uploads, account linking, or persistence.
+
+Only a unique, verified capability with current official HTTPS evidence, no mandatory user cost, and no user-secret requirement can proceed. Media requirements are enforced per delivery family. Direct delivery additionally requires an authorized account, provider eligibility, and connectivity. Official handoff and local export remain explicit user-action outcomes; neither is reported as published.
+
+Preflight readiness is not consent to publish. The dispatch boundary must separately call `assertPublishAllConfirmed` and require affirmative rights confirmation from the job. Each destination is evaluated independently. The evaluator currently runs in Desktop only; Android parity, UI integration, and provider adapters remain NOT_IMPLEMENTED.
