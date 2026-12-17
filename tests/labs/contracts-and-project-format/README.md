@@ -16,6 +16,11 @@ This laboratory covers contracts, schemas and project-format compatibility for C
 - `android/app/src/test/java/com/cinebeat/android/publishing/PublishingPreflightGoldenTest.kt`
 - `tests/fixtures/preflight-golden-v1.json`
 - `tests/publishing_preflight_golden_test.mjs`
+- `desktop/src/project/project-format-v1.js` and `.d.ts`
+- `android/app/src/main/java/com/cinebeat/android/project/ProjectFormatV1Json.kt`
+- `android/app/src/test/java/com/cinebeat/android/project/ProjectFormatV1GoldenTest.kt`
+- `tests/fixtures/project-format-v1-golden.json`
+- `tests/project_format_v1_test.mjs`
 
 ## CI coverage
 
@@ -25,10 +30,12 @@ This laboratory covers contracts, schemas and project-format compatibility for C
 
 ## Known gaps
 
-- Project Format v1 parsing, migration rules, and Android/Desktop round-trip compatibility tests are NOT_IMPLEMENTED.
+- Project Format v1 strict parsing and per-platform encode/decode round trips are implemented and exercised against shared golden fixtures on Desktop and Android.
+- No legacy project schema is currently defined; migration is an explicit v1 identity migration. Unknown/future versions fail closed.
+- Device-level Android-to-Desktop file handoff is not yet tested. Persistence, timeline editing, and media asset resolution remain outside this lab.
 - The Android and Desktop publishing-readiness panels are implemented as read-only views over the canonical provider registry and their platform preflight evaluators. They do not connect accounts, perform OAuth, dispatch jobs, or upload media.
 - Live account/eligibility context, dispatch, OAuth, and provider adapters remain NOT_IMPLEMENTED.
 
 ## Promotion criteria
 
-Add deterministic fixtures, explicit expected outcomes, reproducible commands, supported-environment notes, pass/fail criteria and inspected CI evidence before marking this lab complete. Keep mock/simulator results separate from real device/provider integration.
+Run `cd desktop && npm test` for Desktop golden tests and `cd android && ./gradlew --no-daemon :app:testDebugUnitTest` for Android golden tests. Both suites consume `tests/fixtures/project-format-v1-golden.json`. Promote only after both CI providers pass these suites on the same commit and the Android/Desktop interchange boundary is validated. Keep mock/simulator results separate from real device/provider integration.
