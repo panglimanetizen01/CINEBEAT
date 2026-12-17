@@ -1,20 +1,9 @@
 # CINEBEAT Verification Labs
 
-A lab is a repeatable verification package, not a feature checklist. Do not mark a lab PASS until test inputs, environment, expected results, actual evidence, and reviewer are recorded.
+> **Inventory authority:** the current, canonical verification-lab catalog is [tests/labs/README.md](../tests/labs/README.md), backed by [tests/labs/manifest.json](../tests/labs/manifest.json). Use that catalog for LAB-01 through LAB-12 identifiers, implementation status, executable entrypoints, and CI mapping.
 
-| Lab | Scope | Initial state |
-|---|---|---|
-| LAB-01 | Android Core | SCAFFOLD |
-| LAB-02 | Audio Engine | DSP primitives added; NOT_RUN |
-| LAB-03 | Lyrics Engine | PLANNED |
-| LAB-04 | Template Engine | PLANNED |
-| LAB-05 | Transition Engine | PLANNED |
-| LAB-06 | Rendering Engine | PLANNED |
-| LAB-07 | Performance | PLANNED |
-| LAB-08 | Offline Mode | SCAFFOLD |
-| LAB-09 | Desktop | SCAFFOLD |
-| LAB-10 | Integration | PLANNED |
-| LAB-11 | Security | PLANNED |
-| LAB-12 | Distribution | PLANNED |
+This directory preserves the original subsystem-oriented lab notes (Android Core, Audio Engine, Lyrics, Templates, Rendering, and related areas). Its historical LAB numbering and initial-state table predate the canonical test-lab catalog and must not be used as current status or CI evidence.
 
-Use each lab README as the evidence template. Status must reflect commands actually executed on identified environments.
+A lab is PASS only when its inputs, environment, expected results, actual command output, and reviewer are recorded. A planned or scaffolded lab is not product test coverage. Mocks/simulators must remain distinct from real device/provider integration.
+
+For current verification status and the inventory validation command, see [the canonical test-lab catalog](../tests/labs/README.md).
