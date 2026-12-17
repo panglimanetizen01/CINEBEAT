@@ -15,7 +15,7 @@ python3 tests/labs/validate_manifest.py
 |---|---|---|
 | LAB-01 | [Repository build and dependency integrity](repository-build/README.md) | partial |
 | LAB-02 | [Contracts, schemas and project-format compatibility](contracts-and-project-format/README.md) | partial |
-| LAB-03 | [Database persistence and recovery](database-persistence/README.md) | scaffolded |
+| LAB-03 | [Database persistence and recovery](database-persistence/README.md) | partial |
 | LAB-04 | [Media import and file-boundary validation](media-import/README.md) | scaffolded |
 | LAB-05 | [Playback lifecycle and resource management](playback-lifecycle/README.md) | scaffolded |
 | LAB-06 | [Native DSP correctness and numerical stability](native-dsp/README.md) | partial |
