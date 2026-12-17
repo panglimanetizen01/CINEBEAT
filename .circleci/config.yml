@@ -36,7 +36,9 @@ jobs:
       - run:
           name: Install Android compile SDK
           command: |
+            set +o pipefail
             yes | sdkmanager --licenses
+            set -o pipefail
             sdkmanager --install "platforms;android-37.2" "platform-tools"
       - restore_cache:
           keys:
@@ -45,11 +47,13 @@ jobs:
       - run:
           name: Install Gradle 9.6.0
           command: |
-            curl --fail --location --silent --show-error \
-              https://services.gradle.org/distributions/gradle-9.6.0-bin.zip \
-              --output /tmp/gradle-9.6.0-bin.zip
             mkdir -p "$HOME/.local/gradle"
-            unzip -q -o /tmp/gradle-9.6.0-bin.zip -d "$HOME/.local/gradle"
+            if [ ! -x "$HOME/.local/gradle/gradle-9.6.0/bin/gradle" ]; then
+              curl --fail --location --silent --show-error \
+                https://services.gradle.org/distributions/gradle-9.6.0-bin.zip \
+                --output /tmp/gradle-9.6.0-bin.zip
+              unzip -q -o /tmp/gradle-9.6.0-bin.zip -d "$HOME/.local/gradle"
+            fi
             echo 'export PATH="$HOME/.local/gradle/gradle-9.6.0/bin:$PATH"' >> "$BASH_ENV"
             export PATH="$HOME/.local/gradle/gradle-9.6.0/bin:$PATH"
             gradle --version
