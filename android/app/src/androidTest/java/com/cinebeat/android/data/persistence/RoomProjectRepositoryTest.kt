@@ -271,11 +271,10 @@ class RoomProjectRepositoryTest {
         val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
         val stored = store.copy(ByteArrayInputStream(byteArrayOf(1, 2, 3)), maximumBytes = 10)
         repository.save(projectJsonWithAssetReferences("recovery-project", "Recovery project", null, "asset"))
-        val asset = readyAsset(stored.mediaAssetId, stored.fileName).copy(
-            state = MediaAssetEntity.STATE_CLEANUP_PENDING,
-        )
+        val asset = readyAsset(stored.mediaAssetId, stored.fileName)
         database.mediaAssetDao().insertAsset(asset)
         database.mediaAssetDao().attachAssetToProjectReference("recovery-project", "asset", asset.mediaAssetId)
+        database.mediaAssetDao().markCleanupPending(asset.mediaAssetId)
 
         val report = com.cinebeat.android.media.MediaAssetRecovery(database, store).recover()
 
@@ -283,6 +282,7 @@ class RoomProjectRepositoryTest {
         assertEquals(1, report.retainedForRetry)
         assertTrue(store.resolve(stored.fileName).isFile)
         assertNotNull(database.mediaAssetDao().findAsset(stored.mediaAssetId))
+        store.delete(stored.fileName)
     }
 
     @Test

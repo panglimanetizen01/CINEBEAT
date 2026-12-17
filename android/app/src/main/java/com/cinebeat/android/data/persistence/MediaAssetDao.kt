@@ -31,7 +31,18 @@ interface MediaAssetDao {
     @Query("DELETE FROM project_asset_links WHERE projectId = :projectId")
     suspend fun deleteProjectAssetLinks(projectId: String)
 
-    @Query("UPDATE project_asset_links SET mediaAssetId = :mediaAssetId WHERE projectId = :projectId AND projectAssetId = :projectAssetId")
+    @Query(
+        """
+        UPDATE project_asset_links
+        SET mediaAssetId = :mediaAssetId
+        WHERE projectId = :projectId
+          AND projectAssetId = :projectAssetId
+          AND EXISTS (
+              SELECT 1 FROM media_assets
+              WHERE mediaAssetId = :mediaAssetId AND state = 'READY'
+          )
+        """,
+    )
     suspend fun attachAssetToProjectReference(projectId: String, projectAssetId: String, mediaAssetId: String): Int
 
     @Query(
