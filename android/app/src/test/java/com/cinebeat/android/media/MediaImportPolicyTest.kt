@@ -58,6 +58,10 @@ class MediaImportPolicyTest {
             MediaImportPolicy.RejectionReason.INVALID_CONTENT_URI,
             contentUri = "https://example.com/song.mp3",
         )
+        assertRejected(
+            MediaImportPolicy.RejectionReason.INVALID_CONTENT_URI,
+            contentUri = "relative/path/song.mp3",
+        )
     }
 
     @Test
