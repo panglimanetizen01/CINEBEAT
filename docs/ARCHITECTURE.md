@@ -37,7 +37,7 @@ The current app is only a Compose shell. Media3 and Room dependencies are not ye
 
 The Desktop PWA is a React + TypeScript + Vite application. Browser-only APIs must sit behind adapters. IndexedDB is the initial candidate for project metadata; OPFS may be used only after support and failure behavior are verified. Browser rendering must be capability-gated and is not assumed to match Android.
 
-The current shell supports project-name editing, local audio file selection, template selection state, and a basic service-worker cache. It does not persist projects or decode audio yet.
+The current shell supports project-name editing, local audio file selection, template selection state, a read-only publishing readiness panel, and a basic service-worker cache. It does not persist projects or decode audio yet. The publishing panel consumes the canonical registry and preflight evaluator; it performs no account connection, OAuth, network request, dispatch, or upload.
 
 ## 5. Portable project format
 
