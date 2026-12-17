@@ -160,13 +160,12 @@ class RoomProjectRepositoryTest {
         updatedAt: String? = null,
     ): String {
         val updatedAtLine = updatedAt?.let { "\"updatedAt\": \"$it\"," } ?: ""
-        val createdAtComma = if (updatedAt == null) "" else ","
         return """
             {
               "schemaVersion": 1,
               "projectId": "$projectId",
               "name": "$name",
-              "createdAt": "2026-12-17T00:00:00Z"$createdAtComma
+              "createdAt": "2026-12-17T00:00:00Z",
               $updatedAtLine
               "timeline": {
                 "durationMs": 0,
