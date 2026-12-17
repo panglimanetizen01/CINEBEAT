@@ -35,3 +35,10 @@ The MIME type and size are provider-supplied metadata. They are not proof of the
 ## Promotion criteria
 
 Add SAF/provider integration tests, persisted-grant recovery tests, decoder-backed format validation, hostile-file fixtures, reproducible commands, and inspected CI evidence before marking this lab complete. Keep metadata-only tests separate from actual media decoding and real-device/provider integration.
+
+
+## Architecture checkpoint — ADR-0001 (2026-12-18)
+
+The source audit confirmed that Project Format v1 uses opaque, project-scoped asset references in audio and timeline clips, while Room v1 currently stores only project records. No SAF picker, persisted URI grants, media registry, project-to-asset mapping, or decoder validation exists.
+
+A proposed lifecycle and Room data model are documented in [ADR-0001](../../docs/ADR-0001-android-media-asset-lifecycle.md). Implementation is intentionally gated on one product decision: retain SAF-backed URIs (lower storage duplication, but dependent on provider/source availability) or copy media into app-private storage (stronger offline behavior, but consumes device storage and requires explicit size policy). Project Format v1 remains unchanged. No runtime code or database schema was changed in this checkpoint.

@@ -1,0 +1,75 @@
+# ADR-0001 — Android media asset lifecycle
+
+- **Status:** PROPOSED — awaiting product decision on media ownership
+- **Date:** 2026-12-18
+- **Scope:** Android LAB-04 media import; no Project Format v1 change is proposed.
+
+## Context
+
+Project Format v1 stores opaque `assetId` references in `audio.assetId` and timeline clip `assetId` fields. It does not define platform URIs, local filesystem paths, or binary payload storage. The Android Room v1 database currently stores only canonical project JSON and project metadata. The Android media policy validates provider-supplied URI/name/MIME/size metadata but does not open or decode media.
+
+The product architecture defines CINEBEAT as offline-first. The Android app must not serialize provider-specific URIs or binary media into the portable project document.
+
+## Invariants
+
+1. Project Format v1 remains unchanged; `assetId` stays opaque and platform-neutral.
+2. Asset IDs are treated as project-scoped unless the contract explicitly guarantees global uniqueness. Current schema does not make that guarantee.
+3. Android content URIs, permission grants, decoder state, and local storage locations stay in Android's data layer.
+4. A project may contain unresolved asset references after interchange; parsing a valid project must not require that the current device already owns every referenced asset.
+5. A media record or URI grant must not be deleted/released while any project reference still uses it.
+6. Project deletion and reference reconciliation must be transactional in Room. URI permission changes are external side effects and require retryable state.
+7. Metadata is untrusted. Declared MIME type and provider-reported size are not proof of encoded format or safe decoder behavior.
+8. No arbitrary product-wide file-size ceiling may be introduced. Any limit must be an explicit product/configuration input and enforced while streaming, not only from metadata.
+9. Room schema changes require a non-destructive migration from v1, exported schema history, and migration instrumentation tests.
+
+## Candidate storage strategies
+
+### A. Retain the selected SAF document URI
+
+- Use the system document picker and persist only the read grant needed by CINEBEAT.
+- Store the URI and permission lifecycle in a platform-specific asset registry.
+- Advantages: avoids duplicating the user's media and can avoid an import copy.
+- Risks: the source document can be moved/deleted, a provider can revoke access, and remote/cloud-backed documents may not be available offline. Android documentation explicitly warns that a persisted grant does not preserve access after a document is moved or deleted.
+
+### B. Copy the selected media into app-private storage
+
+- Use SAF only to obtain user-authorized input, then copy bytes to app-private storage with bounded streaming.
+- Store an internal asset ID, app-private relative location, measured byte count, validated media metadata, and import state.
+- Release the source URI grant after a verified copy no longer needs it.
+- Advantages: predictable offline access and no long-lived dependency on the original provider URI.
+- Risks: duplicates user data, consumes app storage, requires explicit storage/size policy, and requires robust cleanup/recovery for partial copies.
+
+## Proposed data model (independent of the chosen byte-storage strategy)
+
+- `media_assets`: internal asset record, storage locator, measured size, metadata, import/validation state, and cleanup state. The locator is platform-specific and must never enter Project Format JSON.
+- `project_asset_links`: `(projectId, projectAssetId)` mapped to an internal media asset record when resolved. The composite project-scoped key avoids assuming global uniqueness of `assetId`. Unresolved references remain representable.
+- Project save/replacement derives the distinct referenced IDs from `audio.assetId` and all timeline clip `assetId` values, then reconciles links in the same Room transaction as the project document write.
+- Project deletion cascades its links. An asset becomes eligible for cleanup only when no link references it.
+- External cleanup uses a durable pending state: mark pending in Room, perform file/grant cleanup outside the transaction, then remove the registry row. Startup recovery retries pending cleanup. Never release a grant or delete bytes based only on an in-memory reference count.
+
+The exact entity fields, foreign-key actions, and transaction API must be finalized after strategy A or B is approved and before schema v2 is implemented.
+
+## Android import and validation flow
+
+1. User explicitly selects an audio document through the Storage Access Framework.
+2. Query display name, MIME type, and optional size; treat all provider metadata as untrusted. Android documentation notes that size may be unknown for remote documents.
+3. Apply the existing allowlist/name/URI policy. If unknown sizes are supported, enforce the configured ceiling by counting bytes during bounded streaming; do not trust the metadata size.
+4. Validate actual encoded media using a decoder/parser boundary. A successful metadata check alone must never mark an asset playable.
+5. Persist registry state and the chosen storage locator; reconcile the project-scoped asset reference.
+6. Recover missing/revoked/moved source access or incomplete local copies explicitly. Do not silently drop references from the project.
+
+## Test requirements
+
+- Room v1-to-v2 migration preserves every project row and canonical JSON byte-for-byte (or semantically, if canonicalization is explicitly required).
+- Multiple projects may use the same textual `assetId` without collision.
+- Multiple clips referencing one asset create one distinct project asset link.
+- Saving a project removes stale links and adds new links transactionally.
+- Deleting one project does not release/delete an asset still referenced by another project.
+- Last-reference deletion marks cleanup pending; simulated crashes at each cleanup boundary are recoverable and idempotent.
+- Persisted grant loss, moved/deleted source, provider exceptions, unknown size, over-limit streaming, malformed media, truncated input, and decoder resource limits fail safely.
+- No media bytes, SAF URI, or Android path appear in Project Format v1 JSON.
+- Desktop remains platform-neutral; its asset adapter and project handoff are separate follow-up work.
+
+## Decision required before implementation
+
+Choose A (retain SAF URI) or B (copy into app-private storage). The product's offline-first requirement favors B for dependable offline access, but storage consumption and import-size policy require an explicit product decision. No Room schema or runtime code is changed by this proposal.

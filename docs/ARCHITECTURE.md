@@ -59,6 +59,10 @@ Media binaries are not embedded in project JSON. Asset references must not assum
 
 ## Media import boundary
 
+The detailed Android asset lifecycle proposal and its unresolved storage-strategy decision are recorded in [ADR-0001](ADR-0001-android-media-asset-lifecycle.md). No Room v2 schema or media runtime code is approved by that proposal until the product chooses whether imported bytes remain provider-backed or are copied into app-private storage.
+
+
+
 Android media selection is intended to use the Storage Access Framework and content URIs; media bytes must remain outside Project Format v1 JSON. The initial Android `MediaImportPolicy` validates provider metadata before registration: content URI authority, display-name boundaries, an explicit audio MIME allowlist, and a caller-supplied positive size ceiling.
 
 This policy is deliberately metadata-only. A document provider's MIME type and reported size do not prove the actual encoded format or safe decoder behavior. Do not treat a successful metadata check as successful media decoding. The SAF picker, persisted URI permission grants, durable media asset registry, decoder-level validation, and Desktop asset adapter remain unimplemented. Keep media registry records separate from the portable project document; project JSON may reference an asset ID but must not embed media bytes or provider-specific absolute paths.
