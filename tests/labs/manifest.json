@@ -106,7 +106,9 @@
         "android/app/src/main/java/com/cinebeat/android/media/AndroidAudioDecoderValidator.kt",
         "android/app/src/main/java/com/cinebeat/android/media/RoomMediaAssetImporter.kt",
         "android/app/src/main/java/com/cinebeat/android/CinebeatApplication.kt",
-        "android/app/src/androidTest/java/com/cinebeat/android/data/persistence/RoomProjectRepositoryTest.kt"
+        "android/app/src/androidTest/java/com/cinebeat/android/data/persistence/RoomProjectRepositoryTest.kt",
+        "android/app/src/androidTest/java/com/cinebeat/android/media/AppPrivateMediaStoreTest.kt",
+        "android/app/src/androidTest/java/com/cinebeat/android/media/AndroidAudioDecoderValidatorTest.kt"
       ],
       "ciJobs": [
         "GitHub Actions and CircleCI Android jobs: :app:testDebugUnitTest"
