@@ -143,6 +143,17 @@ class RoomProjectRepositoryTest {
         assertNotNull(database.projectDao().findById("corrupt"))
     }
 
+    @Test
+    fun mismatchedDatabaseMetadataFailsClosed() = runBlocking {
+        repository.save(projectJson("metadata-check", "Canonical name"))
+        val stored = database.projectDao().findById("metadata-check")!!
+        database.projectDao().upsert(stored.copy(name = "Tampered name"))
+
+        assertThrows(CorruptProjectRecordException::class.java) {
+            runBlocking { repository.findById("metadata-check") }
+        }
+    }
+
     private fun projectJson(
         projectId: String,
         name: String,
