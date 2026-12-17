@@ -35,7 +35,7 @@ class RoomProjectRepository(
         projectDao.findById(projectId)?.decodeDocument()
 
     suspend fun listAll(): List<ProjectV1> =
-        projectDao.listAll().map(ProjectEntity::decodeDocument)
+        projectDao.listAll().map { entity -> entity.decodeDocument() }
 
     suspend fun deleteById(projectId: String): Boolean =
         projectDao.deleteById(projectId) > 0
