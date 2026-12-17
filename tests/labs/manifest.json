@@ -21,7 +21,9 @@
         "GitHub Actions and CircleCI; see workflow files for exact job mapping"
       ],
       "knownGaps": [
-        "CI currently builds Desktop, Android and Native DSP; dependency lockfile/reproducibility audit and supply-chain attestation remain incomplete."
+        "Android Gradle Wrapper launcher scripts/JAR are absent; CI provisions pinned Gradle 9.6.0 directly.",
+        "Desktop package-lock.json is absent; package.json pins direct versions but CI uses npm install, so transitive dependency resolution is not locked.",
+        "Clean-room reproducibility, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation remain incomplete."
       ]
     },
     {
