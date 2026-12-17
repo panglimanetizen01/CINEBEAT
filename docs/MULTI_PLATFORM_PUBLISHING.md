@@ -1,0 +1,129 @@
+# CINEBEAT Multi-Platform Publishing
+
+**Status:** PLANNED · **Implementation:** NOT_STARTED · **Last reviewed:** 2026-12-17
+
+## Product requirement
+
+After a user finishes editing a song and music video in CINEBEAT, they can select connected destination accounts and publish the appropriate deliverables to YouTube, TikTok, Instagram, Facebook, and Spotify through one explicit confirmation action.
+
+The product should make a single publish action feel simple while keeping platform-specific rules visible. One failed destination must not cancel successful deliveries to other destinations.
+
+## Important distinction: two delivery families
+
+### Social video publishing
+
+The finished video (or a platform-specific cut) can be sent to YouTube, TikTok, Instagram, and Facebook using each provider's approved publishing API and account permissions.
+
+### Music distribution and Spotify video
+
+Spotify is not equivalent to a social video endpoint:
+- Audio releases are normally delivered to Spotify by a record label or music distributor. Delivery requires release metadata, artwork, rights/territory information, and distributor-specific validation.
+- Spotify for Artists has a limited/beta direct music-video upload flow for eligible artist teams. This is not a general-purpose public API for arbitrary third-party apps. Label/distributor delivery remains the primary route.
+- CINEBEAT should integrate with a distributor only through an authorized partner/API agreement. Otherwise it should prepare a complete release package and provide a clear handoff to the selected distributor / Spotify for Artists workflow.
+
+Official references:
+- Spotify delivery: https://artists.spotify.com/get-started
+- Spotify provider directory: https://artists.spotify.com/providers
+- Spotify video upload: https://support.spotify.com/us/artists/article/uploading-videos/
+- Spotify music videos: https://support.spotify.com/nl-en/artists/article/music-videos/
+
+## Provider capability matrix
+
+| Destination | Deliverable | Integration route | Constraints / status |
+|---|---|---|---|
+| YouTube | Full video / music video | YouTube Data API `videos.insert` | OAuth; upload quota; API project and channel authorization |
+| TikTok | Video / photo | Content Posting API Direct Post or draft upload | `video.publish` or `video.upload`; creator preflight; app audit needed for public Direct Post |
+| Instagram | Reels / eligible media | Instagram Platform Content Publishing | Professional accounts and approved permissions; account/media requirements |
+| Facebook | Page video / Reels | Meta Graph API Page video/Reels endpoints | Page access token and Page publishing permissions |
+| Spotify audio | Single / EP / album | Authorized distributor / label delivery | No generic public consumer audio-upload API assumed |
+| Spotify video | Official music video / eligible performance | Distributor/label delivery or Spotify for Artists eligible direct-upload workflow | Direct upload availability is limited/beta and artist-team eligibility applies |
+
+Official references:
+- YouTube upload method: https://developers.google.com/youtube/data/reference/rest/v3/videos/insert
+- YouTube upload guide: https://developers.google.com/youtube/data/guides/uploading_a_video
+- TikTok Content Posting API: https://developers.tiktok.com/docs/en/content-posting-api-overview
+- TikTok Direct Post: https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post
+- TikTok sharing guidelines: https://developers.tiktok.com/docs/en/content-sharing-guidelines
+- Instagram content publishing: https://developers.facebook.com/docs/instagram-platform/content-publishing
+- Meta Page video: https://developers.facebook.com/docs/graph-api/reference/page/videos/
+- Meta Page Reels: https://developers.facebook.com/docs/graph-api/reference/page/video_reels/
+
+## User flow
+
+1. Connect each account using the provider's official OAuth/login flow. Never ask for or store platform passwords.
+2. Select one or more connected destination accounts.
+3. Select delivery intent: social music video, short-form cut, audio release, or Spotify music video.
+4. Generate or select platform-specific variants without altering the master project/render.
+5. Review per-platform title, caption, hashtags, thumbnail, privacy, schedule, audio and metadata.
+6. Run preflight for account permissions, provider eligibility, file dimensions/duration/codec/size, rights confirmation, quota, and required metadata.
+7. Show all blockers before publishing.
+8. User presses one explicit **PUBLISH ALL** confirmation.
+9. Submit independent destination jobs and track provider processing until each destination confirms success/failure.
+10. Present provider URLs, failure reasons, and safe retry actions.
+
+Spotify audio distribution may require a separate distributor release submission and release scheduling; do not represent it as instantly live on Spotify after the one-click action.
+
+## Proposed architecture
+
+- `PublishingCoordinator`: validates the user intent and fans out a job per destination.
+- `PublishingJob`: immutable request snapshot with project/render identity, account reference, delivery intent, metadata, schedule, and idempotency key.
+- `PlatformAdapter`: provider-specific OAuth scopes, preflight, upload/init, status polling/webhook, and error mapping.
+- `MediaVariantPlanner`: produces platform-specific exports from the immutable master.
+- `AccountConnectionStore`: stores provider account IDs and encrypted token references, not raw credentials in project JSON.
+- `PublishingJobStore`: durable job state and provider request IDs.
+- Optional backend: handles secret-bearing provider operations, secure token refresh, media staging, webhooks, durable queues, and audit logs. Core editor must remain offline-first and usable without it.
+
+### Per-destination state model
+
+`draft → preflight → queued → uploading → processing → published`
+
+Terminal/exception states:
+- `preflight_failed`
+- `failed_retryable`
+- `failed_permanent`
+- `requires_user_action`
+- `cancelled`
+
+Persist each destination independently. A published destination must not be re-submitted because a different destination failed. Use idempotency keys and provider-specific duplicate prevention.
+
+## Security, rights, and reliability requirements
+
+- Least-privilege OAuth scopes and explicit consent.
+- Secure token storage, encryption at rest, refresh/revocation, and disconnect behavior.
+- No client secrets in Android APK or Desktop JavaScript bundle.
+- No publishing without an explicit final user confirmation.
+- Validate account ownership and destination permissions.
+- Confirm the user has distribution rights for master audio, samples, cover art, footage, performers, and likeness.
+- Respect platform music licensing, regional restrictions, branded-content policies, privacy options, rate limits, app audits, and upload quotas.
+- Never bypass TikTok's watermark/content rules or any platform's review process.
+- Retry transient network/server errors with bounded exponential backoff; do not retry policy/permission/rights errors automatically.
+- Never show success before provider status confirms publication.
+
+## Delivery milestones
+
+1. Provider capability and legal/partner feasibility review.
+2. Versioned publishing job/result contract and mocked adapters.
+3. Secure account linking and credential lifecycle.
+4. Media variant planner and preflight validation.
+5. YouTube adapter.
+6. TikTok adapter and required audit.
+7. Instagram professional-account adapter.
+8. Facebook Page video/Reels adapter.
+9. Spotify distributor partnership or release-package handoff; separately investigate Spotify for Artists video eligibility.
+10. End-to-end, retry, partial-success, token-security, and account-disconnect tests.
+
+## Acceptance criteria
+
+- One explicit action can submit to all selected and authorized social destinations.
+- Each destination receives a compatible media variant and metadata envelope.
+- Each destination's status and provider URL are tracked independently.
+- Partial success is preserved; retrying a failed target never duplicates successful targets.
+- Expired/revoked permissions produce an actionable reconnect state.
+- Unsupported accounts, missing rights, provider audits, and format mismatches are blocked before submission.
+- Spotify audio and Spotify video use distinct, truthful workflows; neither is falsely represented as a generic direct upload.
+- Android and Desktop share the same provider-neutral job/result contract.
+- All credentials and media staging follow documented security and retention policies.
+
+## Current implementation state
+
+No publishing backend, OAuth connection, provider adapter, distributor integration, media variant pipeline, or publishing UI has been implemented. All work in this document is a planned product/architecture requirement, not a delivered feature.
