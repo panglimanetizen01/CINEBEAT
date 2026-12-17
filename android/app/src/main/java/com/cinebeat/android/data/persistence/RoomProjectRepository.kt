@@ -15,8 +15,8 @@ class RoomProjectRepository(
     suspend fun save(documentJson: String): ProjectV1 {
         val project = ProjectFormatV1Json.decode(documentJson)
         val canonicalJson = ProjectFormatV1Json.encode(project)
-        val createdAt = Instant.parse(project.createdAt).toEpochMilli()
-        val updatedAt = Instant.parse(project.updatedAt ?: project.createdAt).toEpochMilli()
+        val createdAt = toEpochMillis(project.createdAt, "createdAt")
+        val updatedAt = toEpochMillis(project.updatedAt ?: project.createdAt, "updatedAt")
 
         projectDao.upsert(
             ProjectEntity(
@@ -39,6 +39,13 @@ class RoomProjectRepository(
 
     suspend fun deleteById(projectId: String): Boolean =
         projectDao.deleteById(projectId) > 0
+
+    private fun toEpochMillis(value: String, field: String): Long =
+        try {
+            Instant.parse(value).toEpochMilli()
+        } catch (error: ArithmeticException) {
+            throw ProjectFormatException("$field is outside the supported database timestamp range", error)
+        }
 
     private fun ProjectEntity.decodeDocument(): ProjectV1 =
         try {
