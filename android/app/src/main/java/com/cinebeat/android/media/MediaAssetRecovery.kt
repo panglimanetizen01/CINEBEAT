@@ -13,6 +13,11 @@ class MediaAssetRecovery(
         var removed = 0
         var retainedForRetry = 0
         for (asset in dao.listAssetsNeedingRecovery()) {
+            if (dao.isAssetReferenced(asset.mediaAssetId)) {
+                dao.markCleanupPending(asset.mediaAssetId)
+                retainedForRetry += 1
+                continue
+            }
             val fileRemoved = try {
                 val file = mediaStore.resolve(asset.fileName)
                 !file.exists() || mediaStore.delete(asset.fileName)

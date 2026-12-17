@@ -13,6 +13,9 @@ interface MediaAssetDao {
     @Query("SELECT * FROM media_assets WHERE mediaAssetId = :mediaAssetId LIMIT 1")
     suspend fun findAsset(mediaAssetId: String): MediaAssetEntity?
 
+    @Query("SELECT EXISTS(SELECT 1 FROM project_asset_links WHERE mediaAssetId = :mediaAssetId)")
+    suspend fun isAssetReferenced(mediaAssetId: String): Boolean
+
     @Query("SELECT * FROM media_assets ORDER BY createdAtEpochMs ASC, mediaAssetId ASC")
     suspend fun listAssets(): List<MediaAssetEntity>
 

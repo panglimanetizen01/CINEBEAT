@@ -105,13 +105,14 @@
         "android/app/src/main/java/com/cinebeat/android/media/MediaAssetRecovery.kt",
         "android/app/src/main/java/com/cinebeat/android/media/AndroidAudioDecoderValidator.kt",
         "android/app/src/main/java/com/cinebeat/android/media/RoomMediaAssetImporter.kt",
-        "android/app/src/main/java/com/cinebeat/android/CinebeatApplication.kt"
+        "android/app/src/main/java/com/cinebeat/android/CinebeatApplication.kt",
+        "android/app/src/androidTest/java/com/cinebeat/android/data/persistence/RoomProjectRepositoryTest.kt"
       ],
       "ciJobs": [
         "GitHub Actions and CircleCI Android jobs: :app:testDebugUnitTest"
       ],
       "knownGaps": [
-        "SAF picker UI is NOT_IMPLEMENTED; Room-backed importer orchestration, project-scoped links, migration, cleanup state transitions, and startup recovery are implemented in source but await exact-commit tests.",
+        "SAF picker UI is NOT_IMPLEMENTED; Room-backed importer orchestration, project-scoped links, migration, cleanup state transitions, and startup recovery are implemented in source and have instrumentation coverage pending exact-commit CI.",
         "Decoder validation currently probes for one non-empty decoded output buffer within a bounded budget; complete-file validation and malformed/hostile media fixtures remain NOT_IMPLEMENTED.",
         "Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED. Provider-reported size may be unknown; actual copied bytes are bounded by an explicit caller-supplied maximum."
       ]
