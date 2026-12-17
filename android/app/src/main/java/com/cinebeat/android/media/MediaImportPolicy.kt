@@ -99,7 +99,7 @@ object MediaImportPolicy {
 
     private fun isContentUri(value: String): Boolean = try {
         val uri = URI(value)
-        uri.scheme.equals("content", ignoreCase = true) &&
+        uri.scheme?.equals("content", ignoreCase = true) == true &&
             !uri.rawAuthority.isNullOrBlank() &&
             uri.rawUserInfo == null
     } catch (_: java.net.URISyntaxException) {
