@@ -23,7 +23,7 @@ jobs:
 
   android:
     machine:
-      image: android:2026.12.1
+      image: android:default
     resource_class: medium
     working_directory: ~/project
     steps:
