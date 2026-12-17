@@ -245,8 +245,8 @@ private fun JsonObject.rejectUnknown(allowed: Set<String>, path: String) {
 }
 
 private fun JsonObject.requiredString(field: String, min: Int, max: Int): String {
-    val value = get(field)
-    requireProject(value != null && value.isJsonPrimitive && value.asJsonPrimitive.isString, "$field must be a string")
+    val value = get(field) ?: throw ProjectFormatException("$field is required")
+    requireProject(value.isJsonPrimitive && value.asJsonPrimitive.isString, "$field must be a string")
     val result = value.asString
     requireProject(result.length in min..max, "$field length must be $min..$max")
     return result
