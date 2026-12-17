@@ -28,7 +28,7 @@ data class ProjectAudioV1(
     val assetId: String? = null,
     val displayName: String? = null,
     val durationMs: Long? = null,
-    val sampleRateHz: Int? = null,
+    val sampleRateHz: Long? = null,
     val channels: Int? = null,
 )
 
@@ -198,8 +198,8 @@ object ProjectFormatV1Json {
     private fun parseAudio(item: JsonObject): ProjectAudioV1 {
         item.rejectUnknown(setOf("assetId", "displayName", "durationMs", "sampleRateHz", "channels"), "audio")
         val sampleRate = item.optionalLong("sampleRateHz")?.also {
-            requireProject(it in 1..Int.MAX_VALUE.toLong(), "audio.sampleRateHz must be >= 1")
-        }?.toInt()
+            requireProject(it >= 1, "audio.sampleRateHz must be >= 1")
+        }
         val channels = item.optionalLong("channels")?.also {
             requireProject(it in 1..32, "audio.channels must be between 1 and 32")
         }?.toInt()
