@@ -86,12 +86,19 @@
       "id": "LAB-04",
       "slug": "media-import",
       "title": "Media import and file-boundary validation",
-      "status": "scaffolded",
+      "status": "partial",
       "scope": "Media import and file-boundary validation test scope for CINEBEAT.",
-      "entrypoints": [],
-      "ciJobs": [],
+      "entrypoints": [
+        "android/app/src/main/java/com/cinebeat/android/media/MediaImportPolicy.kt",
+        "android/app/src/test/java/com/cinebeat/android/media/MediaImportPolicyTest.kt"
+      ],
+      "ciJobs": [
+        "GitHub Actions and CircleCI Android jobs: :app:testDebugUnitTest"
+      ],
       "knownGaps": [
-        "Desktop selects a local audio file but does not import or decode it. Parser sandbox, hostile-file fixtures and format validation are NOT_IMPLEMENTED."
+        "Android Storage Access Framework picker integration, persisted URI grants, durable media registry, and project-to-asset resolution are NOT_IMPLEMENTED.",
+        "Metadata validation does not inspect media bytes or prove the declared MIME type; decoder-level format validation and hostile-file fixtures remain NOT_IMPLEMENTED.",
+        "Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED."
       ]
     },
     {
