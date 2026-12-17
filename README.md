@@ -22,6 +22,7 @@ CINEBEAT is an Android-first editor with a React Desktop PWA companion. It is de
 ├── android/              # Kotlin + Jetpack Compose application
 ├── desktop/              # React + TypeScript + Vite PWA
 ├── core/project-format/  # Versioned portable project schema
+├── core/publishing-contract/ # Versioned publishing job/result contracts
 ├── audio-engine/native/  # C++ DSP primitives and native tests
 ├── lyrics-engine/        # Whisper.cpp integration boundary
 ├── template-engine/      # Preset and storyboard rules
@@ -81,6 +82,11 @@ Native DSP:
 cmake -S audio-engine/native -B build/audio -DCMAKE_BUILD_TYPE=Release
 cmake --build build/audio --parallel
 ctest --test-dir build/audio --output-on-failure
+```
+
+Publishing contract semantic tests:
+```sh
+python3 -m unittest discover -s tests -p '*_test.py' -v
 ```
 
 Android (with JDK 17 and Gradle 9.6.0 installed):
