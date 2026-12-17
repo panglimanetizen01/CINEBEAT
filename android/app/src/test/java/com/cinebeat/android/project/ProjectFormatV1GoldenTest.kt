@@ -49,7 +49,6 @@ class ProjectFormatV1GoldenTest {
             ProjectFormatV1Json.migrateToV1("""{"schemaVersion":99}""")
         }
     }
-}
 
     @Test fun encoderRejectsInvalidInMemoryModels() {
         val valid = ProjectFormatV1Json.decode(
@@ -60,4 +59,5 @@ class ProjectFormatV1GoldenTest {
             ProjectFormatV1Json.encode(invalid)
         }
     
+    }
 }
