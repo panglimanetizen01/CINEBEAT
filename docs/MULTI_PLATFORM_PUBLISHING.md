@@ -167,7 +167,7 @@ This is an additive contract family. Do not add publishing fields to Project For
 
 ## Current implementation state
 
-No publishing backend, OAuth connection, provider adapter, distributor integration, media variant pipeline, or publishing UI has been implemented. All work in this document is a planned product/architecture requirement, not a delivered feature.
+No publishing backend, OAuth connection, provider adapter, distributor integration, or media variant pipeline has been implemented. Desktop has a read-only publishing readiness panel only; it is not a publishing action and does not connect accounts or upload media. Android publishing UI remains unimplemented. The remaining workflows in this document are planned requirements, not delivered features.
 
 
 ## Non-negotiable cost and connectivity policy — approved 2026-12-17
