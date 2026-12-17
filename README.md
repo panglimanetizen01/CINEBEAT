@@ -2,71 +2,106 @@
 
 Free, offline-first cinematic music video creator for Android and Desktop.
 
-CINEBEAT turns a user's music and media into an editable, beat-synchronized music video. The product is designed around local processing, explicit user control, and portable projects.
+CINEBEAT is an Android-first editor with a React Desktop PWA companion. It is designed to transform user-selected music and media into editable, beat-synchronized music videos through local processing and explicit user control.
 
-## Product goals
+## Product scope
 
-- Analyze local audio for BPM, beats, waveform, sections, and dynamics.
-- Build editable storyboards and timelines synchronized to music.
-- Support manual lyric entry and optional on-device speech recognition.
-- Provide cinematic templates: Romantic, Sad, Fantasy, Dark, and Modern Pop.
-- Offer transitions, visual effects, and color grading with non-destructive editing.
-- Export MP4 at 720p and 1080p, with 4K only when the device and render pipeline support it.
-- Persist projects locally and remain useful without an account or network connection.
-- Provide an Android-first editor and a Desktop PWA companion.
+- Local audio analysis: waveform, peak/RMS, BPM, beat candidates, sections, and dynamics.
+- Editable timeline and storyboard with manual correction.
+- Manual lyrics plus optional on-device transcription using Whisper.cpp.
+- Cinematic presets: Romantic, Sad, Fantasy, Dark, and Modern Pop.
+- Transitions, effects, and color grading.
+- MP4 export at 720p/1080p; 4K only when device and encoder capabilities permit.
+- Local project persistence and offline-first workflows.
+- No paid APIs, mandatory cloud services, or CINEBEAT watermark.
 
-## Repository layout
+## Repository structure
 
 ```text
 .
-├── apps/
-│   ├── android/       # Native Android application (Kotlin + Jetpack Compose)
-│   └── desktop/       # Desktop companion (React + TypeScript + PWA)
-├── core/
-│   ├── project-format/ # Portable project schema and compatibility rules
-│   └── audio-spec/     # Audio-analysis contracts and test vectors
-├── docs/              # Architecture, decisions, roadmap, and quality gates
-└── README.md
+├── android/              # Kotlin + Jetpack Compose application
+├── desktop/              # React + TypeScript + Vite PWA
+├── core/project-format/  # Versioned portable project schema
+├── audio-engine/native/  # C++ DSP primitives and native tests
+├── lyrics-engine/        # Whisper.cpp integration boundary
+├── template-engine/      # Preset and storyboard rules
+├── transition-engine/    # Transition/effect timing rules
+├── rendering-engine/     # FFmpeg adapter boundary
+├── models/               # Model manifests; no model weights
+├── assets/               # Licensed project assets only
+├── labs/                 # Twelve verification laboratories
+├── tests/                # Shared fixtures and contracts
+├── benchmarks/           # Reproducible performance measurements
+├── docs/                 # Architecture, quality and license policy
+└── .github/workflows/    # CI workflows
 ```
 
-Directories will be introduced with their first implementation files; this repository is being built incrementally.
+## Current implementation status
 
-## Current status
+**Foundation branch:** `work/cinebeat-foundation`
 
-**Phase 0 — Foundation.** Product boundaries, architecture, and quality gates are being documented. No application feature is considered implemented until its source code and tests are committed.
+Implemented scaffold:
+- Android Kotlin/Compose application shell and Gradle project configuration.
+- React + TypeScript + Vite Desktop workspace shell and basic service-worker cache.
+- Version 1 JSON Schema and empty-project fixture.
+- Native C++ peak, RMS, and zero-crossing primitives with CTest coverage.
+- LAB-01 through LAB-12 test plans and initial CI workflow.
 
-See [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md), and [Quality Gates](docs/QUALITY_GATES.md).
+Not implemented yet:
+- Android media import/playback and Room persistence.
+- Audio decoding, BPM/beat/section analysis, and Android JNI integration.
+- Whisper.cpp native integration and model management.
+- Functional timeline, template rendering, transitions, and effects.
+- FFmpeg integration, MP4 rendering, and Desktop/Android project editing parity.
 
-## Principles
+The scaffold is not a release-ready application. Build and runtime verification must pass before any feature is marked complete.
 
-1. Offline-first: local files stay local unless the user explicitly exports or shares them.
-2. No paid APIs or mandatory cloud services.
-3. No watermark added by CINEBEAT.
-4. Manual editing remains available when automation is inaccurate.
-5. Importing media never executes imported content.
-6. Rendering capabilities are detected, not assumed.
-7. Dependencies, codecs, models, and bundled assets must have reviewed licenses.
+## Toolchain baseline
 
-## Planned technology
+Versions are pinned in build files and should be upgraded only after compatibility validation:
 
-| Area | Direction |
-|---|---|
-| Android UI | Kotlin, Jetpack Compose |
-| Playback | AndroidX Media3 |
-| Persistence | Room / SQLite |
-| Audio analysis | Local DSP with deterministic test vectors |
-| Speech recognition | Optional local ASR adapter (whisper.cpp evaluation) |
-| Video rendering | FFmpeg integration behind a replaceable adapter; codec/license review required |
-| Desktop | React, TypeScript, Vite, PWA |
-| Desktop persistence | IndexedDB / OPFS where supported |
-| Shared data | Versioned, documented project format |
+- Android Gradle Plugin 9.5.3, Gradle 9.6.0, Kotlin 2.4.10, Compose BOM 2026.12.00.
+- Android compile/target SDK 36; minimum SDK 26.
+- Desktop React 19.3.0, Vite 8.4.4, TypeScript 5.9.3, Node.js 22.12+.
+- Native DSP: C++17 and CMake 3.20+.
 
-Exact dependency versions will be pinned when the corresponding build modules are introduced and validated against official compatibility documentation.
+The Gradle wrapper distribution properties are present. Wrapper launcher scripts/JAR are not yet committed; CI provisions Gradle 9.6.0 directly. Local Android builds currently use an installed Gradle 9.6.0 command.
 
-## Development
+## Build and test
 
-The repository currently contains project documentation only. Build and test commands will be added with the first runnable Android and Desktop modules. Until then, application build status is **NOT_RUN**.
+Desktop:
+```sh
+cd desktop
+npm install
+npm run build
+```
+
+Native DSP:
+```sh
+cmake -S audio-engine/native -B build/audio -DCMAKE_BUILD_TYPE=Release
+cmake --build build/audio --parallel
+ctest --test-dir build/audio --output-on-failure
+```
+
+Android (with JDK 17 and Gradle 9.6.0 installed):
+```sh
+gradle -p android :app:assembleDebug :app:testDebugUnitTest
+```
+
+These commands describe the configured workflow; do not treat them as passed until executed. Current verification state: **NOT_RUN**.
+
+## Engineering rules
+
+1. Work on a feature branch; do not push implementation commits directly to main.
+2. Follow DIAGNOSIS → PATCH → TEST → VERIFY.
+3. Keep user media, model weights, signing keys, and generated renders out of Git.
+4. Treat imported media and project files as untrusted.
+5. Keep core functionality local; model downloads are explicit and separate from inference.
+6. Detect rendering capabilities at runtime; never promise unsupported resolutions/codecs.
+7. Review dependency licenses and provenance before shipping third-party binaries.
+
+See [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md), [Quality Gates](docs/QUALITY_GATES.md), and [Third-party License Policy](docs/THIRD_PARTY_LICENSES.md).
 
 ## License
 
-No project license has been selected yet. Do not assume this repository or its assets are licensed for reuse until a license is added.
+The project license has not yet been selected. A root LICENSE file must be added before release. Third-party components retain their own licenses; see the license policy.
