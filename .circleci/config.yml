@@ -71,6 +71,13 @@ jobs:
       - run:
           name: Assemble Android debug APK and run unit tests with the committed Gradle Wrapper
           command: ./android/gradlew -p android --no-daemon :app:assembleDebug :app:testDebugUnitTest
+      - when: always
+        steps:
+          - store_test_results:
+              path: android/app/build/test-results/testDebugUnitTest
+          - store_artifacts:
+              path: android/app/build/reports/tests/testDebugUnitTest
+              destination: android-unit-test-reports
       - save_cache:
           key: gradle-v2-{{ checksum "android/build.gradle.kts" }}-{{ checksum "android/app/build.gradle.kts" }}-{{ checksum "android/gradle/wrapper/gradle-wrapper.properties" }}-{{ checksum "android/gradle/wrapper/gradle-wrapper.jar" }}
           paths:
