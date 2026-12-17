@@ -113,27 +113,21 @@ class RoomProjectRepositoryTest {
         projectId: String,
         name: String,
         updatedAt: String? = null,
-    ): String = buildString {
-        append(
-            """
+    ): String {
+        val updatedAtLine = updatedAt?.let { "\"updatedAt\": \"$it\"," } ?: ""
+        val createdAtComma = if (updatedAt == null) "" else ","
+        return """
             {
               "schemaVersion": 1,
               "projectId": "$projectId",
               "name": "$name",
-              "createdAt": "2026-12-17T00:00:00Z",
-            """.trimIndent(),
-        )
-        if (updatedAt != null) {
-            append("\n  \"updatedAt\": \"$updatedAt\",")
-        }
-        append(
-            """
+              "createdAt": "2026-12-17T00:00:00Z"$createdAtComma
+              $updatedAtLine
               "timeline": {
                 "durationMs": 0,
                 "tracks": []
               }
             }
-            """.trimIndent(),
-        )
+        """.trimIndent()
     }
 }
