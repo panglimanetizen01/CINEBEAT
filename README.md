@@ -97,9 +97,9 @@ gradle -p android :app:assembleDebug :app:testDebugUnitTest
 
 ## CI verification
 
-The last fully verified foundation commit is [`0c5126e6cac8e4bf48cd89f7ecc5dbfb117a6168`](https://github.com/panglimanetizen01/CINEBEAT/commit/0c5126e6cac8e4bf48cd89f7ecc5dbfb117a6168): GitHub Actions [run #61](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50048303197) completed SUCCESS across all five jobs, and CircleCI reported SUCCESS for Android, Desktop, Native Audio, Publishing Contract, and Test Lab Catalog (5/5).
+The latest verified foundation commit at this audit is [`e7e69e966955101e8a747527c1ec7c37de04bc5e`](https://github.com/panglimanetizen01/CINEBEAT/commit/e7e69e966955101e8a747527c1ec7c37de04bc5e): GitHub Actions [run #87](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50051583414) completed SUCCESS across all five jobs, and CircleCI reported SUCCESS for Android, Desktop, Native Audio, Publishing Contract, and Test Lab Catalog (5/5 each). This validates that exact commit only; every subsequent commit requires fresh CI evidence.
 
-The subsequent Desktop publishing-panel and documentation commits are newer than that verified baseline. Their CI checks are pending or not yet reported; do not infer that the new UI build has passed from run #61. Check the exact commit status before treating this increment as complete.
+LAB-01 remains partial: Android CI currently installs pinned Gradle 9.6.0 directly because the Gradle Wrapper launcher scripts/JAR are not committed. Desktop dependencies are exact-version pinned in `desktop/package.json`, but `desktop/package-lock.json` is absent and CI uses `npm install`; dependency graph reproducibility is therefore not established.
 
 ## Non-negotiable product cost policy
 
