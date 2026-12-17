@@ -129,3 +129,16 @@ The publishing screen must let the user select destination accounts, preview eac
 ### Validation status
 
 This section defines intended architecture and requirements only. No publishing adapters, OAuth integration, backend, or platform credentials are implemented or verified yet. Status: PLANNED / NOT_IMPLEMENTED.
+
+## 12. Approved product decision — central account and Spotify delivery
+
+**Decision date:** 2026-12-17 · **Status:** APPROVED
+
+CINEBEAT will use one central CINEBEAT account to connect, authorize, select, and manage multiple destination accounts. The approved product scope requires both Spotify delivery paths as first-class but distinct capabilities:
+
+- Spotify audio distribution through an authorized distributor/label partner integration where contractually and technically available; otherwise CINEBEAT prepares a complete release package and hands the user off to the chosen distributor.
+- Spotify official music-video delivery through an authorized distributor/label route or an eligible Spotify for Artists direct-upload workflow/handoff. This is not assumed to be a general public third-party upload API.
+
+The one-click promise means one explicit PUBLISH ALL confirmation after account authorization, destination selection, metadata review, rights checks, and platform-specific preflight. It does not guarantee simultaneous processing, immediate Spotify availability, or bypass of provider eligibility and review. The central CINEBEAT identity does not replace OAuth authorization for each destination account.
+
+Implementation remains PLANNED / NOT_IMPLEMENTED until the shared contract, security model, adapters, tests, and CI evidence are delivered.
