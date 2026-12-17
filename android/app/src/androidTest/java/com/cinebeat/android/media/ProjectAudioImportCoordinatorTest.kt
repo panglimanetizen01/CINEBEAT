@@ -47,7 +47,8 @@ class ProjectAudioImportCoordinatorTest {
     }
 
     @Test
-    fun successfulImportCreatesProjectReferenceAndPersistsDecodedMetadata() = runBlocking {
+    fun successfulImportCreatesProjectReferenceAndPersistsDecodedMetadata() {
+        runBlocking {
         projects.save(ProjectFormatV1Json.encode(project("audio-project")))
         val importer = RoomMediaAssetImporter(
             documentImporter = SelectedMediaDocumentImporter { _, maximumBytes, mediaAssetId ->
@@ -91,6 +92,7 @@ class ProjectAudioImportCoordinatorTest {
         assertEquals(MediaAssetEntity.STATE_READY, asset.state)
         assertTrue(mediaStore.resolve(asset.fileName).isFile)
         mediaStore.delete(asset.fileName)
+        }
     }
 
     @Test
