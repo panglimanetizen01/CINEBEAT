@@ -35,7 +35,7 @@ The MIME type and size are provider-supplied metadata. They are not proof of the
 
 - SAF picker UI integration is NOT_IMPLEMENTED; an Android importer service accepts a selected content URI.
 - Room v2 media registry, project-scoped links, and `RoomMediaAssetImporter` are implemented in source. Import orchestration creates an `IMPORTING` row before copying, runs a bounded platform-decoder probe, then atomically marks the asset `READY` and attaches it to the project reference.
-- Startup recovery is implemented as `MediaAssetRecovery` but is not yet wired into application startup.
+- `CinebeatApplication` now invokes `MediaAssetRecovery` on an IO application scope at process startup; failures are logged without crashing startup, and pending rows remain retryable.
 - `AndroidAudioDecoderValidator` requires one non-empty decoded output buffer within a bounded iteration/time budget; it does not decode the entire file. Malformed/hostile media fixtures and complete-stream validation remain outstanding.
 - Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED.
 

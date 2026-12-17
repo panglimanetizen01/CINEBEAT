@@ -35,6 +35,7 @@ class RoomMediaAssetImporter(
 
         val mediaAssetId = UUID.randomUUID().toString()
         val fileName = "$mediaAssetId.media"
+        val createdAtEpochMs = nowEpochMs()
         dao.insertAsset(
             MediaAssetEntity(
                 mediaAssetId = mediaAssetId,
@@ -47,7 +48,7 @@ class RoomMediaAssetImporter(
                 sampleRateHz = null,
                 channelCount = null,
                 state = MediaAssetEntity.STATE_IMPORTING,
-                createdAtEpochMs = nowEpochMs(),
+                createdAtEpochMs = createdAtEpochMs,
             ),
         )
 
@@ -93,7 +94,7 @@ class RoomMediaAssetImporter(
                 sampleRateHz = decoded.sampleRateHz,
                 channelCount = decoded.channelCount,
                 state = MediaAssetEntity.STATE_READY,
-                createdAtEpochMs = nowEpochMs(),
+                createdAtEpochMs = createdAtEpochMs,
             )
         } catch (error: Exception) {
             if (!committed) {
@@ -101,10 +102,13 @@ class RoomMediaAssetImporter(
                     val file: File = mediaStore.resolve(fileName)
                     !file.exists() || mediaStore.delete(fileName)
                 }.getOrDefault(false)
-                if (fileRemoved) {
-                    dao.deleteIfUnreferenced(mediaAssetId)
-                } else {
-                    dao.markCleanupPending(mediaAssetId)
+                runCatching {
+                    if (fileRemoved) {
+                        val deleted = dao.deleteIfUnreferenced(mediaAssetId)
+                        if (deleted == 0) dao.markCleanupPending(mediaAssetId)
+                    } else {
+                        dao.markCleanupPending(mediaAssetId)
+                    }
                 }
             }
             throw error
