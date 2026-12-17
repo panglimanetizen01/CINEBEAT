@@ -1,0 +1,49 @@
+package com.cinebeat.android.project
+
+import com.google.gson.JsonParser
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ProjectFormatV1GoldenTest {
+    private fun golden() = javaClass.classLoader
+        ?.getResourceAsStream("project-format-v1-golden.json")
+        ?.bufferedReader()
+        ?.use { JsonParser.parseReader(it).asJsonObject }
+        ?: error("Missing project-format-v1-golden.json")
+
+    @Test fun sharedValidGoldenVectorsDecodeOnAndroid() {
+        val vectors = golden().getAsJsonArray("valid")
+        assertTrue("golden suite must include valid projects", vectors.size() > 0)
+        vectors.forEach { vector ->
+            val item = vector.asJsonObject
+            val project = ProjectFormatV1Json.decode(item.getAsJsonObject("project").toString())
+            assertEquals(1, project.schemaVersion)
+            assertTrue(project.projectId.isNotBlank())
+            assertTrue(project.name.isNotBlank())
+        }
+    }
+
+    @Test fun sharedInvalidGoldenVectorsFailClosedOnAndroid() {
+        val vectors = golden().getAsJsonArray("invalid")
+        assertTrue("golden suite must include invalid projects", vectors.size() > 0)
+        vectors.forEach { vector ->
+            val item = vector.asJsonObject
+            val project = item.getAsJsonObject("project")
+            assertThrows("${item.get("id").asString} must be rejected", ProjectFormatException::class.java) {
+                ProjectFormatV1Json.decode(project.toString())
+            }
+        }
+    }
+
+    @Test fun explicitV1MigrationIsDeterministicAndRejectsFutureVersions() {
+        val valid = golden().getAsJsonArray("valid")[0].asJsonObject.getAsJsonObject("project")
+        val first = ProjectFormatV1Json.migrateToV1(valid.toString())
+        val second = ProjectFormatV1Json.migrateToV1(valid.toString())
+        assertEquals(first, second)
+        assertThrows(UnsupportedProjectVersionException::class.java) {
+            ProjectFormatV1Json.migrateToV1("""{"schemaVersion":99}""")
+        }
+    }
+}
