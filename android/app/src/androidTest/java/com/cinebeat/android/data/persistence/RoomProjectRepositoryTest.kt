@@ -2,6 +2,7 @@ package com.cinebeat.android.data.persistence
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.net.Uri
 import java.io.ByteArrayInputStream
 import androidx.room.Room
 import androidx.room.withTransaction
@@ -264,6 +265,72 @@ class RoomProjectRepositoryTest {
         }
     }
 
+
+
+    @Test
+    fun replacingProjectReferencesMarksRemovedAssetForCleanup() = runBlocking {
+        repository.save(projectJsonWithAssetReferences("replace-project", "Replace project", null, "old-asset"))
+        val oldAsset = readyAsset("old-internal", "00000000-0000-0000-0000-000000000003.media")
+        database.mediaAssetDao().insertAsset(oldAsset)
+        database.mediaAssetDao().attachAssetToProjectReference("replace-project", "old-asset", oldAsset.mediaAssetId)
+
+        repository.save(projectJsonWithAssetReferences("replace-project", "Replace project", null, "new-asset"))
+
+        assertNull(database.mediaAssetDao().findProjectAssetLink("replace-project", "old-asset"))
+        assertEquals("new-asset", database.mediaAssetDao().listProjectAssetLinks("replace-project").single().projectAssetId)
+        assertEquals(
+            MediaAssetEntity.STATE_CLEANUP_PENDING,
+            database.mediaAssetDao().findAsset(oldAsset.mediaAssetId)?.state,
+        )
+    }
+
+    @Test
+    fun importWithoutProjectAssetReferenceDoesNotCreateRegistryRow() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val importer = com.cinebeat.android.media.RoomMediaAssetImporter(
+            context.contentResolver,
+            database,
+            com.cinebeat.android.media.AppPrivateMediaStore(context),
+        )
+
+        assertThrows(com.cinebeat.android.media.ProjectAssetReferenceNotFoundException::class.java) {
+            runBlocking {
+                importer.import(
+                    projectId = "missing-project",
+                    projectAssetId = "missing-asset",
+                    uri = Uri.parse("content://missing.provider/document/1"),
+                    maximumBytes = 1024,
+                )
+            }
+        }
+        assertTrue(database.mediaAssetDao().listAssets().isEmpty())
+    }
+
+    @Test
+    fun failedProviderImportRemovesIncompleteRegistryRow() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        repository.save(projectJsonWithAssetReferences("provider-project", "Provider project", null, "asset"))
+        val importer = com.cinebeat.android.media.RoomMediaAssetImporter(
+            context.contentResolver,
+            database,
+            com.cinebeat.android.media.AppPrivateMediaStore(context),
+            validator = com.cinebeat.android.media.AudioMediaValidator {
+                throw AssertionError("Decoder must not run when provider metadata cannot be read")
+            },
+        )
+
+        assertThrows(Exception::class.java) {
+            runBlocking {
+                importer.import(
+                    projectId = "provider-project",
+                    projectAssetId = "asset",
+                    uri = Uri.parse("content://missing.provider/document/1"),
+                    maximumBytes = 1024,
+                )
+            }
+        }
+        assertTrue(database.mediaAssetDao().listAssets().isEmpty())
+    }
 
     @Test
     fun recoveryDoesNotDeleteFileStillReferencedByAProject() = runBlocking {
