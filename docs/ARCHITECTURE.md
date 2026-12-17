@@ -31,7 +31,7 @@ Planned boundaries:
 - Data: Room persistence and Android document/media access.
 - Media: Media3 playback, native DSP JNI adapter, local ASR adapter, and render adapter.
 
-The current app is only a Compose shell. Media3 and Room dependencies are not yet integrated.
+The current app is a Compose shell with a read-only publishing readiness panel backed by the canonical registry and Kotlin preflight evaluator. The panel does not connect accounts, perform OAuth, make network requests, dispatch jobs, or upload media. Media3 and Room dependencies are not yet integrated.
 
 ## 4. Desktop
 
