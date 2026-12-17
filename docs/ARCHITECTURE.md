@@ -156,3 +156,8 @@ Spotify audio distribution is not guaranteed free: distributors may charge fees 
 ### Publishing contract boundary
 
 Publishing requests and per-destination outcomes are versioned independently under `core/publishing-contract/v1`. Project Format v1 remains unchanged. Jobs reference projects and media assets by opaque IDs and checksums, require explicit PUBLISH ALL and rights confirmations, and contain no credentials or filesystem paths. Results are destination-scoped so partial success is preserved. See [Multi-Platform Publishing](MULTI_PLATFORM_PUBLISHING.md#publishing-contract-v1--normative-initial-contract).
+
+
+### Provider capability and preflight boundary
+
+Platform support is data-driven and fails closed. The versioned capability registry and per-destination preflight contracts live beside Publishing Contract v1 under `core/publishing-contract/v1`. A capability is actionable only after implementation, official documentation evidence, no-mandatory-user-cost verification, and prerequisite disclosure. Missing or stale evidence is not treated as support. These files define contracts and fixtures; they do not imply runtime provider adapters exist.

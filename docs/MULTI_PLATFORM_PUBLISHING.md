@@ -163,7 +163,7 @@ A result is per destination, never a single all-or-nothing job status. It carrie
 
 This is an additive contract family. Do not add publishing fields to Project Format v1. Any incompatible publishing change requires a new contract version and compatibility/migration notes; unknown fields are rejected by the v1 schemas. Social video requires a video asset; Spotify audio release requires audio plus cover artwork; Spotify music video requires video. The JSON Schemas use Draft 2020-12. Run semantic fixture tests with `python3 -m unittest discover -s tests -p '*_test.py' -v`; consumers must also use a Draft 2020-12 JSON Schema validator.
 
-**Validation status at introduction:** test source and fixtures committed; automated execution is pending CI for the resulting commit. These artifacts do not imply a working queue, OAuth flow, backend, or provider adapter.
+**Validation status at introduction:** Publishing Contract v1 semantic tests are integrated into GitHub Actions and CircleCI; the latest verified GitHub Actions run is documented in the engineering session record. These artifacts do not imply a working queue, OAuth flow, backend, or provider adapter.
 
 ## Current implementation state
 
@@ -191,3 +191,31 @@ Core project editing, audio analysis where supported, timeline operations, rende
 - Every destination reports whether it supports official free direct publishing, free handoff, or is unavailable under current constraints.
 - Any cost, account eligibility, developer approval, and regional restriction is disclosed before the user starts that destination workflow.
 - If a destination cannot meet the free-only constraint, CINEBEAT must not imply that PUBLISH ALL can automatically publish there.
+
+
+## Provider Capability Registry and Preflight Contract v1
+
+**Status:** versioned schemas, baseline registry fixture, unverified-route preflight fixture, and semantic tests are committed as contract definitions only. No runtime registry service, account connector, or provider adapter is implemented.
+
+Canonical artifacts:
+- `core/publishing-contract/v1/provider-capability-registry-v1.schema.json`
+- `core/publishing-contract/v1/provider-capability-registry-v1.json`
+- `core/publishing-contract/v1/publishing-preflight-v1.schema.json`
+- `core/publishing-contract/v1/examples/preflight-spotify-audio-unverified-v1.json`
+
+### Registry rules
+
+- Registry entries are keyed by platform and delivery type. Social video is a separate capability for YouTube, TikTok, Instagram, and Facebook; Spotify audio release and Spotify music video are separate entries.
+- Capability implementation states are `not_implemented`, `experimental`, `implemented_unverified`, and `verified`. Only `verified` can be used to enable a delivery action.
+- A verified entry requires an explicitly no-mandatory-user-cost route, a delivery mode, and dated official-provider-documentation evidence. Paid-required and unknown-cost routes cannot be marked verified.
+- Registry entries must never require user-provided platform passwords, API keys, or other user secrets. Provider-owned OAuth consent and app-registration prerequisites must be disclosed separately.
+- A missing, stale, unverified, or not-implemented entry fails closed; it is never inferred to be free or supported.
+
+### Preflight decision rules
+
+- `ready` + `allow_direct` is valid only for a verified, no-mandatory-user-cost `direct_free` capability with all checks passing and no unresolved reasons.
+- `requires_user_action` is used for a verified free official handoff or local export; it never means published.
+- `blocked` and `unverified` must use decision `deny`. Paid-required, unknown-cost, missing evidence, unsupported account eligibility, or unimplemented adapters cannot pass preflight.
+- Every report is scoped to one destination. A failed destination does not erase another destination's successful result.
+
+The initial registry intentionally marks all six delivery families `not_implemented` with unknown provider cost and no evidence. This is an honest baseline, not a provider capability assessment. The Spotify fixture is denied because neither a Spotify adapter nor a free official audio route has been implemented and verified. The schemas use JSON Schema Draft 2020-12; semantic tests run through the existing Python standard-library test command.

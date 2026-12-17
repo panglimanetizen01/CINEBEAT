@@ -81,7 +81,7 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 
 - [ ] Define a versioned publishing job and per-platform result contract (v1 schemas, fixtures, and semantic tests committed; awaiting CI verification).
 - [ ] Define secure account linking, OAuth consent, token refresh/revocation, and account ownership boundaries.
-- [ ] Implement a platform capability registry and per-target media/metadata preflight.
+- [ ] Implement runtime capability registry and per-target media/metadata preflight (v1 registry/preflight schemas and fail-closed fixtures committed; runtime NOT_IMPLEMENTED).
 - [ ] Implement durable publish queue, idempotency, retries, cancellation, and per-platform status tracking.
 - [ ] Add YouTube Data API upload adapter.
 - [ ] Add TikTok Content Posting API adapter; complete required developer audit before public Direct Post.

@@ -109,4 +109,80 @@ class ContractTests(unittest.TestCase):
         outcomes=[read(p) for p in EXAMPLES.glob("result-*-v1.json")]
         self.assertEqual({x["status"] for x in outcomes},{"published","exported"})
         self.assertEqual(len({x["destinationId"] for x in outcomes}),2)
+
+def validate_registry(registry):
+    if set(registry)!={"registryVersion","generatedAt","entries"} or registry["registryVersion"]!=1: raise ValueError("invalid registry envelope")
+    dt(registry["generatedAt"])
+    seen=set()
+    for entry in registry["entries"]:
+        key=(entry["platform"],entry["deliveryType"])
+        if key in seen: raise ValueError("duplicate platform delivery capability")
+        seen.add(key)
+        if entry["requiresUserSecret"] is not False: raise ValueError("user secrets are forbidden")
+        if entry["implementationStatus"]=="verified":
+            if entry["freeCostStatus"]!="no_mandatory_user_cost" or not entry["evidence"] or not entry.get("deliveryMode"): raise ValueError("verified capability requires free-cost proof and official evidence")
+            for evidence in entry["evidence"]:
+                if evidence["sourceType"]!="official_provider_documentation" or not evidence["url"].startswith("https://"): raise ValueError("capability evidence must be official HTTPS documentation")
+                dt(evidence["checkedAt"])
+        if entry["freeCostStatus"]=="paid_required" and entry["implementationStatus"]=="verified": raise ValueError("paid route cannot be verified as free")
+    no_secrets(registry)
+def validate_preflight(report):
+    required={"contractVersion","jobId","destinationId","platform","deliveryType","checkedAt","status","decision","capabilitySnapshot","checks","reasons"}
+    if not required.issubset(report) or report["contractVersion"]!=1: raise ValueError("invalid preflight envelope")
+    dt(report["checkedAt"])
+    cap=report["capabilitySnapshot"]
+    if cap["requiresUserSecret"] is not False: raise ValueError("user secrets are forbidden")
+    status,decision=report["status"],report["decision"]
+    if status=="ready":
+        if decision!="allow_direct" or report.get("resolvedDeliveryMode")!="direct_free": raise ValueError("ready requires direct-free decision")
+        if cap["implementationStatus"]!="verified" or cap["freeCostStatus"]!="no_mandatory_user_cost": raise ValueError("ready requires verified no-cost capability")
+        if report["reasons"] or any(c["status"]!="pass" for c in report["checks"]): raise ValueError("ready requires passing checks and no reasons")
+    elif status=="requires_user_action":
+        if decision not in {"handoff","export"}: raise ValueError("user action requires handoff or export")
+        expected={"handoff":"official_handoff","export":"local_export"}[decision]
+        if report.get("resolvedDeliveryMode")!=expected: raise ValueError("handoff/export mode mismatch")
+        if cap["implementationStatus"]!="verified" or cap["freeCostStatus"]!="no_mandatory_user_cost": raise ValueError("handoff/export requires verified free route")
+    elif status in {"blocked","unverified"} and decision!="deny": raise ValueError("blocked/unverified preflight must deny")
+    no_secrets(report)
+
+class CapabilityPreflightTests(unittest.TestCase):
+    def setUp(self):
+        self.registry=read(BASE/"provider-capability-registry-v1.json")
+        self.registry_schema=read(BASE/"provider-capability-registry-v1.schema.json")
+        self.preflight=read(EXAMPLES/"preflight-spotify-audio-unverified-v1.json")
+        self.preflight_schema=read(BASE/"publishing-preflight-v1.schema.json")
+    def test_capability_registry_schema_version(self):
+        self.assertEqual(self.registry_schema["$schema"],"https://json-schema.org/draft/2020-12/schema")
+        self.assertEqual(self.registry_schema["properties"]["registryVersion"]["const"],1)
+    def test_preflight_schema_version(self):
+        self.assertEqual(self.preflight_schema["properties"]["contractVersion"]["const"],1)
+    def test_registry_fixture_covers_all_five_platforms_and_spotify_workflows(self):
+        validate_registry(self.registry)
+        pairs={(e["platform"],e["deliveryType"]) for e in self.registry["entries"]}
+        self.assertEqual(pairs,{("youtube","social_video"),("tiktok","social_video"),("instagram","social_video"),("facebook","social_video"),("spotify","spotify_audio_release"),("spotify","spotify_music_video")})
+    def test_unimplemented_routes_are_not_advertised_as_ready(self):
+        self.assertTrue(all(e["implementationStatus"]=="not_implemented" for e in self.registry["entries"]))
+        validate_preflight(self.preflight)
+        self.assertEqual(self.preflight["status"],"unverified")
+        self.assertEqual(self.preflight["decision"],"deny")
+    def test_verified_requires_official_free_evidence(self):
+        bad=copy.deepcopy(self.registry); entry=bad["entries"][0]
+        entry["implementationStatus"]="verified"; entry["freeCostStatus"]="no_mandatory_user_cost"; entry["deliveryMode"]="direct_free"
+        with self.assertRaises(ValueError): validate_registry(bad)
+    def test_duplicate_capability_rejected(self):
+        bad=copy.deepcopy(self.registry); bad["entries"].append(copy.deepcopy(bad["entries"][0]))
+        with self.assertRaises(ValueError): validate_registry(bad)
+    def test_ready_is_rejected_without_verified_free_capability(self):
+        bad=copy.deepcopy(self.preflight); bad["status"]="ready"; bad["decision"]="allow_direct"; bad["resolvedDeliveryMode"]="direct_free"; bad["reasons"]=[]
+        with self.assertRaises(ValueError): validate_preflight(bad)
+    def test_blocked_cannot_allow_publish(self):
+        bad=copy.deepcopy(self.preflight); bad["status"]="blocked"; bad["decision"]="allow_direct"
+        with self.assertRaises(ValueError): validate_preflight(bad)
+    def test_handoff_requires_explicit_user_action(self):
+        bad=copy.deepcopy(self.preflight); bad["status"]="requires_user_action"; bad["decision"]="handoff"; bad["resolvedDeliveryMode"]="official_handoff"
+        with self.assertRaises(ValueError): validate_preflight(bad)
+    def test_capability_registry_rejects_user_secret_requirement(self):
+        bad=copy.deepcopy(self.registry); bad["entries"][0]["requiresUserSecret"]=True
+        with self.assertRaises(ValueError): validate_registry(bad)
+
 if __name__=="__main__": unittest.main()
