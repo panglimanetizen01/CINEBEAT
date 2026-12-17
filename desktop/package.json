@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "node --test ../tests/publishing_preflight_engine_test.mjs ../tests/publishing_preflight_golden_test.mjs"
+    "test": "node --test ../tests/publishing_preflight_engine_test.mjs ../tests/publishing_preflight_golden_test.mjs ../tests/project_format_v1_test.mjs"
   },
   "dependencies": {
     "react": "19.3.0",
