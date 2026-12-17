@@ -73,6 +73,16 @@ jobs:
       - name: Assemble and test with the committed Gradle Wrapper
         working-directory: android
         run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
+      - name: Upload Android unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-unit-test-reports
+          path: |
+            android/app/build/test-results/testDebugUnitTest
+            android/app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: warn
+          retention-days: 7
 
   native-audio:
     name: Native DSP tests
