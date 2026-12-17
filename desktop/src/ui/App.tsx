@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ChangeEvent } from "react";
 
 const templates = ["Romantic", "Sad", "Fantasy", "Dark", "Modern Pop"] as const;
 
@@ -10,7 +10,7 @@ export default function App() {
   const [message, setMessage] = useState("Your workspace is stored locally in this browser.");
   const canCreate = useMemo(() => projectName.trim().length > 0, [projectName]);
 
-  function handleAudioChange(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleAudioChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("audio/")) {
