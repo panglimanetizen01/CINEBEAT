@@ -70,6 +70,6 @@ The exact entity fields, foreign-key actions, and transaction API must be finali
 - No media bytes, SAF URI, or Android path appear in Project Format v1 JSON.
 - Desktop remains platform-neutral; its asset adapter and project handoff are separate follow-up work.
 
-## Decision required before implementation
+## Implementation progress
 
-Choose A (retain SAF URI) or B (copy into app-private storage). The product's offline-first requirement favors B for dependable offline access, but storage consumption and import-size policy require an explicit product decision. No Room schema or runtime code is changed by this proposal.
+Strategy B is approved. The first implementation slice provides bounded streaming, SAF metadata access, and atomic app-private file storage. The next slice adds Room v2 media records and project-scoped links, a non-destructive v1-to-v2 migration, transactional reference reconciliation, and retryable cleanup. Decoder validation and picker UI remain separate gates; an unregistered file is never a usable project asset.

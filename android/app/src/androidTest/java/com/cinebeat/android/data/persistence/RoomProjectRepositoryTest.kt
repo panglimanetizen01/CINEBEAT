@@ -2,6 +2,7 @@ package com.cinebeat.android.data.persistence
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cinebeat.android.project.ProjectFormatException
@@ -28,7 +29,7 @@ class RoomProjectRepositoryTest {
             ApplicationProvider.getApplicationContext<Context>(),
             CinebeatDatabase::class.java,
         ).allowMainThreadQueries().build()
-        repository = RoomProjectRepository(database.projectDao())
+        repository = RoomProjectRepository(database)
     }
 
     @After
@@ -155,6 +156,87 @@ class RoomProjectRepositoryTest {
             }
         }
     }
+
+
+    @Test
+    fun saveCreatesOneProjectScopedLinkForRepeatedAssetReferences() = runBlocking {
+        repository.save(projectJsonWithAssetReferences("asset-project", "Asset project", "shared-asset", "shared-asset"))
+        val links = database.mediaAssetDao().listProjectAssetLinks("asset-project")
+        assertEquals(1, links.size)
+        assertEquals("shared-asset", links.single().projectAssetId)
+        assertNull(links.single().mediaAssetId)
+    }
+
+    @Test
+    fun deletingOneProjectDoesNotMarkSharedAssetForCleanup() = runBlocking {
+        repository.save(projectJsonWithAssetReferences("project-a", "Project A", null, "same-asset"))
+        repository.save(projectJsonWithAssetReferences("project-b", "Project B", null, "same-asset"))
+        val asset = readyAsset("internal-asset", "00000000-0000-0000-0000-000000000001.media")
+        database.mediaAssetDao().insertAsset(asset)
+        database.withTransaction {
+            database.mediaAssetDao().attachAssetToProjectReference("project-a", "same-asset", asset.mediaAssetId)
+            database.mediaAssetDao().attachAssetToProjectReference("project-b", "same-asset", asset.mediaAssetId)
+        }
+        assertTrue(repository.deleteById("project-a"))
+        assertEquals(MediaAssetEntity.STATE_READY, database.mediaAssetDao().findAsset(asset.mediaAssetId)?.state)
+        assertEquals(asset.mediaAssetId, database.mediaAssetDao().findProjectAssetLink("project-b", "same-asset")?.mediaAssetId)
+    }
+
+    @Test
+    fun deletingLastProjectReferenceMarksAssetForCleanup() = runBlocking {
+        repository.save(projectJsonWithAssetReferences("only-project", "Only project", null, "asset"))
+        val asset = readyAsset("cleanup-asset", "00000000-0000-0000-0000-000000000002.media")
+        database.mediaAssetDao().insertAsset(asset)
+        database.mediaAssetDao().attachAssetToProjectReference("only-project", "asset", asset.mediaAssetId)
+        assertTrue(repository.deleteById("only-project"))
+        assertEquals(MediaAssetEntity.STATE_CLEANUP_PENDING, database.mediaAssetDao().findAsset(asset.mediaAssetId)?.state)
+    }
+
+    private fun readyAsset(id: String, fileName: String) = MediaAssetEntity(
+        mediaAssetId = id,
+        fileName = fileName,
+        displayName = "song.mp3",
+        declaredMimeType = "audio/mpeg",
+        detectedMimeType = "audio/mpeg",
+        sizeBytes = 100,
+        durationMs = 1000,
+        sampleRateHz = 44100,
+        channelCount = 2,
+        state = MediaAssetEntity.STATE_READY,
+        createdAtEpochMs = 1,
+    )
+
+    private fun projectJsonWithAssetReferences(
+        projectId: String,
+        name: String,
+        audioAssetId: String?,
+        clipAssetId: String,
+    ): String {
+        val audio = audioAssetId?.let { """"audio": {"assetId": "$it"},""" } ?: ""
+        return """
+            {
+              "schemaVersion": 1,
+              "projectId": "$projectId",
+              "name": "$name",
+              "createdAt": "2026-12-17T00:00:00Z",
+              $audio
+              "timeline": {
+                "durationMs": 1000,
+                "tracks": [{
+                  "trackId": "track",
+                  "kind": "audio",
+                  "clips": [{
+                    "clipId": "clip",
+                    "assetId": "$clipAssetId",
+                    "startMs": 0,
+                    "durationMs": 1000
+                  }]
+                }]
+              }
+            }
+        """.trimIndent()
+    }
+
 
     private fun projectJson(
         projectId: String,

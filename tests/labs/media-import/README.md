@@ -43,6 +43,6 @@ Add SAF/provider integration tests, persisted-grant recovery tests, decoder-back
 
 ## Architecture checkpoint — ADR-0001 (2026-12-18)
 
-The source audit confirmed that Project Format v1 uses opaque, project-scoped asset references in audio and timeline clips, while Room v1 currently stores only project records. No SAF picker, persisted URI grants, media registry, project-to-asset mapping, or decoder validation exists.
+The source audit confirmed that Project Format v1 uses opaque, project-scoped asset references in audio and timeline clips, while Room v1 currently stores only project records. No SAF picker, Room v2 media registry, project-to-asset mapping, or decoder validation exists.
 
 The accepted strategy B and lifecycle are documented in [ADR-0001](../../docs/ADR-0001-android-media-asset-lifecycle.md). The first implementation slice adds support for unknown provider sizes, bounded streaming, and atomic app-private file storage. Project Format v1 remains unchanged. Room v2 registry, project mapping, decoder validation, picker UI, recovery, and integration tests remain outstanding.
