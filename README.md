@@ -123,3 +123,8 @@ See [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md), [Quality G
 ## License
 
 The project license has not yet been selected. A root LICENSE file must be added before release. Third-party components retain their own licenses; see the license policy.
+
+
+## Project Format v1 implementation
+
+Desktop and Android now have strict Project Format v1 decoders and deterministic serializers. Shared golden vectors are stored in `tests/fixtures/project-format-v1-golden.json` and exercised by both platforms. Unknown fields, invalid bounds, malformed timestamps, and unsupported schema versions fail closed. Version 1 migration is explicitly a no-op because no older project schema has been defined yet. LAB-02 remains partial pending device-level interchange validation and CI evidence.
