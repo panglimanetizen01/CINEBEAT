@@ -1,0 +1,53 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.hprof
+.externalNativeBuild/
+.cxx/
+captures/
+.navigation/
+
+# Signing secrets and local configuration
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+.env
+.env.*
+!.env.example
+
+# Kotlin / Java
+*.class
+
+# Node / web
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local media, generated renders, and model weights
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.flac
+*.onnx
+*.tflite
+*.gguf
+*.bin
+
+# Keep intentional small test fixtures explicitly allow-listed in their folders.
