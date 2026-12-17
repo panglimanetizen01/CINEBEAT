@@ -7,7 +7,7 @@ export default function App() {
   const [selectedTemplate, setSelectedTemplate] =
     useState<(typeof templates)[number]>("Modern Pop");
   const [audioName, setAudioName] = useState<string | null>(null);
-  const [message, setMessage] = useState("Your workspace is stored locally in this browser.");
+  const [message, setMessage] = useState("This preview does not upload your files. Project persistence is not implemented yet.");
   const canCreate = useMemo(() => projectName.trim().length > 0, [projectName]);
 
   function handleAudioChange(event: ChangeEvent<HTMLInputElement>) {
@@ -46,7 +46,7 @@ export default function App() {
             <span className="picker-action">Browse</span>
           </label>
           <input id="audio-file" className="visually-hidden" type="file" accept="audio/*" onChange={handleAudioChange} />
-          <button className="primary-button" type="button" disabled={!canCreate} onClick={() => setMessage(`Project “${projectName.trim()}” is ready for the editor foundation.`)}>
+          <button className="primary-button" type="button" disabled={!canCreate} onClick={() => setMessage(`Project “${projectName.trim()}” draft is selected. Persistence is not implemented yet.`)}>
             Create project <span aria-hidden="true">↗</span>
           </button>
           <p className="status-message" role="status">{message}</p>
