@@ -94,3 +94,38 @@ Render pipeline:
 ## 10. Compatibility
 
 Version the project schema and analysis algorithms. Maintain shared fixtures so Android and Desktop can verify parsing and round-trip behavior. Platform-specific render features must be represented as capabilities or documented fallbacks, never silently discarded.
+
+## 11. Multi-platform publishing
+
+Multi-platform publishing is a planned, optional online capability. It must not make offline editing, project persistence, or local rendering depend on a cloud service.
+
+The product goal is a single user action to submit one completed production to several explicitly selected, previously authorized destination accounts. "One click" means one confirmation action after account, destination, metadata, privacy, schedule, rights, and platform-specific preflight have been presented. It does not mean bypassing provider consent, review, eligibility, or approval requirements.
+
+### Boundaries
+
+- Keep the master project and master render immutable. Create platform-specific delivery variants or metadata envelopes from the approved master.
+- Introduce a provider-neutral publishing domain contract, with isolated adapters for YouTube, TikTok, Instagram, Facebook, and Spotify delivery paths.
+- Use an optional publishing service for durable job orchestration, media staging, webhook reception, and provider credential handling where required. Local editing remains usable without it.
+- Store only encrypted, revocable OAuth credentials; never collect platform passwords or place client secrets in Android/Desktop bundles. Apply least-privilege scopes, token rotation, account ownership checks, and audit logging.
+- Track each destination independently: queued, preflight_failed, uploading, processing, published, failed, cancelled, or requires_user_action. Persist provider IDs and canonical URLs when available.
+- Use idempotency keys per publishing job and destination. Retry only transient failures; do not blindly retry permanent policy, permission, validation, or rights failures.
+- A failure at one destination must not roll back successful publications at other destinations.
+- Enforce explicit user confirmation before publishing. Respect provider privacy settings, quotas, media requirements, scheduling limits, and app review/audit restrictions.
+- Maintain a rights/consent gate for music, samples, artwork, likeness, and video footage. A successful upload is not proof that the user owns distribution rights.
+
+### Provider capability constraints (verified against official documentation 2026-12-17)
+
+- YouTube: the YouTube Data API exposes `videos.insert` for video uploads with OAuth scopes and upload quota constraints.
+- TikTok: Content Posting API supports Direct Post and draft upload. Direct Post requires the approved `video.publish` scope, creator-info preflight, explicit consent, and a passed API audit for public visibility; unaudited direct posts are private-only.
+- Instagram: publishing is available through Meta's Instagram Platform for eligible professional accounts, with the required login flow, permissions, and media-hosting/upload workflow. Do not promise publishing to arbitrary personal accounts.
+- Facebook: video and Reels publishing use Page-scoped Graph API operations and Page access tokens/permissions; this is not a universal personal-profile upload API.
+- Spotify audio: Spotify's documented standard delivery path is through a label or music distributor. Do not design against an assumed public API that uploads arbitrary audio directly to Spotify.
+- Spotify music video: Spotify for Artists supports direct video upload for eligible artist teams in a limited rollout/beta, while label/distributor delivery remains the primary path. This is a separate workflow from short-form social video publishing and may require a manual handoff unless an authorized partner integration is available.
+
+### Product behavior
+
+The publishing screen must let the user select destination accounts, preview each platform-specific variant, edit per-platform title/caption/hashtags/thumbnail/metadata, choose privacy and schedule where supported, and confirm once. Show a live per-destination status board and actionable error reasons. Never report "published" until the provider confirms completion.
+
+### Validation status
+
+This section defines intended architecture and requirements only. No publishing adapters, OAuth integration, backend, or platform credentials are implemented or verified yet. Status: PLANNED / NOT_IMPLEMENTED.
