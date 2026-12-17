@@ -125,11 +125,16 @@ object ProjectFormatV1Json {
                 })
             }
         }
-        return com.google.gson.Gson().toJson(root)
+        val serialized = com.google.gson.Gson().toJson(root)
+        // Validate in-memory models through the same strict decoder used for imported JSON.
+        decode(serialized)
+        return serialized
     }
 
     /** Version 1 is the only supported source and target; this is an explicit no-op migration. */
     fun migrateToV1(reader: Reader): ProjectV1 = decode(reader)
+
+    fun migrateToV1(json: String): ProjectV1 = decode(json)
 
     private fun decodeRoot(root: JsonObject): ProjectV1 {
         val version = root.get("schemaVersion")
