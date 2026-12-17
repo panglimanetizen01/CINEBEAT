@@ -26,8 +26,8 @@ python3 tests/labs/validate_manifest.py
 
 ## Current twelve testing labs
 
-- Partial executable coverage: repository/build, contracts/schema, native DSP.
-- Scaffolded product coverage: database persistence, media import, playback lifecycle, timeline editing, lyrics timing, visual effects, render output, offline/resource recovery, and security/accessibility/performance/platform compatibility.
+- Partial executable coverage: repository/build, contracts/schema, database persistence/recovery, and native DSP.
+- Scaffolded product coverage: media import, playback lifecycle, timeline editing, lyrics timing, visual effects, render output, offline/resource recovery, and security/accessibility/performance/platform compatibility.
 
 A scaffolded lab is an explicit gap, not a successful test.
 
