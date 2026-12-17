@@ -47,6 +47,40 @@ class RoomProjectRepositoryTest {
     }
 
     @Test
+    fun fileBackedDatabasePersistsProjectAfterCloseAndReopen() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val databaseName = "cinebeat-room-persistence-test.db"
+        context.deleteDatabase(databaseName)
+
+        val firstDatabase = Room.databaseBuilder(
+            context,
+            CinebeatDatabase::class.java,
+            databaseName,
+        ).build()
+        try {
+            RoomProjectRepository(firstDatabase.projectDao()).save(
+                projectJson("durable-project", "Durable project"),
+            )
+        } finally {
+            firstDatabase.close()
+        }
+
+        val reopenedDatabase = Room.databaseBuilder(
+            context,
+            CinebeatDatabase::class.java,
+            databaseName,
+        ).build()
+        try {
+            val loaded = RoomProjectRepository(reopenedDatabase.projectDao())
+                .findById("durable-project")
+            assertEquals("Durable project", loaded?.name)
+        } finally {
+            reopenedDatabase.close()
+            context.deleteDatabase(databaseName)
+        }
+    }
+
+    @Test
     fun savingSameProjectIdReplacesExistingDocument() = runBlocking {
         repository.save(projectJson("project-1", "Original"))
         repository.save(
