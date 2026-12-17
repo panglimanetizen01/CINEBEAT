@@ -24,7 +24,11 @@ class ProjectFormatV1GoldenTest {
             assertTrue(project.name.isNotBlank())
             val encoded = ProjectFormatV1Json.encode(project)
             assertEquals(project, ProjectFormatV1Json.decode(encoded))
-            assertEquals(item.getAsJsonObject("project"), JsonParser.parseString(encoded).asJsonObject)
+            assertEquals(
+                "Serialized JSON differs from shared vector ${item.get("id").asString}",
+                item.getAsJsonObject("project"),
+                JsonParser.parseString(encoded).asJsonObject,
+            )
         }
     }
 
@@ -58,7 +62,6 @@ class ProjectFormatV1GoldenTest {
         assertThrows(ProjectFormatException::class.java) {
             ProjectFormatV1Json.encode(invalid)
         }
-    
     }
 
     @Test fun encoderPreservesAudioEvenWhenPresenceFlagIsUnset() {
@@ -70,5 +73,4 @@ class ProjectFormatV1GoldenTest {
         assertTrue(json.has("audio"))
         assertEquals(decoded.audio, ProjectFormatV1Json.decode(encoded).audio)
     }
-
 }
