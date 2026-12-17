@@ -17,7 +17,15 @@ import java.time.Instant
  * No Android framework APIs are used, so JVM tests exercise the production decoder.
  */
 object CapabilityRegistryJson {
-    fun decode(reader: Reader): CapabilityRegistry {
+    fun decode(reader: Reader): CapabilityRegistry = try {
+        decodeDocument(reader)
+    } catch (error: IllegalArgumentException) {
+        throw error
+    } catch (error: Exception) {
+        throw IllegalArgumentException("Malformed provider capability registry JSON", error)
+    }
+
+    private fun decodeDocument(reader: Reader): CapabilityRegistry {
         val jsonReader = JsonReader(reader).apply { setStrictness(com.google.gson.Strictness.STRICT) }
         val root = readJsonElement(jsonReader).requireObject("registry")
         require(jsonReader.peek() == JsonToken.END_DOCUMENT) { "registry must contain one JSON document" }
