@@ -139,8 +139,15 @@ export function evaluateDestinationPreflight(input) {
   const nowMs = Date.parse(checkedAt);
   const evidenceFresh = evidence.length > 0 && evidence.every((item) => {
     if (!item || item.sourceType !== "official_provider_documentation" ||
-        typeof item.url !== "string" || !item.url.startsWith("https://") ||
-        !isValidDate(item.checkedAt)) return false;
+        typeof item.url !== "string" || !isValidDate(item.checkedAt)) return false;
+    let evidenceUrl;
+    try {
+      evidenceUrl = new URL(item.url);
+    } catch {
+      return false;
+    }
+    if (evidenceUrl.protocol !== "https:" || !evidenceUrl.hostname ||
+        evidenceUrl.username || evidenceUrl.password) return false;
     const age = nowMs - Date.parse(item.checkedAt);
     return age >= 0 && age <= context.maxEvidenceAgeMs;
   });

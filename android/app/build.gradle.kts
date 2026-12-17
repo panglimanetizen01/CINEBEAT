@@ -29,6 +29,16 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    sourceSets {
+        getByName("main") {
+            assets.srcDir("../../core/publishing-contract/v1")
+        }
+        getByName("test") {
+            resources.srcDir("../../core/publishing-contract/v1")
+            resources.srcDir("../../tests/fixtures")
+        }
+    }
 }
 
 kotlin {
@@ -43,6 +53,7 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+    implementation("com.google.code.gson:gson:2.15.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")

@@ -163,21 +163,14 @@ Publishing requests and per-destination outcomes are versioned independently und
 Platform support is data-driven and fails closed. The versioned capability registry and per-destination preflight contracts live beside Publishing Contract v1 under `core/publishing-contract/v1`. A capability is actionable only after implementation, official documentation evidence, no-mandatory-user-cost verification, and prerequisite disclosure. Missing or stale evidence is not treated as support. These files define contracts and fixtures; they do not imply runtime provider adapters exist.
 
 
-## 14. Desktop publishing preflight runtime
+## 14. Canonical capability registry loading and cross-platform preflight parity
 
-The Desktop client contains a pure provider-neutral evaluator at `desktop/src/publishing/preflight.js`. It consumes a v1 capability registry, one destination's media/metadata/rights/account/eligibility context, and an explicit evidence-freshness window. It emits a destination-scoped Publishing Preflight v1 report. It does not perform network requests, OAuth, uploads, account linking, or persistence.
+The canonical source of provider capability data is `core/publishing-contract/v1/provider-capability-registry-v1.json`. Desktop reads this file as JSON. Android packages the same file as an application asset through the Gradle `main.assets` source set and decodes it with `CapabilityRegistryJson`, a strict Gson-backed parser that has no Android framework dependency.
 
-Only a unique, verified capability with current official HTTPS evidence, no mandatory user cost, and no user-secret requirement can proceed. Media requirements are enforced per delivery family. Direct delivery additionally requires an authorized account, provider eligibility, and connectivity. Official handoff and local export remain explicit user-action outcomes; neither is reported as published.
+Android dependency: Gson `com.google.code.gson:gson:2.15.0` (Apache-2.0). It is a normal open-source library, not a hosted API or paid service. The asset and test-resource source sets point at the canonical contract directory; the registry is not copied into a second hand-maintained JSON file.
 
-Preflight readiness is not consent to publish. The dispatch boundary must separately call `assertPublishAllConfirmed` and require affirmative rights confirmation from the job. Each destination is evaluated independently. The evaluator currently runs in Desktop only; Android parity, UI integration, and provider adapters remain NOT_IMPLEMENTED.
+Both language implementations use the same golden vectors at `tests/fixtures/preflight-golden-v1.json`. Desktop Node tests and Android JUnit tests assert matching status, decision, reasons, capability snapshot, resolved delivery mode, and check IDs/statuses. The vectors include all six checked-in registry routes (which must remain `unverified/deny`) and synthetic test-only cases for direct-ready, blocked rights, official handoff, local export, and missing Spotify cover art. Synthetic evidence URLs are explicitly non-provider test data and must never be used as real capability evidence.
 
+Evidence URLs are required to be absolute HTTPS URLs without embedded credentials at evaluation time. Evidence timestamps must be current within the caller-supplied maximum age. A missing, ambiguous, unknown-cost, paid-required, unimplemented, or stale route remains denied.
 
-## Desktop and Android publishing preflight evaluators
-
-Provider-neutral decision logic now exists in both clients:
-- Desktop: `desktop/src/publishing/preflight.js`, tested by `tests/publishing_preflight_engine_test.mjs`.
-- Android: `android/app/src/main/java/com/cinebeat/android/publishing/PublishingPreflight.kt`, tested by `android/app/src/test/java/com/cinebeat/android/publishing/PublishingPreflightTest.kt`.
-
-Both evaluators use explicit typed inputs, per-destination decisions, evidence freshness, free-only capability gates, media requirements, rights/metadata checks, and a separate explicit PUBLISH ALL dispatch guard. Android tests run in the existing `:app:testDebugUnitTest` CI task; no new Android dependency was added.
-
-**Boundary:** these are parallel domain evaluators, not yet a shared generated implementation. Android currently accepts typed registry data; JSON registry loading, production UI integration, and dispatch wiring remain NOT_IMPLEMENTED. Golden cross-platform fixture parity should be added before treating both implementations as fully equivalent. Neither evaluator calls provider APIs or uploads media.
+**Boundary:** the shared registry is packaged and decoded, and the two evaluators are golden-tested for parity. The Android Compose publishing UI, live account/eligibility context providers, dispatch queue, OAuth, and provider adapters remain NOT_IMPLEMENTED. Neither evaluator performs provider network calls or uploads. Project Format v1 remains unchanged.

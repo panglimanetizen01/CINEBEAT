@@ -13,7 +13,7 @@ enum class PreflightStatus { READY, REQUIRES_USER_ACTION, BLOCKED, UNVERIFIED }
 enum class PreflightDecision { ALLOW_DIRECT, HANDOFF, EXPORT, DENY }
 enum class CheckStatus { PASS, FAIL }
 
-data class ProviderEvidence(val sourceType: String, val url: String, val checkedAt: Instant)
+data class ProviderEvidence(val sourceType: String, val url: String, val checkedAt: Instant, val claim: String = "")
 data class ProviderCapability(
     val platform: PublishingPlatform,
     val deliveryType: DeliveryType,

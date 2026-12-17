@@ -12,6 +12,10 @@ This laboratory covers contracts, schemas and project-format compatibility for C
 - `tests/publishing_preflight_engine_test.mjs`
 - `android/app/src/main/java/com/cinebeat/android/publishing/PublishingPreflight.kt`
 - `android/app/src/test/java/com/cinebeat/android/publishing/PublishingPreflightTest.kt`
+- `android/app/src/main/java/com/cinebeat/android/publishing/CapabilityRegistryJson.kt`
+- `android/app/src/test/java/com/cinebeat/android/publishing/PublishingPreflightGoldenTest.kt`
+- `tests/fixtures/preflight-golden-v1.json`
+- `tests/publishing_preflight_golden_test.mjs`
 
 ## CI coverage
 

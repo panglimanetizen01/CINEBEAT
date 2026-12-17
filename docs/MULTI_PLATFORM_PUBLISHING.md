@@ -244,3 +244,22 @@ Android now has a typed, provider-neutral evaluator at `android/app/src/main/jav
 The tests cover all six currently registered delivery families as fail-closed, missing/duplicate capabilities, unknown/paid cost, stale/future/non-HTTPS/non-official evidence, forbidden user secrets, all delivery media requirements, rights and metadata, direct-delivery prerequisites, independent destination outcomes, official handoff/local export semantics, and explicit PUBLISH ALL confirmation.
 
 The Android evaluator is typed and dependency-free. It is not yet connected to registry JSON loading, Compose UI, account authorization, or a dispatch queue. The TypeScript and Kotlin evaluators are separate implementations; shared golden fixtures and automated parity comparison remain a required follow-up. No provider adapter or upload is implemented.
+
+
+## Canonical registry runtime loading and golden parity
+
+The canonical provider capability source remains `core/publishing-contract/v1/provider-capability-registry-v1.json`:
+- Desktop loads the checked-in JSON directly.
+- Android packages the same contract directory as app assets and uses `CapabilityRegistryJson` to strictly decode the registry without Android framework dependencies.
+- Android's parser uses Gson 2.15.0 (Apache-2.0), a free/open-source local dependency. No hosted or paid service is involved.
+
+Shared cross-platform vectors live in `tests/fixtures/preflight-golden-v1.json`. Desktop Node tests and Android JUnit tests evaluate the same vectors and compare report status, decision, reasons, capability snapshot, resolved mode, and ordered check IDs/statuses. The suite covers all six current registry entries as `unverified/deny`, plus synthetic-only verified direct, blocked-rights, handoff, local-export, and missing-cover-art cases. Synthetic test URLs are not evidence of real provider support.
+
+Commands:
+- Desktop: `cd desktop && npm test`
+- Android: `gradle -p android :app:testDebugUnitTest`
+- Lab inventory: `python3 tests/labs/validate_manifest.py`
+
+GitHub Actions run [#59](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50046899589) completed SUCCESS on commit `e8ad01afe5e95a9dec2341bdc28d6e177edad494` before this parity increment. All five GitHub jobs and all five CircleCI status checks passed for that commit. The new parity changes require a new CI run.
+
+This increment does not implement Compose UI integration, live account/eligibility context, OAuth, a publish queue, or provider adapters. No actual upload is performed or claimed.

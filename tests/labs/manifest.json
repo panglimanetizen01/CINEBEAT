@@ -34,13 +34,17 @@
         "tests/publishing_contract_v1_test.py",
         "tests/publishing_preflight_engine_test.mjs",
         "android/app/src/main/java/com/cinebeat/android/publishing/PublishingPreflight.kt",
-        "android/app/src/test/java/com/cinebeat/android/publishing/PublishingPreflightTest.kt"
+        "android/app/src/test/java/com/cinebeat/android/publishing/PublishingPreflightTest.kt",
+        "android/app/src/main/java/com/cinebeat/android/publishing/CapabilityRegistryJson.kt",
+        "android/app/src/test/java/com/cinebeat/android/publishing/PublishingPreflightGoldenTest.kt",
+        "tests/fixtures/preflight-golden-v1.json",
+        "tests/publishing_preflight_golden_test.mjs"
       ],
       "ciJobs": [
         "GitHub Actions and CircleCI; see workflow files for exact job mapping"
       ],
       "knownGaps": [
-        "Publishing Contract v1 and preflight behavior tests now exist in Python, TypeScript and Kotlin. Project Format v1 parser, migrations and cross-version project round-trip tests are NOT_IMPLEMENTED. Kotlin evaluator is not yet wired to production UI/registry JSON loading."
+        "Project Format v1 parser, migrations and cross-version project round-trip tests are NOT_IMPLEMENTED. Registry loading and golden preflight parity are implemented, but Android Compose UI integration, live account/eligibility context, dispatch and provider adapters remain NOT_IMPLEMENTED."
       ]
     },
     {

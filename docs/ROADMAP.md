@@ -81,7 +81,7 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 
 - [ ] Define a versioned publishing job and per-platform result contract (v1 schemas, fixtures, and semantic tests committed; awaiting CI verification).
 - [ ] Define secure account linking, OAuth consent, token refresh/revocation, and account ownership boundaries.
-- [ ] Complete runtime capability registry and per-target media/metadata preflight across Android/Desktop and wire dispatch (typed Desktop and Android evaluators with deterministic tests are added; registry JSON loading, shared golden parity tests, UI integration and dispatch remain NOT_IMPLEMENTED).
+- [ ] Complete runtime capability registry and per-target media/metadata preflight across Android/Desktop and wire dispatch (canonical JSON registry loading and shared golden parity tests are implemented; Compose UI integration, live account/eligibility context, dispatch, OAuth and provider adapters remain NOT_IMPLEMENTED).
 - [ ] Implement durable publish queue, idempotency, retries, cancellation, and per-platform status tracking.
 - [ ] Add YouTube Data API upload adapter.
 - [ ] Add TikTok Content Posting API adapter; complete required developer audit before public Direct Post.
