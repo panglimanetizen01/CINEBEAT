@@ -17,7 +17,7 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 
 - [x] Minimal Kotlin / Jetpack Compose application entry screen.
 - [ ] Navigation, app theme, adaptive layouts, and accessibility baseline.
-- [ ] Room database, project repository, and migrations.
+- [x] Initial Room v1 database, canonical Project Format v1 repository, exported schema configuration, and fail-closed corrupt-record handling; future schema migrations remain gated on the first database version change.
 - [ ] Media import using Android-supported document/media APIs.
 - [ ] Media3 playback with lifecycle-safe resource handling.
 - [ ] Project create/open/rename/delete and recovery behavior.
