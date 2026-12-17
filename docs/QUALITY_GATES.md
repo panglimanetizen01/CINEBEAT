@@ -45,6 +45,12 @@ Consequences:
 - Room instrumentation is verified only by inspecting the GitHub Actions emulator step and its JUnit/report artifacts for the exact commit.
 - Report build/unit-test, interchange, and instrumentation results separately. Never collapse these different scopes into one generic "Android tests passed" claim.
 
+## Android instrumentation timeout policy
+
+The GitHub Actions Android job has a 60-minute job timeout, and the emulator-backed Room instrumentation step has a 40-minute step timeout. A timeout is a failed/incomplete validation, never a passing test result. When a run remains active without progress, inspect the exact job and step state; do not infer that Room assertions executed from successful assemble/unit/interchange steps. Preserve emulator boot diagnostics and JUnit artifacts whenever the workflow reaches its artifact-upload step.
+
+Observed checkpoint (2026-12-18): GitHub Actions run [#219](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50107541007) on `9336ccc7cac8f621392dbdd0d31460c198882182` remained `in_progress` with the Room instrumentation step active and report upload pending. The job-log endpoint returned 404 while the job was still active, so no failure cause or JUnit result could be established. This observation is not evidence of a test pass or a confirmed emulator defect.
+
 ## LAB-04 media metadata validation
 
 The Android JVM test suite includes deterministic checks for the initial media-import metadata policy. These tests validate a provider-supplied content URI, display name, declared MIME type, and caller-supplied size ceiling. They do not inspect media bytes, exercise a real document provider, validate decoder behavior, or prove persisted URI permission recovery. Report this scope as metadata-policy coverage only; SAF/provider and decoder integration remain separate acceptance gates.
