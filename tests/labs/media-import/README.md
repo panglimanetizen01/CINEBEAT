@@ -49,9 +49,9 @@ Add SAF picker/provider integration tests, full-stream decoder validation, hosti
 
 ## Architecture checkpoint — ADR-0001 (2026-12-18)
 
-The source audit confirmed that Project Format v1 uses opaque, project-scoped asset references in audio and timeline clips. Room v2 registry/reference mapping, bounded app-private import, importer orchestration, decoder probe, and startup cleanup recovery are implemented in source. SAF picker UI and full-stream decode validation remain outstanding.
+The source audit confirmed that Project Format v1 uses opaque, project-scoped asset references in audio and timeline clips. Room v2 registry/reference mapping, bounded app-private import, importer orchestration, decoder probe, startup cleanup recovery, and the initial SAF picker UI are implemented in source. Full-stream decode validation remains outstanding.
 
-The accepted strategy B and lifecycle are documented in [ADR-0001](../../docs/ADR-0001-android-media-asset-lifecycle.md). The current implementation supports unknown provider sizes, bounded streaming with an explicit caller-supplied maximum, atomic app-private file storage, and Room-backed project-scoped asset lifecycle. Project Format v1 remains unchanged. Room importer orchestration, decoder probing, and startup cleanup recovery are implemented; picker UI and full-stream decode validation remain outstanding.
+The accepted strategy B and lifecycle are documented in [ADR-0001](../../docs/ADR-0001-android-media-asset-lifecycle.md). The current implementation supports unknown provider sizes, bounded streaming with an explicit caller-supplied maximum, atomic app-private file storage, and Room-backed project-scoped asset lifecycle. Project Format v1 remains unchanged. Room importer orchestration, decoder probing, startup cleanup recovery, and initial picker UI are implemented; full-stream decode validation remains outstanding.
 
 
 ## Instrumentation compile follow-up — GitHub Actions run #236
@@ -61,7 +61,7 @@ The Room instrumentation suite containing LAB-04 importer/reference lifecycle te
 
 ## Exact-HEAD instrumentation evidence — GitHub Actions run #242
 
-Run [#242](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50126084359) on `698fdcc5fdf535e8da5811099bee325265afc61a` completed SUCCESS. Its connected JUnit artifact (ID `17150253765`) records 23 tests with zero failures, errors, or skips: 19 Room project/import lifecycle tests, 3 app-private media store tests, and 1 Android decoder-probe test. The Room migration test passed. The committed Room schema v2 matches the generated artifact byte-for-byte. This does not complete LAB-04: SAF picker UI, full-stream decode validation, malformed/hostile media fixtures, low-storage/process-death recovery, and Desktop media lifecycle remain open.
+Run [#242](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50126084359) on `698fdcc5fdf535e8da5811099bee325265afc61a` completed SUCCESS. Its connected JUnit artifact (ID `17150253765`) records 23 tests with zero failures, errors, or skips: 19 Room project/import lifecycle tests, 3 app-private media store tests, and 1 Android decoder-probe test. The Room migration test passed. The committed Room schema v2 matches the generated artifact byte-for-byte. This does not complete LAB-04: at the time of run #242 the SAF picker UI was not yet integrated; the initial picker is implemented in the later checkpoint below. Full-stream decode validation, malformed/hostile media fixtures, low-storage/process-death recovery, and Desktop media lifecycle remain open.
 
 
 ## SAF audio picker implementation checkpoint
