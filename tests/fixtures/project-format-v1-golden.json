@@ -294,6 +294,22 @@
           ]
         }
       }
+    },
+    {
+      "id": "invalid-audio-sample-rate",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "audio": {
+          "sampleRateHz": 0
+        },
+        "timeline": {
+          "durationMs": 0,
+          "tracks": []
+        }
+      }
     }
   ]
 }
