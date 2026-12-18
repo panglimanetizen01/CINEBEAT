@@ -1,5 +1,7 @@
 package com.cinebeat.android.media
 
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -9,6 +11,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.util.UUID
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -18,11 +21,23 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AndroidMediaAssetImporterTest {
     private val context = InstrumentationRegistry.getInstrumentation().context
-    private val appContext = ApplicationProvider.getApplicationContext<android.content.Context>()
-    private val mediaStore = AppPrivateMediaStore(appContext)
+    private val appContext = ApplicationProvider.getApplicationContext<Context>()
+    private val isolatedFilesDir = File(appContext.filesDir, "media-import-test-" + UUID.randomUUID())
+    private val mediaContext = object : ContextWrapper(appContext) {
+        override fun getFilesDir(): File = isolatedFilesDir
+    }
+    private lateinit var mediaStore: AppPrivateMediaStore
     private var importedFileName: String? = null
     private var sourceFile: File? = null
     private var grantedUri: Uri? = null
+
+    @Before
+    fun setUp() {
+        check(isolatedFilesDir.mkdirs() || isolatedFilesDir.isDirectory) {
+            "Unable to create isolated media-import test directory: $isolatedFilesDir"
+        }
+        mediaStore = AppPrivateMediaStore(mediaContext)
+    }
 
     private fun grantReadPermission(uri: Uri) {
         context.grantUriPermission(context.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -36,6 +51,7 @@ class AndroidMediaAssetImporterTest {
         grantedUri?.let { context.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
         TestAudioDocumentsProvider.documentFile = null
         TestAudioDocumentsProvider.declaredSize = null
+        isolatedFilesDir.deleteRecursively()
     }
 
     @Test
