@@ -38,13 +38,12 @@ This laboratory covers repository build and dependency integrity for CINEBEAT.
 
 ## Known gaps
 
-- The official Gradle 9.6.0 wrapper scripts/JAR and npm lockfile were generated and committed in `9431fb156038ec7e657d2ead93929062f6dfb1e4`.
-- GitHub Actions and CircleCI configurations now use `./gradlew` and `npm ci`; exact-final-commit CI verification is still required before calling the migration complete.
-- GitHub Actions in both workflows are pinned to full 40-character commit SHAs; exact-commit CI verification is pending.
-- Gradle 9.6.0 distribution SHA-256 is configured from the official Gradle checksum listing. The setup-gradle v4+ action performs Wrapper JAR validation; independent manual checksum comparison remains open.
-- Desktop CI runs `npm audit --audit-level=high` and generates a CycloneDX SBOM retained as a CI artifact in both providers. Execution is NOT_VERIFIED until exact-commit CI completes and artifacts are inspected.
-- The audit gate fails on high/critical advisories; low/moderate advisories remain report-only and require review. No automatic `npm audit fix` is run.
-- SBOM coverage is currently Desktop/npm only. Android/Gradle SBOM, CircleCI image immutability, clean-room reproducibility, full dependency provenance, advisory exception lifecycle, and supply-chain attestation remain open.
+- Exact branch HEAD `5395459cd2c533313b9f8c49a7bb9845d729886b` passed GitHub Actions run #50206622937 (5/5 jobs) and all six CircleCI status contexts. The action-pin guard, Desktop npm audit, SBOM generation/upload, Desktop tests/build, Android build/unit/instrumentation, Native DSP, and Project Interchange Verify steps passed.
+- Android artifact ID `17186407218` was inspected: 38/38 JVM tests and 35/35 API 36 connected instrumentation tests passed, zero failures/errors/skips. Both LAB-04 cleanup retry/idempotency tests are present and passed.
+- Gradle 9.6.0 distribution SHA-256 is configured from the official Gradle checksum listing. The setup-gradle v4+ step completed successfully and v4+ includes Wrapper JAR validation; independent manual comparison of the repository Wrapper JAR against the official checksum remains open.
+- Desktop SBOM artifact ID `17186626174` was downloaded and inspected: valid CycloneDX 1.5, 27 components, 28 dependency records. SBOM scope is Desktop/npm only. GitHub artifact retained through 2027-01-17.
+- Desktop audit policy: fail on high/critical advisories; low/moderate remain report-only and require review. CI does not run `npm audit fix` automatically. The audit step passed on this SHA; this does not establish absence of all low/moderate advisories.
+- Remaining: CircleCI Docker image immutability and `android:default` machine-image exception record, Android/Gradle SBOM, clean-room reproducibility, full dependency provenance, advisory exception lifecycle, independent Wrapper JAR checksum comparison, and verifiable provenance/attestation. CircleCI logs/artifacts were not independently inspected in this session.
 - Do not mark LAB-01 complete until both CI providers pass the committed wrapper and lockfile on the same final branch commit.
 
 ## Promotion criteria
@@ -61,4 +60,4 @@ Run [#237](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/5012353958
 
 - scripts/ci/validate_action_pins.py scans all top-level GitHub Actions workflow files and rejects external uses references that are not pinned to a full 40-character lowercase commit SHA. Local repository actions (./...) are excluded.
 - The guard runs in both GitHub Actions and CircleCI Test Lab Catalog jobs. This prevents later workflow edits from silently reintroducing mutable action tags.
-- The validator is newly added; execution on the current branch HEAD is pending CI. Static inspection found 19 external action references across both workflows; all 19 use full SHAs.
+- Exact-HEAD execution verified: GitHub Actions run #50206622937 and CircleCI Test Lab Catalog context both passed on `5395459cd2c533313b9f8c49a7bb9845d729886b`. Static inspection found 19 external action references across both workflows; all 19 use full SHAs.
