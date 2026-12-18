@@ -78,3 +78,15 @@ Docker executor references remain `cimg/python:3.12`, `cimg/node:22.12.0`, and `
 The pipeline on documentation commit `74393f4b6337f16fd10f506fbb1694af86f6e588` reports CircleCI SUCCESS for publishing-contract, test-lab-catalog, native-audio, and desktop; CircleCI Android reports FAILURE at [job dd51f75c](https://app.circleci.com/workflow/e1338ba6-8207-4834-ba07-cb277e54fb82/job/dd51f75c-1bdf-4d72-bcb9-cbc5450f5023). The CircleCI UI/log endpoint is not accessible through the connected tools in this session, so the failing command and root cause are NOT_VERIFIED. GitHub Actions run #50210790005 had four jobs SUCCESS and Android still IN_PROGRESS at the last observation. Do not attribute this CircleCI failure to Android source code without the first failing log command.
 
 References: [CircleCI Android image update policy](https://circleci.com/docs/guides/execute/android-images-support-policy/); [CircleCI Docker executor image/digest guidance](https://circleci.com/docs/guides/server/execute/using-docker/); [CircleCI configuration reference](https://circleci.com/docs/reference/configuration-reference/).
+
+## Exact-HEAD CI checkpoint — 2026-12-18 (CircleCI Android failure)
+
+- Branch: `work/cinebeat-foundation`.
+- Exact commit evaluated: `ec3cdce951bfe11bc53080897ceddec983d3643b`.
+- GitHub Actions run [#336](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50219074323): SUCCESS, 5/5 jobs. The Android job completed assemble, JVM unit tests, Android/Desktop interchange, and API 36 Room instrumentation; its logs ended with `BUILD SUCCESSFUL`.
+- CircleCI workflow [d46c14fd-c2dc-400d-b1e7-88e8a6eda196](https://app.circleci.com/workflow/d46c14fd-c2dc-400d-b1e7-88e8a6eda196): Android FAILURE; Desktop, Native Audio, Publishing Contract, and Test Lab Catalog SUCCESS. Project Interchange Verify is blocked by its dependency on Android.
+- CircleCI Android job: [497f09a5-18a1-4c8a-b155-7fadce110eb2](https://app.circleci.com/workflow/d46c14fd-c2dc-400d-b1e7-88e8a6eda196/job/497f09a5-18a1-4c8a-b155-7fadce110eb2). The first failing command and root cause remain NOT_VERIFIED because the job log is not accessible through the connected GitHub/Notion tools.
+- CI scope differs: CircleCI Android runs compile SDK provisioning, `:app:assembleDebug`, and `:app:testDebugUnitTest`; it does not run emulator instrumentation. GitHub Actions owns the API 36 connected instrumentation gate.
+- Do not attribute the CircleCI failure to Android source, emulator, Room instrumentation, or a specific SDK package until the first failing CircleCI step is inspected.
+- LAB-01 remains `partial`. Outstanding controls include verified full digests for the exact CircleCI Docker images, Android/Gradle SBOM, clean-room reproducibility, full dependency provenance/attestation, and advisory-exception lifecycle.
+- No application source/configuration patch was made in this diagnostic checkpoint. Local build/test: NOT_RUN. No merge or release was performed.
