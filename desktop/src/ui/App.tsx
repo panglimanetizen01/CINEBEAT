@@ -48,7 +48,7 @@ export default function App() {
       if (projects.length === 0) return;
       const latest = projects[0];
       setActiveProjectId(latest.projectId);
-      setProjectName(latest.name);
+      setProjectName("Untitled project");
       setAudioName(latest.audio?.displayName ?? null);
       setAudioAssetId(latest.audio?.assetId ?? null);
       setMessage(`Restored “${latest.name}” from local browser storage.`);
