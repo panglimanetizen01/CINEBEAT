@@ -50,7 +50,7 @@ Implemented and CI-verified on the exact checkpoint below:
 - Publishing Contract v1 semantic tests and shared provider capability registry/preflight checks.
 - Twelve test-lab inventory and CI validation.
 
-Latest exact-HEAD validation: GitHub Actions run [#50206622937](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50206622937) on `5395459cd2c533313b9f8c49a7bb9845d729886b`: 5/5 jobs passed; JVM 38/38 and API 36 instrumentation 35/35 passed, including both LAB-04 cleanup retry/idempotency tests. CircleCI: 6/6 contexts passed on the same SHA. Desktop npm audit, action-pin guard, and CycloneDX SBOM generation/upload also passed; the SBOM was inspected. See [Quality Gates](docs/QUALITY_GATES.md) for evidence and remaining scope.
+Latest exact-HEAD validation: GitHub Actions run [#50244340965](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50244340965) passed 5/5 jobs on `f6429e0663163dc67935af313445124efc32a6f4`; CircleCI reported 6/6 commit contexts SUCCESS on the same SHA. The inspected Android report artifact [17203811682](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50244340965/artifacts/17203811682) confirms 38/38 JVM tests and 37/37 API 36 emulator instrumentation tests passed, with zero failures, errors, or skips. Android SBOM generation/upload and Desktop SBOM generation also completed. See [Quality Gates](docs/QUALITY_GATES.md) for evidence and remaining scope.
 
 Still not implemented or not fully validated:
 - Production audio playback, BPM/beat/section analysis, and Android JNI integration.
@@ -58,7 +58,7 @@ Still not implemented or not fully validated:
 - Functional timeline, template rendering, transitions, and effects.
 - FFmpeg integration and MP4 rendering.
 - Physical Android-device/Desktop file handoff and full Desktop media lifecycle.
-- Hostile-media corpus, manual SAF/provider/device validation, low-storage/process-death recovery, and real-device compatibility matrix.
+- Broader hostile-media corpus beyond the initial malformed MP4/invalid-byte/truncation/deadline fixtures, manual SAF/provider/device validation, user-visible import progress, low-storage/process-death recovery, Desktop media lifecycle, and real-device compatibility matrix.
 - Release license selection, Android/Gradle and repository-wide SBOM coverage, CircleCI image immutability, clean-room reproducibility, dependency provenance, and supply-chain attestation.
 
 The repository is not release-ready. Feature completion requires implementation, automated tests, relevant manual validation, error-state coverage, and current documentation.
