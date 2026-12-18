@@ -1,6 +1,7 @@
 package com.cinebeat.android.media
 
 import java.util.concurrent.CancellationException
+import java.util.concurrent.atomic.AtomicBoolean
 
 enum class MediaImportStage {
     PREPARING,
@@ -25,6 +26,18 @@ data class MediaImportProgress(
             ?.let { (bytesCopied.toDouble() * 100.0 / it.toDouble()).toInt().coerceIn(0, 100) }
 }
 
+/** Thread-safe user cancellation signal. It does not cancel the owning UI coroutine. */
+class MediaImportCancellation {
+    private val cancelled = AtomicBoolean(false)
+
+    val isCancelled: Boolean
+        get() = cancelled.get()
+
+    fun cancel() {
+        cancelled.set(true)
+    }
+}
+
 /**
  * Cooperative cancellation and progress boundary for media import.
  *
@@ -44,7 +57,11 @@ class MediaImportControl(
 
     fun report(progress: MediaImportProgress) {
         // Observers are presentation-only and must never change import correctness.
-        runCatching { onProgress(progress) }
+        try {
+            onProgress(progress)
+        } catch (_: Exception) {
+            // UI/reporting failures do not invalidate the imported media.
+        }
     }
 
     companion object {

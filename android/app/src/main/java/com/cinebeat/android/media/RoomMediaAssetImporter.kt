@@ -73,37 +73,7 @@ class RoomMediaAssetImporter(
             var previousAssetId: String? = null
             // Once the durable READY/link transaction begins, finish its commit atomically.
             // Cancellation is honored immediately before this boundary and during copy/decode.
-            withContext(NonCancellable) {
-                database.withTransaction {
-                    control.ensureActive()
-                    val currentLink = dao.findProjectAssetLink(projectId, projectAssetId)
-                        ?: throw ProjectAssetReferenceNotFoundException(projectId, projectAssetId)
-                    previousAssetId = currentLink.mediaAssetId
-
-                    val readyRows = dao.markAssetReady(
-                        mediaAssetId = mediaAssetId,
-                        displayName = imported.displayName,
-                        declaredMimeType = imported.declaredMimeType,
-                        detectedMimeType = decoded.mimeType,
-                        sizeBytes = imported.copiedSizeBytes,
-                        durationMs = decoded.durationMs,
-                        sampleRateHz = decoded.sampleRateHz,
-                        channelCount = decoded.channelCount,
-                    )
-                    check(readyRows == 1) { "Import registry row was not in IMPORTING state" }
-
-                    val linkedRows = dao.attachAssetToProjectReference(projectId, projectAssetId, mediaAssetId)
-                    check(linkedRows == 1) { "Project asset reference changed during import" }
-
-                    previousAssetId?.takeIf { it != mediaAssetId }?.let {
-                        dao.markUnreferencedForCleanup(listOf(it))
-                    }
-                }
-                committed = true
-            }
-
-            control.report(MediaImportProgress(MediaImportStage.COMPLETED, imported.copiedSizeBytes, imported.providerSizeBytes))
-            return MediaAssetEntity(
+            val readyAsset = MediaAssetEntity(
                 mediaAssetId = mediaAssetId,
                 fileName = imported.fileName,
                 displayName = imported.displayName,
@@ -116,6 +86,45 @@ class RoomMediaAssetImporter(
                 state = MediaAssetEntity.STATE_READY,
                 createdAtEpochMs = createdAtEpochMs,
             )
+            var committedResult: MediaAssetEntity? = null
+            val result = try {
+                withContext(NonCancellable) {
+                    database.withTransaction {
+                        control.ensureActive()
+                        val currentLink = dao.findProjectAssetLink(projectId, projectAssetId)
+                            ?: throw ProjectAssetReferenceNotFoundException(projectId, projectAssetId)
+                        previousAssetId = currentLink.mediaAssetId
+
+                        val readyRows = dao.markAssetReady(
+                            mediaAssetId = mediaAssetId,
+                            displayName = imported.displayName,
+                            declaredMimeType = imported.declaredMimeType,
+                            detectedMimeType = decoded.mimeType,
+                            sizeBytes = imported.copiedSizeBytes,
+                            durationMs = decoded.durationMs,
+                            sampleRateHz = decoded.sampleRateHz,
+                            channelCount = decoded.channelCount,
+                        )
+                        check(readyRows == 1) { "Import registry row was not in IMPORTING state" }
+
+                        val linkedRows = dao.attachAssetToProjectReference(projectId, projectAssetId, mediaAssetId)
+                        check(linkedRows == 1) { "Project asset reference changed during import" }
+
+                        previousAssetId?.takeIf { it != mediaAssetId }?.let {
+                            dao.markUnreferencedForCleanup(listOf(it))
+                        }
+                    }
+                    committed = true
+                    readyAsset.also { committedResult = it }
+                }
+            } catch (cancelled: java.util.concurrent.CancellationException) {
+                // withContext may report cancellation while returning to the caller even
+                // though the non-cancellable transaction committed successfully.
+                committedResult ?: throw cancelled
+            }
+
+            control.report(MediaImportProgress(MediaImportStage.COMPLETED, imported.copiedSizeBytes, imported.providerSizeBytes))
+            return result
         } catch (error: Exception) {
             if (!committed) {
                 withContext(NonCancellable) {

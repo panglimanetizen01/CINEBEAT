@@ -29,15 +29,17 @@ class ProjectAudioImportCoordinator(
         projectId: String,
         uri: Uri,
         maximumBytes: Long,
+        cancellation: MediaImportCancellation = MediaImportCancellation(),
         onProgress: (MediaImportProgress) -> Unit = {},
     ): ProjectV1 {
         require(maximumBytes > 0L) { "maximumBytes must be positive" }
         val job = currentCoroutineContext()[kotlinx.coroutines.Job]
         val control = MediaImportControl(
-            isCancelled = { job?.isActive == false || Thread.currentThread().isInterrupted },
+            isCancelled = { cancellation.isCancelled || job?.isActive == false || Thread.currentThread().isInterrupted },
             onProgress = onProgress,
         )
         control.ensureActive()
+        control.report(MediaImportProgress(MediaImportStage.PREPARING))
         val original = projects.findById(projectId) ?: throw ProjectAudioProjectNotFoundException(projectId)
         val projectAssetId = referenceIdGenerator()
         require(projectAssetId.isNotBlank()) { "Generated project asset reference must not be blank" }
@@ -52,28 +54,36 @@ class ProjectAudioImportCoordinator(
             val imported = importer.import(projectId, projectAssetId, uri, maximumBytes, control)
             // The Room media link is now committed. Complete the matching portable project
             // metadata write as one non-cancellable finalization step to avoid split-brain state.
-            return withContext(NonCancellable) {
-                val latest = projects.findById(projectId) ?: throw ProjectAudioProjectNotFoundException(projectId)
-                if (latest.audio?.assetId != projectAssetId) {
-                    throw ProjectAudioReferenceChangedException(projectId, projectAssetId)
-                }
+            var finalizedProject: ProjectV1? = null
+            val finalized = try {
+                withContext(NonCancellable) {
+                    val latest = projects.findById(projectId) ?: throw ProjectAudioProjectNotFoundException(projectId)
+                    if (latest.audio?.assetId != projectAssetId) {
+                        throw ProjectAudioReferenceChangedException(projectId, projectAssetId)
+                    }
 
-                projects.save(
-                    ProjectFormatV1Json.encode(
-                        latest.copy(
-                            audio = ProjectAudioV1(
-                                assetId = projectAssetId,
-                                displayName = imported.displayName,
-                                durationMs = imported.durationMs,
-                                sampleRateHz = imported.sampleRateHz?.toLong(),
-                                channels = imported.channelCount,
+                    projects.save(
+                        ProjectFormatV1Json.encode(
+                            latest.copy(
+                                audio = ProjectAudioV1(
+                                    assetId = projectAssetId,
+                                    displayName = imported.displayName,
+                                    durationMs = imported.durationMs,
+                                    sampleRateHz = imported.sampleRateHz?.toLong(),
+                                    channels = imported.channelCount,
+                                ),
+                                audioWasPresent = true,
+                                updatedAt = clock().toString(),
                             ),
-                            audioWasPresent = true,
-                            updatedAt = clock().toString(),
                         ),
-                    ),
-                )
+                    ).also { finalizedProject = it }
+                }
+            } catch (cancelled: java.util.concurrent.CancellationException) {
+                // If the save completed, cancellation arrived after the commit boundary.
+                // Preserve the committed state instead of rolling back only the JSON side.
+                finalizedProject ?: throw cancelled
             }
+            finalized
         } catch (error: Exception) {
             try {
                 withContext(NonCancellable) {

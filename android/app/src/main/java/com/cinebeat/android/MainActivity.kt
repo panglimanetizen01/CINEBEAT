@@ -40,6 +40,7 @@ import com.cinebeat.android.media.AndroidMediaAssetImporter
 import com.cinebeat.android.media.AppPrivateMediaStore
 import com.cinebeat.android.media.ProjectAudioImportCoordinator
 import com.cinebeat.android.media.MediaImportProgress
+import com.cinebeat.android.media.MediaImportCancellation
 import com.cinebeat.android.media.RoomMediaAssetImporter
 import com.cinebeat.android.project.ProjectLifecycle
 import com.cinebeat.android.project.ProjectV1
@@ -54,7 +55,6 @@ import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -192,7 +192,7 @@ private fun ProjectLifecyclePanel(
     var renameProjectName by remember { mutableStateOf("") }
     var isBusy by remember { mutableStateOf(false) }
     var isLoaded by remember { mutableStateOf(false) }
-    var activeImportJob by remember { mutableStateOf<Job?>(null) }
+    var activeImportCancellation by remember { mutableStateOf<MediaImportCancellation?>(null) }
     var importProgress by remember { mutableStateOf<MediaImportProgress?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -241,7 +241,9 @@ private fun ProjectLifecyclePanel(
         val targetProjectId = pendingImportProjectId
         pendingImportProjectId = null
         if (uri != null && targetProjectId != null) {
-            val job = scope.launch {
+            val cancellation = MediaImportCancellation()
+            activeImportCancellation = cancellation
+            scope.launch {
                 isBusy = true
                 errorMessage = null
                 importProgress = MediaImportProgress(com.cinebeat.android.media.MediaImportStage.PREPARING)
@@ -251,6 +253,7 @@ private fun ProjectLifecyclePanel(
                             projectId = targetProjectId,
                             uri = uri,
                             maximumBytes = Long.MAX_VALUE,
+                            cancellation = cancellation,
                             onProgress = { progress ->
                                 scope.launch(Dispatchers.Main.immediate) { importProgress = progress }
                             },
@@ -263,11 +266,10 @@ private fun ProjectLifecyclePanel(
                     errorMessage = error.message ?: "Audio import failed."
                 } finally {
                     isBusy = false
-                    activeImportJob = null
+                    activeImportCancellation = null
                     importProgress = null
                 }
             }
-            activeImportJob = job
         }
     }
 
@@ -349,8 +351,8 @@ private fun ProjectLifecyclePanel(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (activeImportJob?.isActive == true) {
-                        TextButton(onClick = { activeImportJob?.cancel() }) {
+                    if (activeImportCancellation != null) {
+                        TextButton(onClick = { activeImportCancellation?.cancel() }) {
                             Text("Cancel import")
                         }
                     }
