@@ -218,3 +218,21 @@ CircleCI on the same commit reports SUCCESS for publishing-contract, test-lab-ca
 The GitHub Actions Android log also emits a Node.js 20 deprecation warning for several pinned actions, which the runner currently forces to Node.js 24. This is a maintenance risk to track: review upstream action releases and update pins in a separate tested change; do not weaken full-SHA pinning.
 
 LAB-01 remains PARTIAL: Android/Gradle SBOM, clean-room reproducibility, explicit advisory exception lifecycle, full dependency provenance, verifiable provenance/attestation, and CircleCI Docker digest pinning remain open. CircleCI managed `android:default` remains a reviewed machine-image exception, not a Docker digest candidate. LAB-04 also remains PARTIAL despite the two recovery regression tests passing; hostile-media corpus and manual/device lifecycle validation remain open.
+
+## Exact-commit CI follow-up — 2026-12-18
+
+Target documentation checkpoint: `328f6e6f58c64a432ee4088cac415cb7f08c5123`.
+
+- GitHub Actions run [#50215042317](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50215042317) remains IN_PROGRESS at the latest poll. Native DSP, Test Lab Catalog, Desktop, and Publishing Contract are SUCCESS (4/4). Android debug build/unit/interchange step is still RUNNING; KVM and Room instrumentation steps have not started. Do not infer Android success or failure until the run completes.
+- CircleCI reports SUCCESS for publishing-contract, test-lab-catalog, desktop, and native-audio; Android reports FAILURE at [job 78f85dbf](https://app.circleci.com/workflow/c04f2d98-38f2-4a07-9607-398faf98dc9d/job/78f85dbf-7fc9-4f53-b6f4-2474e18b9d81). The separate Project Interchange job has no reported status.
+- CircleCI's job page/log endpoint is inaccessible through the currently connected tools. First failing command and root cause are NOT_VERIFIED. This CircleCI Android job does not run emulator or Room instrumentation; do not attribute this failure to those tests and do not modify the executor or Android source without command-level evidence.
+- GitHub Actions Android job steps confirm setup-android and setup-gradle completed; the assemble/unit/interchange step is still in progress. Attempting to fetch the live job log returned a temporary BlobNotFound response, so no command output was inferred from it.
+
+### Android/Gradle SBOM investigation
+
+- Repository baseline: Gradle Wrapper 9.6.0, Android Gradle Plugin 9.5.3, Java 17, and a single Android application subproject. `android/app/build.gradle.kts` currently declares application dependencies; plugin versions are in `android/build.gradle.kts`.
+- The official CycloneDX Gradle plugin documentation states the 3.x line requires Gradle 8.4 or newer and produces direct per-project plus aggregate CycloneDX SBOMs. Plugin Portal currently lists 3.6.1. This satisfies the documented Gradle-version floor for the repository's Gradle 9.6.0, but compatibility with this exact AGP/Kotlin/KSP/Room combination has NOT_RUN and is NOT_VERIFIED.
+- Candidate for a controlled experiment only: `org.cyclonedx.bom` 3.6.1, applied at the Android root and invoked in CI after dependency resolution. Do not merge/apply it until a separate branch proves Gradle configuration, Android variant resolution, output validity, and no regression to existing jobs.
+- Gradle dependency locking is a separate reproducibility control; it should be enabled for the relevant resolvable configurations and lockfiles generated from actual resolution. Do not hand-author lockfiles or confuse locking with dependency checksum verification.
+
+References: [CycloneDX Gradle plugin](https://github.com/CycloneDX/cyclonedx-gradle-plugin), [Gradle dependency locking](https://docs.gradle.org/current/userguide/dependency_locking.html), [Android Gradle Plugin compatibility table](https://developer.android.com/build/releases/about-agp).
