@@ -422,3 +422,11 @@ See [Supply-Chain Controls](SUPPLY_CHAIN.md) for the current digest-pinning, cle
 - GitHub Actions uses the same Gradle task and Desktop verifier, so the path contract is shared across both CI providers.
 - Patch commits: `20f30fdda2a208a927f85fc8b9120a0089ceac4a` (Gradle output declaration), `7b1c385e3565a65ea4656baab6863fe5c3e7f722` (CircleCI path/assertion), `80e1175880bc35f36dc4eeb4044eadf057091f62` (Desktop verifier path).
 - Validation status at documentation time: source edits committed; full Gradle/CircleCI/GitHub Actions validation NOT_YET_VERIFIED. Treat this as a targeted root-cause fix candidate until the new exact-HEAD CI runs complete. If Android still fails, inspect the first failing CircleCI command; do not revert to an unverified SDK hypothesis.
+
+
+## Gradle lazy task registration correction — 2026-12-18
+
+- GitHub Actions run [#367](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50241502104) failed during Gradle configuration before compilation: `Task with name 'testDebugUnitTest' not found in project ':app'` at `android/app/build.gradle.kts:90`. This was caused by eagerly resolving an Android Gradle Plugin variant task before it had been registered.
+- Corrected the output declaration to use `tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach { if (name == "testDebugUnitTest") { ... } }`, which configures the task when AGP lazily registers it while keeping the declared cacheable output.
+- Corrective commit: `91880c40e121dff6970f602b6f348b788ec5aedf`.
+- The original cache-output diagnosis remains a strong explanation for the missing workspace file, but the corrected task configuration and cache restore behavior require a fresh exact-HEAD CI run. Do not mark the fix verified until CircleCI Android, Project Interchange Verify, and GitHub Actions Android all complete successfully.
