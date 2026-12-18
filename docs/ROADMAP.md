@@ -181,3 +181,11 @@ This checkpoint verifies CI on the stated commit only. It does not close LAB-04:
 - [x] Document the CircleCI Gen1 `android:default` machine executor as a reviewed exception: machine image is CircleCI-managed and quarterly updated, not a Docker image that can be pinned by registry digest. Keep Gen1 for compatibility; review release notes quarterly and on security advisories.
 - [ ] Pin CircleCI Docker executor images by verified full digests. Current references are `cimg/python:3.12`, `cimg/node:22.12.0`, and `cimg/base:current`; full digests must be captured from each exact job's CircleCI Spin up environment log before patching. Do not substitute a digest from a different version.
 - [ ] Diagnose CircleCI Android failure on commit `74393f4b6337f16fd10f506fbb1694af86f6e588`; exact failing command is BLOCKED pending access to [CircleCI job logs](https://app.circleci.com/workflow/e1338ba6-8207-4834-ba07-cb277e54fb82/job/dd51f75c-1bdf-4d72-bcb9-cbc5450f5023).
+
+
+## LAB-01 Gradle Wrapper binary identity check — 2026-12-18
+
+- [x] Compare the committed `android/gradle/wrapper/gradle-wrapper.jar` byte-for-byte with `gradle/wrapper/gradle-wrapper.jar` at the official Gradle `v9.6.0` source tag. Both retrieved base64 payloads and Git blob IDs match (`b1b8ef56b44f16b14dc800fa8103a6d89abb526f`).
+- [x] Retain the previously verified official Wrapper JAR SHA-256 evidence in the LAB-01 manifest: `497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7`.
+- [ ] Complete remaining LAB-01 controls: exact CircleCI Docker image digests, Android/Gradle SBOM, reproducibility/provenance verification, and CircleCI Android first-failure diagnosis.
+- Note: upstream byte identity is a source-integrity check; it does not execute Gradle or replace runtime checksum verification.
