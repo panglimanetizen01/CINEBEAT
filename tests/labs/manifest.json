@@ -22,7 +22,11 @@
         "GitHub Actions and CircleCI; see workflow files for exact job mapping"
       ],
       "knownGaps": [
-        "GitHub Actions run #50204601738 on exact HEAD 5c68b6e34b36a92ff7e7eed244f46137457f0a73 passed 5/5 jobs; CircleCI passed all 6/6 contexts. Clean-room reproducibility, dependency provenance/SBOM, vulnerability audit policy, immutable CI action/image references, and supply-chain attestation remain incomplete."
+        "Initial GitHub Actions references in .github/workflows/ci.yml and .github/workflows/lab01-bootstrap-artifacts.yml are pinned to full 40-character upstream commit SHAs. Exact-commit CI verification is pending.",
+        "Gradle 9.6.0 binary distribution checksum is configured from the official Gradle checksum listing. The Gradle setup action v4+ performs built-in Wrapper JAR validation; repository Wrapper JAR manual checksum comparison remains an independent open check.",
+        "Desktop npm dependency audit is configured in GitHub Actions and CircleCI with npm audit --audit-level=high. The policy fails CI for high or critical advisories; current audit execution and remediation/exception review are pending.",
+        "Desktop dependency SBOM is generated in CycloneDX format and retained as a CI artifact in GitHub Actions and CircleCI. This is Desktop/npm scope only; Android/Gradle and repository-wide SBOM coverage remain open.",
+        "CircleCI machine/container image immutability, clean-room reproducibility, full dependency provenance, SBOM coverage beyond Desktop, and supply-chain attestation remain incomplete."
       ]
     },
     {
