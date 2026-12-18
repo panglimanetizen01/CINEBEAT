@@ -460,6 +460,60 @@ class RoomProjectRepositoryTest {
         assertNull(database.mediaAssetDao().findAsset(stored.mediaAssetId))
     }
 
+    @Test
+    fun recoveryRetainsCleanupPendingRowWhenFileDeletionFails() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
+        val stored = store.copy(ByteArrayInputStream(byteArrayOf(7, 8, 9)), maximumBytes = 10)
+        val blockedDirectory = store.resolve(stored.fileName)
+        assertTrue(blockedDirectory.delete())
+        assertTrue(blockedDirectory.mkdir())
+        val blocker = java.io.File(blockedDirectory, "non-empty")
+        blocker.writeText("prevents directory deletion")
+
+        database.mediaAssetDao().insertAsset(
+            readyAsset(stored.mediaAssetId, stored.fileName).copy(
+                state = MediaAssetEntity.STATE_CLEANUP_PENDING,
+            ),
+        )
+
+        val report = com.cinebeat.android.media.MediaAssetRecovery(database, store).recover()
+
+        assertEquals(0, report.removedAssets)
+        assertEquals(1, report.retainedForRetry)
+        assertTrue(blockedDirectory.isDirectory)
+        assertEquals(
+            MediaAssetEntity.STATE_CLEANUP_PENDING,
+            database.mediaAssetDao().findAsset(stored.mediaAssetId)?.state,
+        )
+
+        assertTrue(blocker.delete())
+        assertTrue(blockedDirectory.delete())
+    }
+
+    @Test
+    fun recoveryIsIdempotentWhenCleanupFileIsAlreadyMissing() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
+        val stored = store.copy(ByteArrayInputStream(byteArrayOf(2, 3, 4)), maximumBytes = 10)
+        assertTrue(store.delete(stored.fileName))
+        database.mediaAssetDao().insertAsset(
+            readyAsset(stored.mediaAssetId, stored.fileName).copy(
+                state = MediaAssetEntity.STATE_CLEANUP_PENDING,
+            ),
+        )
+        val recovery = com.cinebeat.android.media.MediaAssetRecovery(database, store)
+
+        val firstReport = recovery.recover()
+        val secondReport = recovery.recover()
+
+        assertEquals(1, firstReport.removedAssets)
+        assertEquals(0, firstReport.retainedForRetry)
+        assertEquals(0, secondReport.removedAssets)
+        assertEquals(0, secondReport.retainedForRetry)
+        assertNull(database.mediaAssetDao().findAsset(stored.mediaAssetId))
+    }
+
     private fun readyAsset(id: String, fileName: String) = MediaAssetEntity(
         mediaAssetId = id,
         fileName = fileName,
