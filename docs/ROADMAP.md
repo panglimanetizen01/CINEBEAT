@@ -221,3 +221,16 @@ Exact-HEAD verification — d825dc56b24f416c03c10b793fe06e9942058ed3 (GitHub Act
 Phase 1 acceptance: LAB-01 VERIFIED, LAB-02 VERIFIED, LAB-03 VERIFIED, LAB-04 PARTIAL/BLOCKER, LAB-06 VERIFIED. The manifest records these independently from broader lab maturity and its validator prevents Phase 2–5 unlocking before Phase 1 is TUNTAS.
 
 LAB-04 now has passing full-track decode fixtures for all declared Android MIME families: AAC/ADTS, FLAC, M4A/AAC, MP3, Ogg/Vorbis, and WAV/PCM. The initial ten-case malformed-media corpus, real ENOSPC, and abrupt worker-process-kill recovery also pass. Remaining blockers: physical Android SAF/provider/device validation; broader adversarial cross-format corpus/fuzzing and cleanup coverage; and Desktop media lifecycle implementation or explicit approved/documented platform boundary. Phase 1 remains ACTIVE / BLOCKED. Phases 2–5 remain LOCKED.
+
+
+## Exact-HEAD verification — LAB-04 malformed-media extension — 2026-12-18
+
+- Source/test HEAD: `c9a5576c88941399c5972733636bdd4cb1aeb126` (commit: `test: reject corrupted variants across supported audio formats`).
+- GitHub Actions run [#50333953771](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50333953771): completed SUCCESS, 5/5 jobs (Android debug build/unit tests, test-lab inventory, Desktop typecheck/production build, Native DSP, Publishing Contract).
+- CircleCI commit statuses: 6/6 SUCCESS on the same SHA (publishing-contract, test-lab-catalog, native-audio, desktop, android, project-interchange-verify). These are GitHub-reported status contexts; CircleCI job logs were not independently inspected.
+- Downloaded and inspected Android test artifact [17243718352](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50333953771/artifacts/17243718352): JVM unit tests 42/42 and API 36 connected instrumentation 54/54; zero failures, errors, or skipped tests. Explicit testcase `AndroidAudioDecoderValidatorTest.rejectsTruncatedAndZeroedFixturesAcrossSupportedFormats` is present and passed. It validates 12 corrupt payload variants (truncated and zero-filled payloads across six fixture formats: AAC/ADTS, FLAC, M4A/AAC, MP3, Ogg/Vorbis, WAV/PCM).
+- Inspected Android SBOM artifact 17244405929: CycloneDX 1.6, 272 components, root CINEBEAT-Android 0.1.0, zero missing component versions. Inspected Desktop SBOM artifact 17242472686: CycloneDX 1.5, 27 components, root desktop 0.1.0, zero missing component versions. This is Android/Desktop SBOM evidence only, not repository-wide SBOM coverage.
+- Android, Desktop, Native DSP, publishing-contract and lab-inventory jobs all passed. Local Gradle remains NOT_RUN. No PR, merge, release, force-push, or default-branch modification.
+- This exact-HEAD run verifies the new 12-variant deterministic corruption test. It does not complete broad adversarial fuzzing, physical Android SAF/provider/device validation, or Desktop media lifecycle.
+
+Phase 1 remains ACTIVE / BLOCKED; LAB-04 remains PARTIAL. Remaining blockers: (1) physical Android SAF import on a supported device and representative document providers; (2) broader adversarial cross-format corpus/fuzzing and cleanup/resource-boundary coverage beyond the current deterministic cases; (3) Desktop media lifecycle implementation and tests, or an explicitly approved and documented platform boundary. Phases 2–5 remain LOCKED.
