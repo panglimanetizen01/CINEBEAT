@@ -462,3 +462,8 @@ Verified scope is Chromium only. Firefox/Safari codec parity and browser storage
 - GitHub Actions Android build/unit/interchange completed; API 36 Room/media instrumentation remains IN_PROGRESS at latest poll. Its JUnit artifact is not yet available for inspection.
 - Physical Android SAF/provider/device validation remains open. Firefox/Safari codec parity and browser storage quota/eviction are NOT_RUN. Expanded Android mutation corpus and SAF DocumentsProvider tests must be checked in the exact-HEAD JUnit report before being called VERIFIED.
 - LAB-04 remains PARTIAL; Phase 1 remains ACTIVE/BLOCKED; Phases 2–5 remain LOCKED.
+
+
+## Android SAF DocumentsProvider instrumentation compile failure — 2026-12-18
+
+GitHub Actions run [#474](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50343327992) on commit `3820c80e5c2fcb314d6dc8f8bd256c331aab17e3` completed FAILURE in `:app:compileDebugAndroidTestKotlin` before instrumentation assertions ran. The compiler reported `TestAudioDocumentsProvider.kt:42:35 Unresolved reference 'toTypedArray'`. The unsupported conversion was removed; commit `eb22cb2d69ae372afb5b6ac5b7faeb7d47a8de0c` now copies the nullable projection into an `Array<String>` with an indexed array constructor, matching the other DocumentsProvider query methods. This is a test-source compilation defect, not a product runtime or emulator assertion failure. Exact-HEAD validation of this correction is pending GitHub Actions run #478 and its Android JUnit/report artifact. Do not mark the SAF provider tests VERIFIED until that artifact is inspected.
