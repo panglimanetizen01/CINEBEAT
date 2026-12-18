@@ -97,6 +97,8 @@ export default function App() {
     try {
       const project = await mediaStore.createProject(projectName);
       setActiveProjectId(project.projectId);
+      setAudioName(null);
+      setAudioAssetId(null);
       setProjects(current => [project, ...current.filter(item => item.projectId !== project.projectId)]);
       setProjectName("Untitled project");
       setMessage(`Project “${project.name}” saved locally and is now active.`);
