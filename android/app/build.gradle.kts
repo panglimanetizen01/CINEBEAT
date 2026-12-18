@@ -5,6 +5,8 @@ plugins {
     id("androidx.room")
 }
 
+val interchangeOutputDir = layout.buildDirectory.dir("interchange")
+
 android {
     namespace = "com.cinebeat.android"
     compileSdk {
@@ -40,7 +42,7 @@ android {
         unitTests.all {
             it.systemProperty(
                 "cinebeat.interchange.dir",
-                rootProject.file("../build/interchange").absolutePath,
+                interchangeOutputDir.get().asFile.absolutePath,
             )
         }
     }
@@ -54,6 +56,12 @@ android {
             resources.srcDir("../../tests/fixtures")
         }
     }
+}
+
+tasks.named<org.gradle.api.tasks.testing.Test>("testDebugUnitTest") {
+    // The JVM test writes this file as a side effect. Declare it so Gradle
+    // restores it when the test task is loaded from the build cache.
+    outputs.file(interchangeOutputDir.map { it.file("android-generated-v1.json") })
 }
 
 kotlin {
