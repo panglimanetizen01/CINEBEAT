@@ -34,6 +34,31 @@ class AdvisoryExceptionRegistryTest(unittest.TestCase):
             record.pop(field)
         self.assertEqual([], validate_registry({"version": 1, "exceptions": [record]}, TODAY))
 
+    def test_boolean_version_is_rejected(self):
+        errors = validate_registry({"version": True, "exceptions": []}, TODAY)
+        self.assertTrue(any("version must be 1" in error for error in errors))
+
+    def test_created_at_is_required(self):
+        record = approved_record()
+        record.pop("created_at")
+        errors = validate_registry({"version": 1, "exceptions": [record]}, TODAY)
+        self.assertTrue(any("created_at is required" in error for error in errors))
+
+    def test_expiry_must_follow_review_date(self):
+        errors = validate_registry(
+            {"version": 1, "exceptions": [approved_record(expires_at="2026-12-10")]},
+            TODAY,
+        )
+        self.assertTrue(any("later than reviewed_at" in error for error in errors))
+
+    def test_proposed_record_rejects_empty_approval_fields(self):
+        record = approved_record(status="proposed")
+        for field in ("reviewed_at", "expires_at"):
+            record.pop(field)
+        record["reviewer"] = ""
+        errors = validate_registry({"version": 1, "exceptions": [record]}, TODAY)
+        self.assertTrue(any("cannot contain approval" in error for error in errors))
+
     def test_approval_cannot_exceed_thirty_days(self):
         errors = validate_registry({"version": 1, "exceptions": [approved_record(expires_at="2027-01-15")]}, TODAY)
         self.assertTrue(any("cannot exceed 30 days" in error for error in errors))

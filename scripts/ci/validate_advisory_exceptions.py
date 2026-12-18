@@ -61,7 +61,7 @@ def validate_registry(data: object, today: date | None = None) -> list[str]:
     unknown_top = set(data) - ALLOWED_TOP_LEVEL
     if unknown_top:
         errors.append(f"registry contains unknown fields: {', '.join(sorted(unknown_top))}")
-    if data.get("version") != 1:
+    if type(data.get("version")) is not int or data.get("version") != 1:
         errors.append("registry version must be 1")
     entries = data.get("exceptions")
     if not isinstance(entries, list):
@@ -103,6 +103,8 @@ def validate_registry(data: object, today: date | None = None) -> list[str]:
             if parsed_url.scheme != "https" or not parsed_url.netloc:
                 errors.append(f"{label}: issue_url must be an absolute HTTPS URL")
 
+        if "created_at" not in record:
+            errors.append(f"{label}: created_at is required")
         created_at = _optional_date(record, "created_at", label, errors)
         if created_at and created_at > current_date:
             errors.append(f"{label}: created_at cannot be in the future")
@@ -113,7 +115,7 @@ def validate_registry(data: object, today: date | None = None) -> list[str]:
         owner = record.get("owner")
 
         if status == "proposed":
-            if reviewer or reviewed_at or expires_at or revoked_at:
+            if any(field in record for field in ("reviewer", "reviewed_at", "expires_at", "revoked_at")):
                 errors.append(f"{label}: proposed records cannot contain approval or revocation fields")
             continue
 
@@ -130,6 +132,8 @@ def validate_registry(data: object, today: date | None = None) -> list[str]:
                 errors.append(f"{label}: reviewed_at cannot precede created_at")
             if reviewed_at and reviewed_at > current_date:
                 errors.append(f"{label}: reviewed_at cannot be in the future")
+            if reviewed_at and expires_at and expires_at <= reviewed_at:
+                errors.append(f"{label}: expires_at must be later than reviewed_at")
             if reviewed_at and expires_at and expires_at > reviewed_at + timedelta(days=MAX_APPROVAL_DAYS):
                 errors.append(f"{label}: approval expiry cannot exceed {MAX_APPROVAL_DAYS} days")
 
