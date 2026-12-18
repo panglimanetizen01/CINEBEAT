@@ -296,3 +296,29 @@ test("Desktop media store fails closed when importing into a missing project", a
     error => error instanceof DesktopMediaStoreError,
   );
 });
+
+test("Desktop media store keeps multiple projects independently addressable", async () => {
+  const { createDesktopMediaStore } = await import("../desktop/src/media/desktop-media-store.js");
+  const store = createDesktopMediaStore({
+    indexedDB: new FakeIndexedDB(),
+    crypto: fakeCrypto(),
+    createAudioContext: fakeAudioContext,
+  });
+  const first = await store.createProject("First project");
+  const second = await store.createProject("Second project");
+  const projects = await store.listProjects();
+  assert.equal(projects.length, 2);
+  assert.deepEqual(new Set(projects.map(project => project.name)), new Set(["First project", "Second project"]));
+  assert.notEqual(first.projectId, second.projectId);
+});
+
+test("Desktop media store rejects blank or oversized project names", async () => {
+  const { createDesktopMediaStore } = await import("../desktop/src/media/desktop-media-store.js");
+  const store = createDesktopMediaStore({
+    indexedDB: new FakeIndexedDB(),
+    crypto: fakeCrypto(),
+    createAudioContext: fakeAudioContext,
+  });
+  await assert.rejects(store.createProject("  "), error => error.code === "INVALID_PROJECT_NAME");
+  await assert.rejects(store.createProject("x".repeat(81)), error => error.code === "INVALID_PROJECT_NAME");
+});
