@@ -24,7 +24,7 @@
       ],
       "knownGaps": [
         "GitHub Actions references in both workflows are pinned to full 40-character upstream commit SHAs. scripts/ci/validate_action_pins.py passed in GitHub Actions and CircleCI Test Lab Catalog on exact HEAD 5395459cd2c533313b9f8c49a7bb9845d729886b (GitHub run #50206622937).",
-        "Gradle 9.6.0 binary distribution checksum is configured from the official Gradle checksum listing. The Gradle setup action step passed; independent manual comparison of the repository Wrapper JAR against the official checksum remains open.",
+        "Gradle 9.6.0 binary distribution checksum is configured and independently matches Gradle's official release checksum listing (VERIFIED). The committed Wrapper JAR's manual SHA-256 comparison remains NOT_RUN; Gradle setup action Wrapper validation passed on exact CI checkpoint 5395459cd2c533313b9f8c49a7bb9845d729886b.",
         "Desktop npm audit --audit-level=high passed in GitHub Actions on exact HEAD 5395459cd2c533313b9f8c49a7bb9845d729886b. The policy fails CI for high/critical advisories; low/moderate findings remain report-only and require review. No automatic npm audit fix is run.",
         "Desktop CycloneDX SBOM artifact 17186626174 was generated, retained, downloaded, and inspected: valid CycloneDX 1.5 with 27 components and 28 dependency records. Coverage remains Desktop/npm only; Android/Gradle and repository-wide SBOM are not covered.",
         "GitHub Actions passed 5/5 jobs and CircleCI reported 6/6 contexts SUCCESS on exact HEAD 5395459cd2c533313b9f8c49a7bb9845d729886b. CircleCI logs and artifacts were not independently inspected in this session.",
