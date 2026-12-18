@@ -5,6 +5,10 @@ import com.cinebeat.android.data.persistence.RoomProjectRepository
 import com.cinebeat.android.project.ProjectAudioV1
 import com.cinebeat.android.project.ProjectFormatV1Json
 import com.cinebeat.android.project.ProjectV1
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.util.UUID
 
@@ -21,8 +25,19 @@ class ProjectAudioImportCoordinator(
     private val referenceIdGenerator: () -> String = { UUID.randomUUID().toString() },
     private val clock: () -> Instant = Instant::now,
 ) {
-    suspend fun importAudio(projectId: String, uri: Uri, maximumBytes: Long): ProjectV1 {
+    suspend fun importAudio(
+        projectId: String,
+        uri: Uri,
+        maximumBytes: Long,
+        onProgress: (MediaImportProgress) -> Unit = {},
+    ): ProjectV1 {
         require(maximumBytes > 0L) { "maximumBytes must be positive" }
+        val job = currentCoroutineContext()[kotlinx.coroutines.Job]
+        val control = MediaImportControl(
+            isCancelled = { job?.isActive == false || Thread.currentThread().isInterrupted },
+            onProgress = onProgress,
+        )
+        control.ensureActive()
         val original = projects.findById(projectId) ?: throw ProjectAudioProjectNotFoundException(projectId)
         val projectAssetId = referenceIdGenerator()
         require(projectAssetId.isNotBlank()) { "Generated project asset reference must not be blank" }
@@ -34,37 +49,42 @@ class ProjectAudioImportCoordinator(
         )
         projects.save(ProjectFormatV1Json.encode(staged))
 
-        val imported = try {
-            importer.import(projectId, projectAssetId, uri, maximumBytes)
+        try {
+            val imported = importer.import(projectId, projectAssetId, uri, maximumBytes, control)
+            // The Room media link is now committed. Complete the matching portable project
+            // metadata write as one non-cancellable finalization step to avoid split-brain state.
+            return withContext(NonCancellable) {
+                val latest = projects.findById(projectId) ?: throw ProjectAudioProjectNotFoundException(projectId)
+                if (latest.audio?.assetId != projectAssetId) {
+                    throw ProjectAudioReferenceChangedException(projectId, projectAssetId)
+                }
+
+                projects.save(
+                    ProjectFormatV1Json.encode(
+                        latest.copy(
+                            audio = ProjectAudioV1(
+                                assetId = projectAssetId,
+                                displayName = imported.displayName,
+                                durationMs = imported.durationMs,
+                                sampleRateHz = imported.sampleRateHz?.toLong(),
+                                channels = imported.channelCount,
+                            ),
+                            audioWasPresent = true,
+                            updatedAt = clock().toString(),
+                        ),
+                    ),
+                )
+            }
         } catch (error: Exception) {
             try {
-                restorePreviousAudioReference(projectId, projectAssetId, original)
+                withContext(NonCancellable) {
+                    restorePreviousAudioReference(projectId, projectAssetId, original)
+                }
             } catch (rollbackError: Exception) {
                 error.addSuppressed(rollbackError)
             }
             throw error
         }
-
-        val latest = projects.findById(projectId) ?: throw ProjectAudioProjectNotFoundException(projectId)
-        if (latest.audio?.assetId != projectAssetId) {
-            throw ProjectAudioReferenceChangedException(projectId, projectAssetId)
-        }
-
-        return projects.save(
-            ProjectFormatV1Json.encode(
-                latest.copy(
-                    audio = ProjectAudioV1(
-                        assetId = projectAssetId,
-                        displayName = imported.displayName,
-                        durationMs = imported.durationMs,
-                        sampleRateHz = imported.sampleRateHz?.toLong(),
-                        channels = imported.channelCount,
-                    ),
-                    audioWasPresent = true,
-                    updatedAt = clock().toString(),
-                ),
-            ),
-        )
     }
 
     private suspend fun restorePreviousAudioReference(

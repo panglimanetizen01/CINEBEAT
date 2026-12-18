@@ -13,17 +13,45 @@ import java.io.IOException
  */
 fun interface SelectedMediaDocumentImporter {
     fun import(uri: Uri, maximumBytes: Long, mediaAssetId: String): ImportedMediaFile
+
+    fun import(
+        uri: Uri,
+        maximumBytes: Long,
+        mediaAssetId: String,
+        control: MediaImportControl,
+    ): ImportedMediaFile {
+        control.ensureActive()
+        return import(uri, maximumBytes, mediaAssetId)
+    }
+}
+
+/** Importer implementation that cooperatively observes progress/cancellation while copying. */
+interface CancellableSelectedMediaDocumentImporter : SelectedMediaDocumentImporter {
+    override fun import(
+        uri: Uri,
+        maximumBytes: Long,
+        mediaAssetId: String,
+        control: MediaImportControl,
+    ): ImportedMediaFile
 }
 
 class AndroidMediaAssetImporter(
     private val contentResolver: ContentResolver,
     private val mediaStore: AppPrivateMediaStore,
-) : SelectedMediaDocumentImporter {
+) : CancellableSelectedMediaDocumentImporter {
     override fun import(
         uri: Uri,
         maximumBytes: Long,
         mediaAssetId: String,
+    ): ImportedMediaFile = import(uri, maximumBytes, mediaAssetId, MediaImportControl.NONE)
+
+    override fun import(
+        uri: Uri,
+        maximumBytes: Long,
+        mediaAssetId: String,
+        control: MediaImportControl,
     ): ImportedMediaFile {
+        control.ensureActive()
         if (maximumBytes <= 0L) {
             throw InvalidMediaMetadataException(MediaImportPolicy.RejectionReason.INVALID_MAXIMUM_SIZE)
         }
@@ -31,6 +59,7 @@ class AndroidMediaAssetImporter(
             throw InvalidMediaMetadataException(MediaImportPolicy.RejectionReason.INVALID_CONTENT_URI)
         }
         val metadata = readMetadata(uri)
+        control.ensureActive()
         val validation = MediaImportPolicy.validate(
             contentUri = uri.toString(),
             displayName = metadata.displayName,
@@ -45,7 +74,16 @@ class AndroidMediaAssetImporter(
 
         val input = contentResolver.openInputStream(uri)
             ?: throw FileNotFoundException("Document provider returned no input stream")
-        val stored = input.use { mediaStore.copy(it, maximumBytes, mediaAssetId) }
+        val stored = input.use {
+            mediaStore.copy(
+                input = it,
+                maximumBytes = maximumBytes,
+                mediaAssetId = mediaAssetId,
+                control = control,
+                totalBytes = validation.sizeBytes,
+            )
+        }
+        control.ensureActive()
         return ImportedMediaFile(
             mediaAssetId = stored.mediaAssetId,
             fileName = stored.fileName,

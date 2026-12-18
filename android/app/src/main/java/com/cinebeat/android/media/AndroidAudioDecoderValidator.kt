@@ -18,6 +18,15 @@ data class DecodedAudioMetadata(
 /** Validates that the file contains an audio track and the platform decoder emits audio output. */
 fun interface AudioMediaValidator {
     fun validate(file: File): DecodedAudioMetadata
+
+    fun validate(file: File, control: MediaImportControl): DecodedAudioMetadata {
+        control.ensureActive()
+        return validate(file)
+    }
+}
+
+interface CancellableAudioMediaValidator : AudioMediaValidator {
+    override fun validate(file: File, control: MediaImportControl): DecodedAudioMetadata
 }
 
 /**
@@ -29,13 +38,17 @@ fun interface AudioMediaValidator {
  */
 class AndroidAudioDecoderValidator(
     private val validationTimeoutMs: Long = DEFAULT_VALIDATION_TIMEOUT_MS,
-) : AudioMediaValidator {
+) : CancellableAudioMediaValidator {
 
     init {
         require(validationTimeoutMs > 0L) { "validationTimeoutMs must be positive" }
     }
 
-    override fun validate(file: File): DecodedAudioMetadata {
+    override fun validate(file: File): DecodedAudioMetadata =
+        validate(file, MediaImportControl.NONE)
+
+    override fun validate(file: File, control: MediaImportControl): DecodedAudioMetadata {
+        control.ensureActive()
         if (!file.isFile || file.length() <= 0L) {
             throw AudioMediaValidationException("Media file is missing or empty")
         }
@@ -50,6 +63,7 @@ class AndroidAudioDecoderValidator(
             var audioTrackIndex = -1
             var audioFormat: MediaFormat? = null
             for (index in 0 until extractor.trackCount) {
+                control.ensureActive()
                 val candidate = extractor.getTrackFormat(index)
                 val mime = candidate.getString(MediaFormat.KEY_MIME)
                 if (mime?.startsWith("audio/") == true) {
@@ -75,6 +89,7 @@ class AndroidAudioDecoderValidator(
             var decodedOutput = false
 
             while (!outputEnded) {
+                control.ensureActive()
                 if (SystemClock.elapsedRealtime() - startedAt >= validationTimeoutMs) {
                     throw AudioMediaValidationException(
                         "Audio decoding exceeded the " + validationTimeoutMs + "ms validation deadline",
@@ -121,6 +136,7 @@ class AndroidAudioDecoderValidator(
                 }
             }
 
+            control.ensureActive()
             if (!inputEnded || !decodedOutput) {
                 throw AudioMediaValidationException(
                     "Audio decoder reached an invalid end-of-stream state",
@@ -137,6 +153,8 @@ class AndroidAudioDecoderValidator(
                 format.getInteger(MediaFormat.KEY_CHANNEL_COUNT).takeIf { it > 0 }
             } else null
             return DecodedAudioMetadata(mimeType, durationMs, sampleRate, channelCount)
+        } catch (error: java.util.concurrent.CancellationException) {
+            throw error
         } catch (error: AudioMediaValidationException) {
             throw error
         } catch (error: Exception) {

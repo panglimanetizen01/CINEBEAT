@@ -20,9 +20,6 @@ class AppPrivateMediaStore(context: Context) {
     internal var outputStreamFactory: (File) -> FileOutputStream = ::FileOutputStream
 
     init {
-        // mkdirs() may return false when another caller creates the directory
-        // after our exists() check. Verify the resulting state instead of
-        // treating that benign initialization race as a failure.
         if (!mediaDirectory.exists()) {
             mediaDirectory.mkdirs()
         }
@@ -34,6 +31,8 @@ class AppPrivateMediaStore(context: Context) {
         maximumBytes: Long,
         mediaAssetId: String = UUID.randomUUID().toString(),
         copier: BoundedMediaCopier = BoundedMediaCopier(),
+        control: MediaImportControl = MediaImportControl.NONE,
+        totalBytes: Long? = null,
     ): StoredMediaFile {
         require(maximumBytes > 0L) { "maximumBytes must be positive" }
         val id = UUID.fromString(mediaAssetId).toString()
@@ -42,11 +41,14 @@ class AppPrivateMediaStore(context: Context) {
         var moved = false
 
         try {
+            control.ensureActive()
             val byteCount = outputStreamFactory(temporary).use { output ->
-                val count = copier.copy(input, output, maximumBytes)
+                val count = copier.copy(input, output, maximumBytes, control, totalBytes)
+                control.ensureActive()
                 output.fd.sync()
                 count
             }
+            control.ensureActive()
             Files.move(temporary.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE)
             moved = true
             return StoredMediaFile(id, destination.name, byteCount)
@@ -69,11 +71,6 @@ class AppPrivateMediaStore(context: Context) {
 
     fun delete(fileName: String): Boolean = resolve(fileName).delete()
 
-    /**
-     * Removes the sibling temporary file for a registered final filename.
-     * The final filename is validated first so this operation cannot escape the
-     * app-private media directory.
-     */
     fun deleteTemporaryFor(fileName: String): Boolean {
         resolve(fileName)
         val assetId = fileName.removeSuffix(".media")

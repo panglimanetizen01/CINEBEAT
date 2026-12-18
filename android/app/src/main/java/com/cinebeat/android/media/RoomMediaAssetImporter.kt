@@ -4,6 +4,8 @@ import android.net.Uri
 import androidx.room.withTransaction
 import com.cinebeat.android.data.persistence.CinebeatDatabase
 import com.cinebeat.android.data.persistence.MediaAssetEntity
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 
@@ -24,8 +26,10 @@ class RoomMediaAssetImporter(
         projectAssetId: String,
         uri: Uri,
         maximumBytes: Long,
+        control: MediaImportControl = MediaImportControl.NONE,
     ): MediaAssetEntity {
         require(maximumBytes > 0L) { "maximumBytes must be positive" }
+        control.ensureActive()
         val dao = database.mediaAssetDao()
         if (dao.findProjectAssetLink(projectId, projectAssetId) == null) {
             throw ProjectAssetReferenceNotFoundException(projectId, projectAssetId)
@@ -52,35 +56,53 @@ class RoomMediaAssetImporter(
 
         var committed = false
         try {
-            val imported = documentImporter.import(uri, maximumBytes, mediaAssetId)
-            val decoded = validator.validate(mediaStore.resolve(imported.fileName))
-            var previousAssetId: String? = null
-
-            database.withTransaction {
-                val currentLink = dao.findProjectAssetLink(projectId, projectAssetId)
-                    ?: throw ProjectAssetReferenceNotFoundException(projectId, projectAssetId)
-                previousAssetId = currentLink.mediaAssetId
-
-                val readyRows = dao.markAssetReady(
-                    mediaAssetId = mediaAssetId,
-                    displayName = imported.displayName,
-                    declaredMimeType = imported.declaredMimeType,
-                    detectedMimeType = decoded.mimeType,
-                    sizeBytes = imported.copiedSizeBytes,
-                    durationMs = decoded.durationMs,
-                    sampleRateHz = decoded.sampleRateHz,
-                    channelCount = decoded.channelCount,
-                )
-                check(readyRows == 1) { "Import registry row was not in IMPORTING state" }
-
-                val linkedRows = dao.attachAssetToProjectReference(projectId, projectAssetId, mediaAssetId)
-                check(linkedRows == 1) { "Project asset reference changed during import" }
-
-                previousAssetId?.takeIf { it != mediaAssetId }?.let {
-                    dao.markUnreferencedForCleanup(listOf(it))
-                }
+            control.ensureActive()
+            val imported = when (documentImporter) {
+                is CancellableSelectedMediaDocumentImporter ->
+                    documentImporter.import(uri, maximumBytes, mediaAssetId, control)
+                else -> documentImporter.import(uri, maximumBytes, mediaAssetId).also { control.ensureActive() }
             }
-            committed = true
+            control.ensureActive()
+            control.report(MediaImportProgress(MediaImportStage.VALIDATING, imported.copiedSizeBytes, imported.providerSizeBytes))
+            val decoded = when (validator) {
+                is CancellableAudioMediaValidator -> validator.validate(mediaStore.resolve(imported.fileName), control)
+                else -> validator.validate(mediaStore.resolve(imported.fileName)).also { control.ensureActive() }
+            }
+            control.ensureActive()
+
+            var previousAssetId: String? = null
+            // Once the durable READY/link transaction begins, finish its commit atomically.
+            // Cancellation is honored immediately before this boundary and during copy/decode.
+            withContext(NonCancellable) {
+                database.withTransaction {
+                    control.ensureActive()
+                    val currentLink = dao.findProjectAssetLink(projectId, projectAssetId)
+                        ?: throw ProjectAssetReferenceNotFoundException(projectId, projectAssetId)
+                    previousAssetId = currentLink.mediaAssetId
+
+                    val readyRows = dao.markAssetReady(
+                        mediaAssetId = mediaAssetId,
+                        displayName = imported.displayName,
+                        declaredMimeType = imported.declaredMimeType,
+                        detectedMimeType = decoded.mimeType,
+                        sizeBytes = imported.copiedSizeBytes,
+                        durationMs = decoded.durationMs,
+                        sampleRateHz = decoded.sampleRateHz,
+                        channelCount = decoded.channelCount,
+                    )
+                    check(readyRows == 1) { "Import registry row was not in IMPORTING state" }
+
+                    val linkedRows = dao.attachAssetToProjectReference(projectId, projectAssetId, mediaAssetId)
+                    check(linkedRows == 1) { "Project asset reference changed during import" }
+
+                    previousAssetId?.takeIf { it != mediaAssetId }?.let {
+                        dao.markUnreferencedForCleanup(listOf(it))
+                    }
+                }
+                committed = true
+            }
+
+            control.report(MediaImportProgress(MediaImportStage.COMPLETED, imported.copiedSizeBytes, imported.providerSizeBytes))
             return MediaAssetEntity(
                 mediaAssetId = mediaAssetId,
                 fileName = imported.fileName,
@@ -96,16 +118,18 @@ class RoomMediaAssetImporter(
             )
         } catch (error: Exception) {
             if (!committed) {
-                val fileRemoved = runCatching {
-                    val file: File = mediaStore.resolve(fileName)
-                    !file.exists() || mediaStore.delete(fileName)
-                }.getOrDefault(false)
-                runCatching {
-                    if (fileRemoved) {
-                        val deleted = dao.deleteIfUnreferenced(mediaAssetId)
-                        if (deleted == 0) dao.markCleanupPending(mediaAssetId)
-                    } else {
-                        dao.markCleanupPending(mediaAssetId)
+                withContext(NonCancellable) {
+                    val fileRemoved = runCatching {
+                        val file: File = mediaStore.resolve(fileName)
+                        !file.exists() || mediaStore.delete(fileName)
+                    }.getOrDefault(false)
+                    runCatching {
+                        if (fileRemoved) {
+                            val deleted = dao.deleteIfUnreferenced(mediaAssetId)
+                            if (deleted == 0) dao.markCleanupPending(mediaAssetId)
+                        } else {
+                            dao.markCleanupPending(mediaAssetId)
+                        }
                     }
                 }
             }

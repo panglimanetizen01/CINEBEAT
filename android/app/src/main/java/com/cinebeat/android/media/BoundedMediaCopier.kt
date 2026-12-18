@@ -19,20 +19,31 @@ class BoundedMediaCopier(
     }
 
     @Throws(IOException::class)
-    fun copy(input: InputStream, output: OutputStream, maximumBytes: Long): Long {
+    fun copy(
+        input: InputStream,
+        output: OutputStream,
+        maximumBytes: Long,
+        control: MediaImportControl = MediaImportControl.NONE,
+        totalBytes: Long? = null,
+    ): Long {
         require(maximumBytes > 0L) { "maximumBytes must be positive" }
         val buffer = ByteArray(bufferSizeBytes)
         var copied = 0L
+        control.ensureActive()
+        control.report(MediaImportProgress(MediaImportStage.COPYING, copied, totalBytes))
 
         while (true) {
+            control.ensureActive()
             val read = input.read(buffer)
             if (read < 0) break
             if (read == 0) {
+                control.ensureActive()
                 val singleByte = input.read()
                 if (singleByte < 0) break
                 if (copied == maximumBytes) throw MediaImportLimitExceededException(maximumBytes)
                 output.write(singleByte)
                 copied += 1
+                control.report(MediaImportProgress(MediaImportStage.COPYING, copied, totalBytes))
                 continue
             }
             if (read.toLong() > maximumBytes - copied) {
@@ -40,8 +51,10 @@ class BoundedMediaCopier(
             }
             output.write(buffer, 0, read)
             copied += read.toLong()
+            control.report(MediaImportProgress(MediaImportStage.COPYING, copied, totalBytes))
         }
 
+        control.ensureActive()
         if (copied == 0L) throw EmptyMediaInputException()
         output.flush()
         return copied
