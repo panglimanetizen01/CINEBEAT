@@ -7,7 +7,7 @@ import { parseProjectV1, serializeProjectV1 } from "../desktop/src/project/proje
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const interchangeDir = resolve(root, "build/interchange");
 const desktopFile = resolve(interchangeDir, "desktop-generated-v1.json");
-const androidFile = resolve(interchangeDir, "android-generated-v1.json");
+const androidFile = resolve(root, "android/app/build/interchange/android-generated-v1.json");
 const golden = JSON.parse(await readFile(resolve(root, "tests/fixtures/project-format-v1-golden.json"), "utf8"));
 const expected = parseProjectV1(golden.valid.find((item) => item.id === "full-project").project);
 
