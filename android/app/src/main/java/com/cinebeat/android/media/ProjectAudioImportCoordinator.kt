@@ -49,9 +49,11 @@ class ProjectAudioImportCoordinator(
             audioWasPresent = true,
             updatedAt = clock().toString(),
         )
+        var mediaCommitted = false
         try {
             projects.save(ProjectFormatV1Json.encode(staged))
             val imported = importer.import(projectId, projectAssetId, uri, maximumBytes, control)
+            mediaCommitted = true
             // The Room media link is now committed. Complete the matching portable project
             // metadata write as one non-cancellable finalization step to avoid split-brain state.
             var finalizedProject: ProjectV1? = null
@@ -85,12 +87,17 @@ class ProjectAudioImportCoordinator(
             }
             finalized
         } catch (error: Exception) {
-            try {
-                withContext(NonCancellable) {
-                    restorePreviousAudioReference(projectId, projectAssetId, original)
+            // Before media commit, restore the old project reference. After media commit,
+            // retain the staged ID because the Room link now points to the new asset; rolling
+            // back only the JSON would create a dangling database link.
+            if (!mediaCommitted) {
+                try {
+                    withContext(NonCancellable) {
+                        restorePreviousAudioReference(projectId, projectAssetId, original)
+                    }
+                } catch (rollbackError: Exception) {
+                    error.addSuppressed(rollbackError)
                 }
-            } catch (rollbackError: Exception) {
-                error.addSuppressed(rollbackError)
             }
             throw error
         }
