@@ -688,3 +688,31 @@ A new API 36 instrumentation case, `recoveryRemovesAbandonedPartialImportAfterDa
 - The retry case proves deterministic cleanup retry after a filesystem deletion obstruction is removed. The sync case injects IOException at the sync durability boundary after a complete temporary write. Neither simulates actual ENOSPC/full-filesystem or physical low-storage behavior.
 - LAB-04 remains PARTIAL: actual ENOSPC/full-filesystem and low-storage, abrupt OS process-kill/power-loss recovery, physical SAF/provider/device validation, broader hostile-media corpus, and Desktop media lifecycle remain open (Desktop media import/lifecycle NOT_IMPLEMENTED).
 - Local Gradle remains `NOT_RUN`. This evidence applies only to the exact SHA above. No PR, merge, release, force-push, or default-branch modification.
+
+
+## Master five-phase sequential gate policy (effective 2026-12-18)
+
+The canonical roadmap is `docs/ROADMAP.md`. Development order is strictly Phase 1 Engineering Foundation → Phase 2 Core Engine & Playback → Phase 3 Creative Editing → Phase 4 Visual Effects & Rendering → Phase 5 Stabilization & Release. No phase may start until every mandatory exit criterion in the prior phase is VERIFIED.
+
+### Current phase authorization
+
+- Phase 1: ACTIVE.
+- Phases 2–5: LOCKED.
+- Phase 1 mandatory labs: LAB-01, LAB-02, LAB-03, LAB-04, LAB-06.
+- LAB-04 is PARTIAL. Deterministic injected write/sync/deletion failures and database close/reopen recovery do not prove real ENOSPC/full-disk, abrupt OS process-kill/power-loss, or physical SAF/provider/device behavior. Desktop media lifecycle is NOT_IMPLEMENTED unless subsequent evidence changes this status.
+- Phase 2 must not begin while any Phase 1 lab or exit criterion is incomplete, BLOCKED, NOT_RUN, or IMPLEMENTED_NOT_VERIFIED.
+
+### Evidence and status invariants
+
+- Bind every CI/test result to the exact commit SHA, provider, job, test scope, and artifact/report inspected.
+- GitHub Actions and CircleCI must both be green on the same exact SHA for the Phase 1 gate.
+- CircleCI Android assemble/JVM tests do not replace GitHub Actions API 36 instrumentation.
+- Use NOT_RUN for unexecuted checks; IMPLEMENTED_NOT_VERIFIED for code without completed validation; BLOCKED for external environment constraints with evidence; PARTIAL while required lab scope remains uncovered.
+- Historical successful runs do not validate a newer commit automatically.
+- Run regression tests after each relevant patch. Do not weaken tests, skip failing suites, or relabel failures.
+- Update docs/ROADMAP.md, docs/QUALITY_GATES.md, the affected lab README, tests/labs/manifest.json, artifact contracts, and the Notion CINEBEAT Skill after material changes.
+- No merge, release, force-push, or default-branch change without explicit user authorization.
+
+### Gate decision record
+
+A phase gate may be marked TUNTAS only with a checklist/evidence record showing every required lab and acceptance criterion VERIFIED. A green CI badge alone is insufficient. Any missing real-device, provider, storage-failure, recovery, or manual acceptance evidence keeps the gate closed.
