@@ -3,6 +3,7 @@ package com.cinebeat.android.media
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -17,7 +18,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AndroidMediaAssetImporterTest {
     private val context = InstrumentationRegistry.getInstrumentation().context
-    private val mediaStore = AppPrivateMediaStore(context)
+    private val appContext = ApplicationProvider.getApplicationContext<android.content.Context>()
+    private val mediaStore = AppPrivateMediaStore(appContext)
     private var importedFileName: String? = null
     private var sourceFile: File? = null
     private var grantedUri: Uri? = null
