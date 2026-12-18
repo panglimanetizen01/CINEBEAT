@@ -119,6 +119,7 @@ try {
     "--disable-dev-shm-usage",
     "--no-first-run",
     "--no-default-browser-check",
+    "--remote-allow-origins=*",
     `--remote-debugging-port=${debugPort}`,
     `--user-data-dir=${profileDir}`,
     "about:blank",
@@ -195,8 +196,11 @@ try {
     throw new Error(`Unexpected Desktop IndexedDB import result: ${JSON.stringify(imported)}`);
   }
 
-  const reload = await cdp.call("Page.reload", { ignoreCache: true });
-  await waitFor("Desktop reload", async () => await evaluate(cdp, "document.readyState === 'complete'"));
+  await cdp.call("Page.reload", { ignoreCache: true });
+  await waitFor("Desktop reload", async () => await evaluate(
+    cdp,
+    "document.readyState === 'complete' && performance.getEntriesByType('navigation')[0]?.type === 'reload'",
+  ));
   const restored = await evaluate(cdp, `(async () => {
     const { createDesktopMediaStore } = await import("/src/media/desktop-media-store.js");
     const store = createDesktopMediaStore();
