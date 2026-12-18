@@ -7,7 +7,7 @@ on:
   pull_request:
     branches:
       - main
-  workflow_dispatch:
+  workflow_dispatch
 
 permissions:
   contents: read
@@ -100,6 +100,17 @@ jobs:
           ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
           cd ..
           node tests/project_interchange.mjs verify-android
+      - name: Generate Android dependency SBOM
+        working-directory: android
+        run: ./gradlew --no-daemon cyclonedxBom
+      - name: Upload Android dependency SBOM
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-dependency-sbom-${{ github.sha }}
+          path: android/build/reports/cyclonedx/bom.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: Enable KVM access for Android emulator
         run: |
           if [[ -e /dev/kvm ]]; then
