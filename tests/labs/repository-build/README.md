@@ -61,3 +61,20 @@ Run [#237](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/5012353958
 - scripts/ci/validate_action_pins.py scans all top-level GitHub Actions workflow files and rejects external uses references that are not pinned to a full 40-character lowercase commit SHA. Local repository actions (./...) are excluded.
 - The guard runs in both GitHub Actions and CircleCI Test Lab Catalog jobs. This prevents later workflow edits from silently reintroducing mutable action tags.
 - Exact-HEAD execution verified: GitHub Actions run #50206622937 and CircleCI Test Lab Catalog context both passed on `5395459cd2c533313b9f8c49a7bb9845d729886b`. Static inspection found 19 external action references across both workflows; all 19 use full SHAs.
+
+
+## CircleCI executor image review and exception register — 2026-12-18
+
+### Android machine executor exception
+
+`.circleci/config.yml` uses the CircleCI-managed machine executor image `android:default` with resource class `medium`. This is not a Docker image reference: Docker digest pinning does not apply to this executor image. CircleCI documents `default` as the stable Gen1 Android machine-image tag and updates it quarterly; `current` is the Gen2 stable tag. Keep Gen1 `android:default` as a reviewed exception for now because changing generations/resource classes would change the CI environment and is not justified by a compatibility assessment. Mitigations: record this exception, retain explicit Java/SDK checks, install the compile SDK explicitly, and review the CircleCI Android image release notes quarterly and on security advisories. Do not switch to Gen2 as a supply-chain-only change.
+
+### Docker executor image digest status
+
+Docker executor references remain `cimg/python:3.12`, `cimg/node:22.12.0`, and `cimg/base:current`. CircleCI supports digest references for Docker executors. However, exact full digests for the exact currently configured image tags were not verified from the CircleCI job's `Spin up environment` logs in this session. Public Docker Hub listings show newer/different image versions and do not prove which image digest the existing jobs actually pulled. Do not substitute a digest for another tag/version or infer an index digest from a short manifest prefix. Pin each Docker image only after capturing and verifying its full digest from the corresponding CircleCI job log, then validate all affected jobs.
+
+### CI evidence boundary
+
+The pipeline on documentation commit `74393f4b6337f16fd10f506fbb1694af86f6e588` reports CircleCI SUCCESS for publishing-contract, test-lab-catalog, native-audio, and desktop; CircleCI Android reports FAILURE at [job dd51f75c](https://app.circleci.com/workflow/e1338ba6-8207-4834-ba07-cb277e54fb82/job/dd51f75c-1bdf-4d72-bcb9-cbc5450f5023). The CircleCI UI/log endpoint is not accessible through the connected tools in this session, so the failing command and root cause are NOT_VERIFIED. GitHub Actions run #50210790005 had four jobs SUCCESS and Android still IN_PROGRESS at the last observation. Do not attribute this CircleCI failure to Android source code without the first failing log command.
+
+References: [CircleCI Android image update policy](https://circleci.com/docs/guides/execute/android-images-support-policy/); [CircleCI Docker executor image/digest guidance](https://circleci.com/docs/guides/server/execute/using-docker/); [CircleCI configuration reference](https://circleci.com/docs/reference/configuration-reference/).
