@@ -41,3 +41,7 @@ This laboratory covers contracts, schemas and project-format compatibility for C
 ## Promotion criteria
 
 Run `cd desktop && npm test` for Desktop golden tests and `cd android && ./gradlew --no-daemon :app:testDebugUnitTest` for Android golden tests. Both suites consume `tests/fixtures/project-format-v1-golden.json`. Promote only after both CI providers pass these suites on the same commit and the Android/Desktop interchange boundary is validated. Keep mock/simulator results separate from real device/provider integration.
+
+## Phase 1 gate status — VERIFIED
+
+Verified on commit `95437b49cd523ee8a825b568a9ce534916e7149d`: Project Format v1 golden fixtures, serialization/deserialization, and Android/Desktop interchange passed in GitHub Actions and CircleCI on the same SHA. The broader LAB-02 status remains `partial` for future legacy-format policy and physical-device file-handoff coverage; those are outside the Phase 1 v1 contract/interchange acceptance.

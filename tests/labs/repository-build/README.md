@@ -159,3 +159,9 @@ Latest observed HEAD `216370c3510cb08f65e939d838262e76db4c71a6`: GitHub Actions 
 - Therefore aligning command-line tools to build `15859902` / version 22.0 is not sufficient to clear the blocker. It remains a diagnostic parity control, not a root-cause fix. Do not add further speculative Android changes; inspect the first failing CircleCI step before another patch.
 - CircleCI job logs remain inaccessible through the current connectors; no CircleCI API token or dedicated connector is available. Android root cause remains BLOCKED / NOT_VERIFIED. Project Interchange Verify is withheld by the Android dependency.
 - Current Android/Gradle build remains passing on GitHub Actions exact commits previously recorded; CircleCI uses a different managed machine executor and SDK provisioning path. The Android SDK 37.2 declaration itself is consistent with compileSdk release(37), minorApiLevel 2.
+
+## Phase 1 gate status — VERIFIED
+
+Verified on commit `95437b49cd523ee8a825b568a9ce534916e7149d`: GitHub Actions #436 5/5 and CircleCI 6/6 on the same SHA. Android debug build, Desktop production build, native DSP, publishing contract, project interchange, and Android/Desktop SBOM generation passed. The inspected SBOMs were CycloneDX 1.6 (272 Android components) and CycloneDX 1.5 (27 Desktop components), with no missing component versions.
+
+The overall LAB-01 status remains `partial` for broader supply-chain hardening (repository-wide SBOM/provenance attestation and CircleCI image digest pinning). These are tracked as Phase 5 security/release work, not Phase 1 blockers. The documentation-only commit currently being prepared must receive its own exact-SHA CI evidence before the Phase 1 master gate can pass.

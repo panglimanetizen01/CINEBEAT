@@ -36,7 +36,7 @@ The MIME type and size are provider-supplied metadata. They are not proof of the
 ## Known gaps
 
 - Initial SAF audio picker UI is wired from the active-project panel through `ProjectAudioImportCoordinator`; exact-commit CI and manual document-provider/device validation remain pending.
-- Room v2 media registry, project-scoped links, `RoomMediaAssetImporter`, and `ProjectAudioImportCoordinator` are implemented in source. The coordinator stages an opaque project audio reference, invokes the importer, persists decoded metadata, and restores the previous audio reference after a failed import when the staged reference is still current. Import orchestration creates an `IMPORTING` row before copying, runs a bounded platform-decoder probe, then atomically marks the asset `READY` and attaches it to the project reference.
+- Room v2 media registry, project-scoped links, `RoomMediaAssetImporter`, and `ProjectAudioImportCoordinator` are implemented in source. The importer creates an `IMPORTING` row, copies and validates the media, then marks it `READY` but unlinked. The coordinator uses `RoomProjectRepository.replaceAudioIfUnchanged` to compare the original audio snapshot and atomically persist the latest project document plus the media link. Concurrent unrelated project edits are preserved; a concurrent audio replacement aborts and cleans up the new unlinked asset.
 - `CinebeatApplication` now invokes `MediaAssetRecovery` on an IO application scope at process startup; failures are logged without crashing startup, and pending rows remain retryable.
 - `AndroidAudioDecoderValidator` now drains the selected track through output EOS with a five-minute wall-clock deadline and requires input EOS plus decoded payload. Instrumentation source now generates a short AAC/M4A fixture with Android MediaCodec/MediaMuxer and covers successful decode-through-EOS, truncated-container rejection, and injected decoder-deadline failure. These new tests are committed; execution on this exact commit remains pending. Malformed/hostile media corpus, low-storage/process-death recovery, and physical-device/provider coverage remain open.
 - Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED.
@@ -66,7 +66,7 @@ Run [#242](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/5012608435
 
 ## SAF audio picker implementation checkpoint
 
-The Android project panel now exposes an Open Document picker filtered to `audio/*`. The URI is passed transiently to the existing Android importer and is not persisted. `ProjectAudioImportCoordinator` creates the project-scoped audio reference before import, then persists the decoder's duration/sample-rate/channel metadata after the Room importer commits the READY asset and project link. Failed imports restore the previous audio reference and rely on the existing importer rollback for partial files/rows. Blocking provider reads, file copying, and decoder probing execute on `Dispatchers.IO`. Automated coordinator instrumentation tests cover successful metadata/link creation, decoder-failure rollback, and cancellation during copy/decoder validation. Visible progress/cancellation is implemented and now has exact-HEAD CI evidence; manual provider/device validation, real low-storage/process-kill recovery, and broader hostile-media coverage remain open. LAB-04 remains `partial`.
+The Android project panel now exposes an Open Document picker filtered to `audio/*`. The URI is passed transiently to the existing Android importer and is not persisted. `ProjectAudioImportCoordinator` creates the project-scoped reference identity, imports a READY-but-unlinked media record, then finalizes the project document and media link together through a compare-and-swap Room transaction. Failed imports leave the previous audio reference unchanged and clean up the unlinked media record. Blocking provider reads, file copying, and decoder probing execute on `Dispatchers.IO`. Automated coordinator instrumentation tests cover successful metadata/link creation, decoder-failure rollback, and cancellation during copy/decoder validation. Visible progress/cancellation is implemented and now has exact-HEAD CI evidence; manual provider/device validation, real low-storage/process-kill recovery, and broader hostile-media coverage remain open. LAB-04 remains `partial`.
 
 
 ## JUnit instrumentation harness correction — 2026-12-18
@@ -304,3 +304,24 @@ Remaining mandatory validation:
 - [ ] Desktop media lifecycle implementation and tests, or an explicitly approved and documented product/platform boundary.
 
 Until every applicable item is verified and the LAB-04 lab owner records the evidence, LAB-04 remains PARTIAL and Phase 2 remains LOCKED.
+
+## Phase 1 gate status — PARTIAL
+
+Current source commit `342e7dd26700478d05b55df7d82f2dee4fd165c5` broadens emulator detection for the real filesystem ENOSPC test. GitHub Actions #436 on the preceding commit `95437b49cd523ee8a825b568a9ce534916e7149d` passed 42/42 JVM tests and 50 instrumentation tests with zero failures/errors, but the filesystem ENOSPC case was skipped due the old emulator guard. The new guard is IMPLEMENTED_NOT_VERIFIED pending run #437; the skip is not a pass.
+
+The current importer/finalizer invariant is:
+1. Create `IMPORTING` registry row.
+2. Bounded private copy and full-track decoder validation.
+3. Mark media `READY` but unlinked.
+4. In one compare-and-swap Room transaction, write the latest canonical project document and attach the media link.
+5. If the original audio snapshot changed or the project disappeared, abort and clean up the unlinked asset.
+6. Startup recovery removes READY-but-unlinked assets from a prior process, subject to the process-start cutoff.
+
+Remaining Phase 1 blockers:
+- [ ] Real filesystem ENOSPC test executes on the bounded 2 GiB API 36 emulator with zero skips and proves temporary/final cleanup.
+- [ ] Abrupt OS process-kill recovery; database close/reopen simulation is not equivalent.
+- [ ] Physical Android SAF/provider/device import validation.
+- [ ] Expanded malformed/hostile-media decoder corpus and failure cleanup.
+- [ ] Confirm platform-specific Desktop media lifecycle boundary before closing the architecture gate.
+
+The `/dev/full` attempt was rejected by Android SELinux and was removed; no permission weakening was introduced. LAB-04 remains `partial`.
