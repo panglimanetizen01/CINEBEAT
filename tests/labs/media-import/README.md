@@ -410,9 +410,9 @@ Phase 1 remains ACTIVE / BLOCKED; LAB-04 remains PARTIAL. Remaining blockers: (1
 Phase 1 remains ACTIVE / BLOCKED; LAB-04 remains PARTIAL. The remaining mandatory blockers are physical Android SAF/provider/device validation and broader adversarial cross-format fuzzing plus cleanup/resource-boundary coverage. Desktop media import/decoding is not part of the currently implemented Desktop companion scope described by the architecture; do not silently treat the current file-picker shell as a completed media lifecycle or start Phase 2. Phases 2–5 remain LOCKED.
 
 
-## Desktop media lifecycle — gate clarification
+## Historical Desktop media lifecycle gap — superseded
 
-The Desktop product boundary is described as a companion for project review and editing where browser capabilities permit. The current Desktop shell only selects a local audio file; it does not import, decode, or persist that media. This architecture description is not an approval to defer the Desktop media lifecycle. For Phase 1 LAB-04, the requirement remains open until the lifecycle is implemented and tested, or the user explicitly approves a documented platform boundary.
+The following implementation section supersedes the original file-picker-only gap. Desktop media lifecycle implementation is now present in source and its Chromium runtime smoke has passed on exact HEAD `5a771bfbac9903ef367136578eef51424e2d9ac1` (GitHub Actions run [#478](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50343887839), Desktop job SUCCESS). Firefox/Safari codec parity and storage quota/eviction behavior remain NOT_RUN; physical Android SAF/provider/device validation remains a separate blocker.
 
 
 ## Desktop project/media lifecycle implementation
@@ -446,8 +446,19 @@ The tests cover: normal document metadata and byte-for-byte copy into app-privat
 The Desktop project store now has explicit tests for multiple independently addressable projects and rejection of blank or overlong project names. The UI clears prior-project media state when creating a new project, supports selecting saved projects, and restores the latest updated project on reload. The source commit containing these two additional tests is `f6ff4584c9aa9dbc1aaa709d0c85f99f5e75f26d`; exact-HEAD CI remains pending.
 
 
-## Chromium browser integration — IMPLEMENTED, exact-HEAD CI pending
+## Chromium browser integration — VERIFIED on exact HEAD
 
-The Desktop CI job now runs `tests/desktop_browser_smoke_test.mjs` after the Node unit suite. It launches headless Chromium against the Vite development server, constructs a valid PCM WAV in the browser, and exercises the actual Web Audio decoder plus native IndexedDB implementation. The smoke test creates a project, imports and persists a Blob, replaces the audio and verifies old-asset cleanup, reloads the browser page, then verifies the project and replacement Blob remain readable. No IndexedDB test double is used in this browser smoke test.
+The Desktop CI job runs `tests/desktop_browser_smoke_test.mjs` after the Node unit suite. On exact HEAD `5a771bfbac9903ef367136578eef51424e2d9ac1`, GitHub Actions run [#478](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50343887839) reports the Desktop job SUCCESS, including the Chromium smoke step. It launches headless Chromium against Vite, constructs a valid PCM WAV in the browser, and exercises the actual Web Audio decoder plus native IndexedDB implementation. The smoke test creates a project, imports and persists a Blob, replaces the audio and verifies old-asset cleanup, reloads the browser page, then verifies the project and replacement Blob remain readable. No IndexedDB test double is used.
 
-This establishes a Chromium runtime smoke only. It does not yet establish Firefox/Safari codec parity, browser storage quota/eviction behavior, or physical Android SAF compatibility. Exact-HEAD CI is pending.
+Verified scope is Chromium only. Firefox/Safari codec parity and browser storage quota/eviction behavior are NOT_RUN. This result does not replace physical Android SAF/provider/device validation. Android emulator instrumentation on this same commit is still IN_PROGRESS at the latest observation; do not promote the complete LAB-04 or Phase 1 gate based on the Desktop result.
+
+
+## Exact-HEAD Desktop media lifecycle verification — 2026-12-18
+
+- Exact branch HEAD: `5a771bfbac9903ef367136578eef51424e2d9ac1` (`work/cinebeat-foundation`).
+- GitHub Actions run [#478](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50343887839): Desktop typecheck, media-store Node tests, Chromium IndexedDB/Web Audio smoke, and production build all completed SUCCESS.
+- The Chromium smoke uses a real browser runtime, real Web Audio decoding, and native IndexedDB; it verifies project creation, media Blob persistence, replacement cleanup, page reload, and media retrieval.
+- CircleCI status contexts report 6/6 SUCCESS on the same SHA. CircleCI job logs were not independently inspected.
+- GitHub Actions Android build/unit/interchange completed; API 36 Room/media instrumentation remains IN_PROGRESS at latest poll. Its JUnit artifact is not yet available for inspection.
+- Physical Android SAF/provider/device validation remains open. Firefox/Safari codec parity and browser storage quota/eviction are NOT_RUN. Expanded Android mutation corpus and SAF DocumentsProvider tests must be checked in the exact-HEAD JUnit report before being called VERIFIED.
+- LAB-04 remains PARTIAL; Phase 1 remains ACTIVE/BLOCKED; Phases 2–5 remain LOCKED.
