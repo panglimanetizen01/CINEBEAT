@@ -39,9 +39,15 @@ class RoomProjectRepository(
         if (current.audio != expectedAudio || current.audioWasPresent != expectedAudioWasPresent) {
             throw ProjectAudioReferenceConflictException(projectId)
         }
+        val replacementAssetId = requireNotNull(replacementAudio.assetId) {
+            "Replacement audio must have a project asset reference"
+        }
+        require(replacementAssetId.isNotBlank()) {
+            "Replacement audio asset reference must not be blank"
+        }
         saveInTransaction(
             current.copy(audio = replacementAudio, audioWasPresent = true, updatedAt = updatedAt),
-            mapOf(replacementAudio.assetId to mediaAssetId),
+            mapOf(replacementAssetId to mediaAssetId),
         )
     }
 
