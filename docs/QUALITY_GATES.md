@@ -236,3 +236,10 @@ Target documentation checkpoint: `328f6e6f58c64a432ee4088cac415cb7f08c5123`.
 - Gradle dependency locking is a separate reproducibility control; it should be enabled for the relevant resolvable configurations and lockfiles generated from actual resolution. Do not hand-author lockfiles or confuse locking with dependency checksum verification.
 
 References: [CycloneDX Gradle plugin](https://github.com/CycloneDX/cyclonedx-gradle-plugin), [Gradle dependency locking](https://docs.gradle.org/current/userguide/dependency_locking.html), [Android Gradle Plugin compatibility table](https://developer.android.com/build/releases/about-agp).
+
+## CI status snapshot — commit 53409ec047cb47a21ee57e809f079b49e40ff330 — 2026-12-18
+
+- GitHub Actions run [#50215450055](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50215450055): Test Lab Catalog, Native DSP, Publishing Contract, and Desktop completed SUCCESS (4/4). Android remained IN_PROGRESS at `gradle/actions/setup-gradle`; no failed step was reported. KVM and Room instrumentation had not started. The live job-log endpoint returned `BlobNotFound`; detailed output is unavailable, so the delay cause is NOT_VERIFIED.
+- CircleCI statuses at the same commit: publishing-contract, test-lab-catalog, desktop, and native-audio SUCCESS (4/4); Android PENDING. No CircleCI Android command output was available. The previous checkpoint's Android failure cannot be assumed to repeat.
+- No source or CI configuration changes were made. Local build/test remains NOT_RUN.
+
