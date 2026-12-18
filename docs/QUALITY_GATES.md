@@ -330,3 +330,13 @@ Observed branch: `work/cinebeat-foundation`. Exact HEAD at observation: `d1efaf5
 - Workflow comparison: CircleCI installs SDK via `sdkmanager --verbose --install "platforms;android-37.2" "platform-tools"` after a machine-image SDK diagnostic; GitHub Actions uses `android-actions/setup-android` to provision the same platform/tools. This is a configuration difference worth checking against the first failed CircleCI step, not proof of cause.
 - No source or CI patch is justified without CircleCI step-level evidence. No application source or workflow change made. Local build/test NOT_RUN. No merge/release; `main` untouched.
 - Next: obtain the CircleCI Android job's first failed step and compare SDK installation/runtime diagnostics against the passing GitHub Actions path. Keep the CircleCI root cause BLOCKED / NOT_VERIFIED until logs are available.
+
+
+## Gradle Wrapper JAR upstream identity verification — 2026-12-18
+
+- Repository file: `android/gradle/wrapper/gradle-wrapper.jar`, branch `work/cinebeat-foundation`, observed at source HEAD `ef8847a9a8824d40ae4930662a920deff9fb7f76`.
+- Retrieved the repository JAR and the upstream Gradle repository file `gradle/wrapper/gradle-wrapper.jar` at the exact `v9.6.0` tag using base64 content. The byte strings are identical.
+- Both Git blob IDs are identical: `b1b8ef56b44f16b14dc800fa8103a6d89abb526f`. Upstream reference: https://github.com/gradle/gradle/blob/v9.6.0/gradle/wrapper/gradle-wrapper.jar
+- This independently establishes byte-for-byte identity with the official Gradle v9.6.0 source tag. The manifest's previously recorded SHA-256 `497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7` remains the checksum evidence; this comparison does not replace checksum enforcement at runtime.
+- No wrapper binary or build configuration was changed. No local Gradle execution was performed; runtime validation remains based on prior CI evidence, not this source comparison.
+- LAB-01 supply-chain status remains PARTIAL: exact CircleCI Docker image digests, Android/Gradle SBOM, reproducibility/provenance coverage, and accessible CircleCI Android failure logs remain open.
