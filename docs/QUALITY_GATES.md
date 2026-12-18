@@ -395,3 +395,12 @@ Latest observed documentation HEAD `216370c3510cb08f65e939d838262e76db4c71a6`: G
 
 
 See [Supply-Chain Controls](SUPPLY_CHAIN.md) for the current digest-pinning, clean-room reproducibility, provenance/attestation, and advisory-exception acceptance criteria. These controls are policy requirements, not claims of completed validation.
+
+
+## CI result correction and Android SDK baseline — 2026-12-18
+
+- The earlier snapshot stating GitHub Actions #352 was IN_PROGRESS is superseded by its final result: run [#352](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50238410337) completed SUCCESS, 5/5 jobs, on exact SHA `e2e1add556a4eec9b78bf49e141dd9b18b1592fc`. Android assemble/JVM tests/interchange, Android SBOM generation/upload, KVM setup, Room instrumentation, and test-report upload all completed successfully.
+- CircleCI on the same exact SHA remained Android FAILURE at job [37b2c0d6](https://app.circleci.com/workflow/2c28a0f3-83a5-4693-a92a-8d5001516b3e/job/37b2c0d6-1b12-4be3-af44-f2a7a5b9d9df); four other CircleCI contexts SUCCESS. The first failing CircleCI step and root cause remain NOT_VERIFIED because authenticated job logs are not accessible.
+- GitHub Actions Android log for #352 shows `android-actions/setup-android` detected preinstalled `cmdline-tools;20.0` as the wrong version, downloaded build `15859902` (Command-line Tools 22.0), then installed `platform-tools` and `platforms;android-37.2`. Build, JVM tests, interchange, SBOM, and Room instrumentation succeeded afterward. This is a concrete comparison point for CircleCI's `android:default` machine environment, not proof of CircleCI root cause.
+- Current documentation/policy commit `11e9495abd6344fd193ece6da903c208787eafe9`: GitHub Actions run #354 is IN_PROGRESS (four jobs SUCCESS; Android build/test job active). CircleCI workflow [5dabae00](https://app.circleci.com/workflow/5dabae00-bf00-4e90-9a6a-e234cf0595d3): Publishing Contract, Test Lab Catalog, Desktop, Native Audio SUCCESS; Android PENDING at latest poll. Do not report the current HEAD as fully green.
+- No SDK or CircleCI config change is justified without the CircleCI first-failure output. Local build/test NOT_RUN (container checkout attempt failed because GitHub DNS resolution is unavailable in the execution container). The GitHub Actions job is the executed validation evidence.

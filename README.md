@@ -157,3 +157,8 @@ GitHub Actions run [#352](https://github.com/panglimanetizen01/CINEBEAT/actions/
 
 
 Supply-chain status and evidence requirements are maintained in [Supply-Chain Controls](docs/SUPPLY_CHAIN.md). Clean-room reproducibility, release provenance attestations, and formal advisory-exception automation are not yet verified.
+
+
+## CI status correction — 2026-12-18
+
+GitHub Actions #352 completed SUCCESS (5/5) on exact SHA `e2e1add556a4eec9b78bf49e141dd9b18b1592fc`. CircleCI Android remained FAILURE on that same SHA. GitHub Actions Android logs show its setup action replaced preinstalled Command-line Tools 20.0 with 22.0 before installing SDK 37.2 and successfully completing all Android checks. This is a comparison lead only; CircleCI first-failure logs are still required to prove the root cause. Current HEAD `11e9495abd6344fd193ece6da903c208787eafe9` has GitHub Actions #354 IN_PROGRESS and CircleCI Android PENDING at latest observation. See [Quality Gates](docs/QUALITY_GATES.md).

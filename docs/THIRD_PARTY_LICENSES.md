@@ -25,8 +25,3 @@ Do not commit Whisper model weights, user media, generated renders, signing mate
 
 - FFmpeg legal considerations: https://www.ffmpeg.org/legal.html
 - whisper.cpp: https://github.com/ggml-org/whisper.cpp
-
-
-## Supply-chain verification
-
-Image identity, SBOM scope, clean-room reproducibility, provenance attestations, and temporary advisory exception requirements are defined in [Supply-Chain Controls](SUPPLY_CHAIN.md). Do not treat license review or an SBOM alone as build provenance.
