@@ -106,4 +106,50 @@ class BoundedMediaCopierTest {
             BoundedMediaCopier().copy(failingInput, ByteArrayOutputStream(), 10)
         }
     }
+
+    @Test
+    fun handlesInputStreamReturningZeroFromBulkRead() {
+        val bytes = byteArrayOf(3, 1, 4, 1, 5)
+        val input = object : ByteArrayInputStream(bytes) {
+            private var returnZero = true
+
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                if (returnZero) {
+                    returnZero = false
+                    return 0
+                }
+                return super.read(buffer, offset, length)
+            }
+        }
+        val output = ByteArrayOutputStream()
+
+        val copied = BoundedMediaCopier(bufferSizeBytes = 4)
+            .copy(input, output, maximumBytes = bytes.size.toLong())
+
+        assertEquals(bytes.size.toLong(), copied)
+        assertArrayEquals(bytes, output.toByteArray())
+    }
+
+    @Test
+    fun enforcesMaximumWhenBulkReadReturnsZero() {
+        val input = object : ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)) {
+            private var returnZero = true
+
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                if (returnZero) {
+                    returnZero = false
+                    return 0
+                }
+                return super.read(buffer, offset, length)
+            }
+        }
+        val output = ByteArrayOutputStream()
+
+        assertThrows(MediaImportLimitExceededException::class.java) {
+            BoundedMediaCopier(bufferSizeBytes = 4)
+                .copy(input, output, maximumBytes = 3L)
+        }
+        assertEquals(3, output.size())
+        assertArrayEquals(byteArrayOf(1, 2, 3), output.toByteArray())
+    }
 }
