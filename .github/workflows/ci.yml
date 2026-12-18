@@ -62,9 +62,12 @@ jobs:
       - name: Audit Desktop dependencies
         working-directory: desktop
         run: npm audit --audit-level=high
-      - name: Test publishing preflight engine
+      - name: Test publishing preflight engine and Desktop media store
         working-directory: desktop
         run: npm test
+      - name: Verify Chromium IndexedDB and decoded audio persistence
+        working-directory: desktop
+        run: npm run test:browser
       - name: Build
         working-directory: desktop
         run: npm run build
