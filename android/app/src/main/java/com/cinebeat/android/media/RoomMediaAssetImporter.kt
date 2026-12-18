@@ -70,6 +70,7 @@ class RoomMediaAssetImporter(
             }
             control.ensureActive()
 
+            control.report(MediaImportProgress(MediaImportStage.COMMITTING, imported.copiedSizeBytes, imported.providerSizeBytes))
             var previousAssetId: String? = null
             // Once the durable READY/link transaction begins, finish its commit atomically.
             // Cancellation is honored immediately before this boundary and during copy/decode.

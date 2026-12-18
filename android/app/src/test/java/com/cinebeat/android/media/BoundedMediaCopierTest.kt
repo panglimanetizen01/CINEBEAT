@@ -7,6 +7,7 @@ import java.util.concurrent.CancellationException
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BoundedMediaCopierTest {
@@ -56,7 +57,7 @@ class BoundedMediaCopierTest {
             input = ByteArrayInputStream(ByteArray(9)),
             output = ByteArrayOutputStream(),
             maximumBytes = 16,
-            control = MediaImportControl(onProgress = progress::add),
+            control = MediaImportControl(onProgress = { progress.add(it) }),
             totalBytes = null,
         )
 
@@ -67,11 +68,11 @@ class BoundedMediaCopierTest {
 
     @Test
     fun cancellationStopsAtChunkBoundaryAndPreservesOnlyWrittenPrefix() {
-        var cancelled = false
+        val cancellation = MediaImportCancellation()
         val output = ByteArrayOutputStream()
         val control = MediaImportControl(
-            isCancelled = { cancelled },
-            onProgress = { progress -> if (progress.bytesCopied >= 4L) cancelled = true },
+            isCancelled = { cancellation.isCancelled },
+            onProgress = { progress -> if (progress.bytesCopied >= 4L) cancellation.cancel() },
         )
 
         assertThrows(CancellationException::class.java) {

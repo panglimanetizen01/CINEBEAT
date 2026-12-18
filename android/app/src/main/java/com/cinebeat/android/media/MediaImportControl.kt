@@ -7,6 +7,7 @@ enum class MediaImportStage {
     PREPARING,
     COPYING,
     VALIDATING,
+    COMMITTING,
     COMPLETED,
 }
 
