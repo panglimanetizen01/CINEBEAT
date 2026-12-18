@@ -39,6 +39,7 @@ import com.cinebeat.android.data.persistence.RoomProjectRepository
 import com.cinebeat.android.media.AndroidMediaAssetImporter
 import com.cinebeat.android.media.AppPrivateMediaStore
 import com.cinebeat.android.media.ProjectAudioImportCoordinator
+import com.cinebeat.android.media.MediaImportProgress
 import com.cinebeat.android.media.RoomMediaAssetImporter
 import com.cinebeat.android.project.ProjectLifecycle
 import com.cinebeat.android.project.ProjectV1
@@ -53,6 +54,7 @@ import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -190,6 +192,8 @@ private fun ProjectLifecyclePanel(
     var renameProjectName by remember { mutableStateOf("") }
     var isBusy by remember { mutableStateOf(false) }
     var isLoaded by remember { mutableStateOf(false) }
+    var activeImportJob by remember { mutableStateOf<Job?>(null) }
+    var importProgress by remember { mutableStateOf<MediaImportProgress?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
@@ -237,15 +241,33 @@ private fun ProjectLifecyclePanel(
         val targetProjectId = pendingImportProjectId
         pendingImportProjectId = null
         if (uri != null && targetProjectId != null) {
-            launchAction {
-                withContext(Dispatchers.IO) {
-                    audioImportCoordinator.importAudio(
-                        projectId = targetProjectId,
-                        uri = uri,
-                        maximumBytes = Long.MAX_VALUE,
-                    )
+            val job = scope.launch {
+                isBusy = true
+                errorMessage = null
+                importProgress = MediaImportProgress(com.cinebeat.android.media.MediaImportStage.PREPARING)
+                try {
+                    withContext(Dispatchers.IO) {
+                        audioImportCoordinator.importAudio(
+                            projectId = targetProjectId,
+                            uri = uri,
+                            maximumBytes = Long.MAX_VALUE,
+                            onProgress = { progress ->
+                                scope.launch(Dispatchers.Main.immediate) { importProgress = progress }
+                            },
+                        )
+                    }
+                    reloadProjects()
+                } catch (cancelled: CancellationException) {
+                    errorMessage = "Audio import cancelled."
+                } catch (error: Exception) {
+                    errorMessage = error.message ?: "Audio import failed."
+                } finally {
+                    isBusy = false
+                    activeImportJob = null
+                    importProgress = null
                 }
             }
+            activeImportJob = job
         }
     }
 
@@ -313,6 +335,25 @@ private fun ProjectLifecyclePanel(
                         enabled = !isBusy && pendingImportProjectId == null,
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Import audio") }
+                    importProgress?.let { progress ->
+                        val copied = progress.bytesCopied
+                        val total = progress.totalBytes
+                        val detail = if (total != null && total > 0L) {
+                            "$copied / $total bytes (${progress.percent}%)"
+                        } else {
+                            "$copied bytes copied"
+                        }
+                        Text(
+                            "Import ${progress.stage.name.lowercase()}: $detail",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (activeImportJob?.isActive == true) {
+                        TextButton(onClick = { activeImportJob?.cancel() }) {
+                            Text("Cancel import")
+                        }
+                    }
                     Text(
                         active.audio?.displayName?.let { "Project audio: $it" } ?: "No audio imported yet.",
                         style = MaterialTheme.typography.bodySmall,

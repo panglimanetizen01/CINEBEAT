@@ -3,6 +3,7 @@ package com.cinebeat.android.media
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.util.concurrent.CancellationException
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -46,6 +47,43 @@ class BoundedMediaCopierTest {
                 maximumBytes = 10,
             )
         }
+    }
+
+    @Test
+    fun reportsActualCopiedBytesWhenProviderSizeIsUnknown() {
+        val progress = mutableListOf<MediaImportProgress>()
+        val copied = BoundedMediaCopier(bufferSizeBytes = 4).copy(
+            input = ByteArrayInputStream(ByteArray(9)),
+            output = ByteArrayOutputStream(),
+            maximumBytes = 16,
+            control = MediaImportControl(onProgress = progress::add),
+            totalBytes = null,
+        )
+
+        assertEquals(9L, copied)
+        assertEquals(listOf(0L, 4L, 8L, 9L), progress.map { it.bytesCopied })
+        assertTrue(progress.all { it.totalBytes == null && it.percent == null })
+    }
+
+    @Test
+    fun cancellationStopsAtChunkBoundaryAndPreservesOnlyWrittenPrefix() {
+        var cancelled = false
+        val output = ByteArrayOutputStream()
+        val control = MediaImportControl(
+            isCancelled = { cancelled },
+            onProgress = { progress -> if (progress.bytesCopied >= 4L) cancelled = true },
+        )
+
+        assertThrows(CancellationException::class.java) {
+            BoundedMediaCopier(bufferSizeBytes = 4).copy(
+                input = ByteArrayInputStream(ByteArray(12)),
+                output = output,
+                maximumBytes = 16,
+                control = control,
+            )
+        }
+
+        assertEquals(4, output.size())
     }
 
     @Test

@@ -43,7 +43,8 @@ class MediaImportControl(
     }
 
     fun report(progress: MediaImportProgress) {
-        onProgress(progress)
+        // Observers are presentation-only and must never change import correctness.
+        runCatching { onProgress(progress) }
     }
 
     companion object {

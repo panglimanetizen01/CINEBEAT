@@ -11,6 +11,9 @@ import com.cinebeat.android.data.persistence.RoomProjectRepository
 import com.cinebeat.android.project.ProjectAudioV1
 import com.cinebeat.android.project.ProjectFormatV1Json
 import com.cinebeat.android.project.ProjectV1
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -144,6 +147,140 @@ class ProjectAudioImportCoordinatorTest {
         assertNull(database.mediaAssetDao().findProjectAssetLink("rollback-project", "replacement-audio-reference"))
         assertTrue(database.mediaAssetDao().listAssets().isEmpty())
         assertFalse(mediaStore.resolve(partialFileName!!).exists())
+    }
+
+
+    @Test
+    fun cancellationDuringCopyRollsBackProjectReferenceAndRemovesPartialAsset() = runBlocking {
+        val original = project("cancel-copy-project").copy(
+            audio = ProjectAudioV1(assetId = "previous-audio", displayName = "previous.mp3"),
+            audioWasPresent = true,
+        )
+        projects.save(ProjectFormatV1Json.encode(original))
+        val directory = java.io.File(
+            ApplicationProvider.getApplicationContext<Context>().filesDir,
+            AppPrivateMediaStore.MEDIA_DIRECTORY_NAME,
+        )
+        val before = directory.list()?.toSet().orEmpty()
+        val importer = RoomMediaAssetImporter(
+            documentImporter = object : CancellableSelectedMediaDocumentImporter {
+                override fun import(uri: Uri, maximumBytes: Long, mediaAssetId: String): ImportedMediaFile =
+                    import(uri, maximumBytes, mediaAssetId, MediaImportControl.NONE)
+
+                override fun import(
+                    uri: Uri,
+                    maximumBytes: Long,
+                    mediaAssetId: String,
+                    control: MediaImportControl,
+                ): ImportedMediaFile {
+                    val stored = mediaStore.copy(
+                        input = ByteArrayInputStream(ByteArray(12) { it.toByte() }),
+                        maximumBytes = maximumBytes,
+                        mediaAssetId = mediaAssetId,
+                        control = control,
+                    )
+                    return ImportedMediaFile(
+                        mediaAssetId = mediaAssetId,
+                        fileName = stored.fileName,
+                        displayName = "cancelled.mp3",
+                        declaredMimeType = "audio/mpeg",
+                        providerSizeBytes = null,
+                        copiedSizeBytes = stored.sizeBytes,
+                    )
+                }
+            },
+            database = database,
+            mediaStore = mediaStore,
+            validator = AudioMediaValidator { DecodedAudioMetadata("audio/mpeg", 1000L, 48000, 2) },
+        )
+        val coordinator = ProjectAudioImportCoordinator(
+            projects = projects,
+            importer = importer,
+            referenceIdGenerator = { "cancelled-copy-reference" },
+        )
+        lateinit var importJob: Job
+        importJob = launch(start = CoroutineStart.LAZY) {
+            coordinator.importAudio(
+                projectId = "cancel-copy-project",
+                uri = Uri.parse("content://test.provider/document/cancel-copy"),
+                maximumBytes = Long.MAX_VALUE,
+                onProgress = { progress ->
+                    if (progress.stage == MediaImportStage.COPYING && progress.bytesCopied > 0L) {
+                        importJob.cancel()
+                    }
+                },
+            )
+        }
+
+        importJob.start()
+        importJob.join()
+
+        assertTrue(importJob.isCancelled)
+        assertEquals("previous-audio", projects.findById("cancel-copy-project")?.audio?.assetId)
+        assertTrue(database.mediaAssetDao().listAssets().isEmpty())
+        assertEquals(before, directory.list()?.toSet().orEmpty())
+    }
+
+    @Test
+    fun cancellationDuringDecoderValidationRemovesStoredFileAndRegistryRow() = runBlocking {
+        val original = project("cancel-decode-project").copy(
+            audio = ProjectAudioV1(assetId = "previous-audio", displayName = "previous.mp3"),
+            audioWasPresent = true,
+        )
+        projects.save(ProjectFormatV1Json.encode(original))
+        val directory = java.io.File(
+            ApplicationProvider.getApplicationContext<Context>().filesDir,
+            AppPrivateMediaStore.MEDIA_DIRECTORY_NAME,
+        )
+        val before = directory.list()?.toSet().orEmpty()
+        val importer = RoomMediaAssetImporter(
+            documentImporter = SelectedMediaDocumentImporter { _, maximumBytes, mediaAssetId ->
+                val stored = mediaStore.copy(ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)), maximumBytes, mediaAssetId)
+                ImportedMediaFile(
+                    mediaAssetId = mediaAssetId,
+                    fileName = stored.fileName,
+                    displayName = "cancelled-decode.mp3",
+                    declaredMimeType = "audio/mpeg",
+                    providerSizeBytes = null,
+                    copiedSizeBytes = stored.sizeBytes,
+                )
+            },
+            database = database,
+            mediaStore = mediaStore,
+            validator = object : CancellableAudioMediaValidator {
+                override fun validate(file: java.io.File): DecodedAudioMetadata =
+                    DecodedAudioMetadata("audio/mpeg", 1000L, 48000, 2)
+
+                override fun validate(file: java.io.File, control: MediaImportControl): DecodedAudioMetadata {
+                    control.ensureActive()
+                    return DecodedAudioMetadata("audio/mpeg", 1000L, 48000, 2)
+                }
+            },
+        )
+        val coordinator = ProjectAudioImportCoordinator(
+            projects = projects,
+            importer = importer,
+            referenceIdGenerator = { "cancelled-decode-reference" },
+        )
+        lateinit var importJob: Job
+        importJob = launch(start = CoroutineStart.LAZY) {
+            coordinator.importAudio(
+                projectId = "cancel-decode-project",
+                uri = Uri.parse("content://test.provider/document/cancel-decode"),
+                maximumBytes = Long.MAX_VALUE,
+                onProgress = { progress ->
+                    if (progress.stage == MediaImportStage.VALIDATING) importJob.cancel()
+                },
+            )
+        }
+
+        importJob.start()
+        importJob.join()
+
+        assertTrue(importJob.isCancelled)
+        assertEquals("previous-audio", projects.findById("cancel-decode-project")?.audio?.assetId)
+        assertTrue(database.mediaAssetDao().listAssets().isEmpty())
+        assertEquals(before, directory.list()?.toSet().orEmpty())
     }
 
     private fun project(id: String): ProjectV1 = ProjectV1(
