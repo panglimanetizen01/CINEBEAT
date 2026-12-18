@@ -246,3 +246,8 @@ Phase 1 remains ACTIVE / BLOCKED; LAB-04 remains PARTIAL. Remaining blockers: (1
 - Local Gradle remains NOT_RUN. No PR, merge, release, force-push, or default-branch modification.
 
 Phase 1 remains ACTIVE / BLOCKED; LAB-04 remains PARTIAL. The remaining mandatory blockers are physical Android SAF/provider/device validation and broader adversarial cross-format fuzzing plus cleanup/resource-boundary coverage. Desktop media import/decoding is not part of the currently implemented Desktop companion scope described by the architecture; do not silently treat the current file-picker shell as a completed media lifecycle or start Phase 2. Phases 2–5 remain LOCKED.
+
+
+## Desktop media lifecycle — gate clarification
+
+The Desktop product boundary is described as a companion for project review and editing where browser capabilities permit. The current Desktop shell only selects a local audio file; it does not import, decode, or persist that media. This architecture description is not an approval to defer the Desktop media lifecycle. For Phase 1 LAB-04, the requirement remains open until the lifecycle is implemented and tested, or the user explicitly approves a documented platform boundary.
