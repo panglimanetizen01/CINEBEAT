@@ -345,3 +345,10 @@ ProjectAudioImportCoordinator now restores the previous audio reference only whe
 ## LAB-04 CI compile remediation — 2026-12-18
 
 Two CI compile defects were diagnosed from job logs and corrected: missing JUnit `assertTrue` import in `BoundedMediaCopierTest.kt` (commit `63a4926d79005cf6a448049c4dcc487ab7791d2a`), and missing explicit `return finalized` in the block-bodied `ProjectAudioImportCoordinator.importAudio` function (commit `a5525cab29d5ee18000e22701173266eaa084aaf`). The failed historical runs remain recorded as FAIL; corrected exact-HEAD CI is pending.
+
+
+## LAB-04 exact-HEAD verification — progress/cancellation — 2026-12-18
+
+GitHub Actions run [#50276955695](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50276955695) passed all 5/5 jobs on exact commit `5f8e912886cf0b7457c424895e1c52ef0a93fce7`. Downloaded and inspected Android report artifact [17217774674](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50276955695/artifacts/17217774674): JVM unit tests 40/40 and API 36 connected instrumentation tests 43/43 passed, with zero failures, errors, or skips. The coordinator cancellation tests during copy and decoder validation are present and passing. CircleCI passed all six contexts on the same SHA.
+
+Progress/cancellation is VERIFIED. LAB-04 remains PARTIAL for real low-storage/full-filesystem behavior, abrupt process-kill recovery, physical SAF/provider/device validation, broader hostile-media corpus, and Desktop media lifecycle. Local Gradle remains `NOT_RUN`.
