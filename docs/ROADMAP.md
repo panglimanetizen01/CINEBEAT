@@ -245,3 +245,11 @@ This checkpoint verifies CI on the stated commit only. It does not close LAB-04:
 - GitHub Actions run [#370](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50241733761) exposed a path mismatch after the cache-output change: the Android JVM test searched for the Desktop-generated input under `android/app/build/interchange`, while `tests/project_interchange.mjs prepare` writes it under repository-root `build/interchange`. The exact failure is retained in Android report artifact [17202910000](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50241733761/artifacts/17202910000).
 - The test now receives separate Desktop input and Android output directories. Gradle declares the Desktop JSON as a task input and `android/app/build/interchange/android-generated-v1.json` as a task output, preserving correct cache semantics and the CircleCI workspace contract.
 - Status: corrective patch and documentation committed; exact-HEAD CI revalidation pending. LAB-02 interchange automation remains unverified until GitHub Actions Android, CircleCI Android, and Project Interchange Verify pass on the same commit.
+
+
+## Exact-HEAD CI verification — 2026-12-18
+
+- Corrective commit `8d23d65b49f8c919444c05fa66de2d67a73a9172` is fully green: GitHub Actions #371 passed all 5/5 jobs and CircleCI passed all 6/6 contexts, including Android and downstream Project Interchange Verify.
+- Android report artifact [17202368389](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50242376542/artifacts/17202368389) was inspected: 38/38 JVM unit tests and 37/37 emulator instrumentation tests passed; zero failures, errors, or skipped tests. The previously failing Desktop-to-Android interchange test passed.
+- Android and Desktop SBOM artifacts were generated and uploaded on this SHA. Local Gradle remains `NOT_RUN`; remote CI is the validation evidence. LAB-04 remains PARTIAL with its broader hostile-media/device/Desktop coverage gaps open.
+- Follow-up maintenance: remove deprecated `MediaCodec.INFO_OUTPUT_BUFFERS_CHANGED` usage and plan migration of pinned GitHub Actions away from Node.js 20 runtime compatibility notices. Neither warning failed this run.
