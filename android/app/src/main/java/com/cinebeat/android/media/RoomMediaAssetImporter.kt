@@ -38,24 +38,24 @@ class RoomMediaAssetImporter(
         val mediaAssetId = UUID.randomUUID().toString()
         val fileName = "$mediaAssetId.media"
         val createdAtEpochMs = nowEpochMs()
-        dao.insertAsset(
-            MediaAssetEntity(
-                mediaAssetId = mediaAssetId,
-                fileName = fileName,
-                displayName = null,
-                declaredMimeType = null,
-                detectedMimeType = null,
-                sizeBytes = 0L,
-                durationMs = null,
-                sampleRateHz = null,
-                channelCount = null,
-                state = MediaAssetEntity.STATE_IMPORTING,
-                createdAtEpochMs = createdAtEpochMs,
-            ),
-        )
-
         var committed = false
         try {
+            control.ensureActive()
+            dao.insertAsset(
+                MediaAssetEntity(
+                    mediaAssetId = mediaAssetId,
+                    fileName = fileName,
+                    displayName = null,
+                    declaredMimeType = null,
+                    detectedMimeType = null,
+                    sizeBytes = 0L,
+                    durationMs = null,
+                    sampleRateHz = null,
+                    channelCount = null,
+                    state = MediaAssetEntity.STATE_IMPORTING,
+                    createdAtEpochMs = createdAtEpochMs,
+                ),
+            )
             control.ensureActive()
             val imported = when (documentImporter) {
                 is CancellableSelectedMediaDocumentImporter ->

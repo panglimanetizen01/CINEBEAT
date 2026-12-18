@@ -47,9 +47,8 @@ class ProjectAudioImportCoordinator(
             audioWasPresent = true,
             updatedAt = clock().toString(),
         )
-        projects.save(ProjectFormatV1Json.encode(staged))
-
         try {
+            projects.save(ProjectFormatV1Json.encode(staged))
             val imported = importer.import(projectId, projectAssetId, uri, maximumBytes, control)
             // The Room media link is now committed. Complete the matching portable project
             // metadata write as one non-cancellable finalization step to avoid split-brain state.
