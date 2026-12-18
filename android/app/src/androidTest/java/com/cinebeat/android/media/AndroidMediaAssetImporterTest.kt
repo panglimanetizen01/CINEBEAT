@@ -80,7 +80,7 @@ class AndroidMediaAssetImporterTest {
         assertArrayEquals(payload, mediaStore.resolve(imported.fileName).readBytes())
     }
 
-    @Test
+    @Test(timeout = 15_000)
     fun importsWhenDocumentsProviderDoesNotReportSizeAndStreamingLimitIsEnforced() {
         val payload = ByteArray(8_192) { index -> (index % 239).toByte() }
         val source = File(context.cacheDir, "cinebeat-documents-provider-unknown-size.wav").apply { writeBytes(payload) }
@@ -103,7 +103,7 @@ class AndroidMediaAssetImporterTest {
         assertArrayEquals(payload, mediaStore.resolve(imported.fileName).readBytes())
     }
 
-    @Test
+    @Test(timeout = 15_000)
     fun rejectsProviderPayloadAboveConfiguredLimitAndCleansPartialFiles() {
         val payload = ByteArray(16_384) { index -> (index % 223).toByte() }
         val source = File(context.cacheDir, "cinebeat-documents-provider-over-limit.wav").apply { writeBytes(payload) }
