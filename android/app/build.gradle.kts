@@ -58,10 +58,12 @@ android {
     }
 }
 
-tasks.named<org.gradle.api.tasks.testing.Test>("testDebugUnitTest") {
-    // The JVM test writes this file as a side effect. Declare it so Gradle
-    // restores it when the test task is loaded from the build cache.
-    outputs.file(interchangeOutputDir.map { it.file("android-generated-v1.json") })
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    if (name == "testDebugUnitTest") {
+        // The JVM test writes this file as a side effect. Declare it so Gradle
+        // restores it when the test task is loaded from the build cache.
+        outputs.file(interchangeOutputDir.map { it.file("android-generated-v1.json") })
+    }
 }
 
 kotlin {
