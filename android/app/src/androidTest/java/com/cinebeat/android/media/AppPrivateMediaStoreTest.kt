@@ -154,7 +154,11 @@ class AppPrivateMediaStoreTest {
 
     @Test
     fun realFilesystemEnospcRemovesTemporaryAndFinalFiles() {
-        assumeTrue("Filesystem exhaustion is restricted to the CI emulator", Build.FINGERPRINT.contains("generic"))
+        val isEmulator = Build.FINGERPRINT.contains("generic", ignoreCase = true) ||
+            Build.HARDWARE.equals("ranchu", ignoreCase = true) ||
+            Build.HARDWARE.equals("goldfish", ignoreCase = true) ||
+            Build.MODEL.contains("sdk_gphone", ignoreCase = true)
+        assumeTrue("Filesystem exhaustion is restricted to the CI emulator", isEmulator)
 
         val context = ApplicationProvider.getApplicationContext<Context>()
         val store = AppPrivateMediaStore(context)
