@@ -172,3 +172,20 @@ CircleCI reported all six contexts SUCCESS on the same SHA: publishing-contract,
 The GitHub Actions Desktop job completed dependency installation, CycloneDX SBOM generation, `npm audit --audit-level=high`, Desktop tests/build, and SBOM upload successfully. Artifact `desktop-dependency-sbom-5395459cd2c533313b9f8c49a7bb9845d729886b` (ID `17186626174`, retained until 2027-01-17) was downloaded and inspected: valid CycloneDX 1.5 JSON, 27 components, 28 dependency records; inner file SHA-256 `c30c58e29c08540e713c5b28073d09318fea9f8143fed18523fca9fdc8a63a20`. This is Desktop/npm scope only, not a repository-wide SBOM.
 
 The action-pin regression guard step completed SUCCESS in both GitHub Actions and CircleCI Test Lab Catalog. The Gradle setup action step also completed SUCCESS. This checkpoint verifies the exact SHA above; subsequent documentation commits require their own CI result. LAB-01 remains PARTIAL: CircleCI Docker image immutability, machine-image exception documentation, Android/Gradle SBOM, clean-room reproducibility, advisory exception lifecycle, full dependency provenance, independent Wrapper JAR checksum comparison, and verifiable provenance/attestation remain open. CircleCI job logs/artifacts were not independently inspected because no CircleCI connector is exposed in this session.
+
+
+## CircleCI executor image review and exception register — 2026-12-18
+
+### Android machine executor exception
+
+`.circleci/config.yml` uses the CircleCI-managed machine executor image `android:default` with resource class `medium`. This is not a Docker image reference: Docker digest pinning does not apply to this executor image. CircleCI documents `default` as the stable Gen1 Android machine-image tag and updates it quarterly; `current` is the Gen2 stable tag. Keep Gen1 `android:default` as a reviewed exception for now because changing generations/resource classes would change the CI environment and is not justified by a compatibility assessment. Mitigations: record this exception, retain explicit Java/SDK checks, install the compile SDK explicitly, and review the CircleCI Android image release notes quarterly and on security advisories. Do not switch to Gen2 as a supply-chain-only change.
+
+### Docker executor image digest status
+
+Docker executor references remain `cimg/python:3.12`, `cimg/node:22.12.0`, and `cimg/base:current`. CircleCI supports digest references for Docker executors. However, exact full digests for the exact currently configured image tags were not verified from the CircleCI job's `Spin up environment` logs in this session. Public Docker Hub listings show newer/different image versions and do not prove which image digest the existing jobs actually pulled. Do not substitute a digest for another tag/version or infer an index digest from a short manifest prefix. Pin each Docker image only after capturing and verifying its full digest from the corresponding CircleCI job log, then validate all affected jobs.
+
+### CI evidence boundary
+
+The pipeline on documentation commit `74393f4b6337f16fd10f506fbb1694af86f6e588` reports CircleCI SUCCESS for publishing-contract, test-lab-catalog, native-audio, and desktop; CircleCI Android reports FAILURE at [job dd51f75c](https://app.circleci.com/workflow/e1338ba6-8207-4834-ba07-cb277e54fb82/job/dd51f75c-1bdf-4d72-bcb9-cbc5450f5023). The CircleCI UI/log endpoint is not accessible through the connected tools in this session, so the failing command and root cause are NOT_VERIFIED. GitHub Actions run #50210790005 had four jobs SUCCESS and Android still IN_PROGRESS at the last observation. Do not attribute this CircleCI failure to Android source code without the first failing log command.
+
+References: [CircleCI Android image update policy](https://circleci.com/docs/guides/execute/android-images-support-policy/); [CircleCI Docker executor image/digest guidance](https://circleci.com/docs/guides/server/execute/using-docker/); [CircleCI configuration reference](https://circleci.com/docs/reference/configuration-reference/).
