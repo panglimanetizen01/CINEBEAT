@@ -248,3 +248,16 @@ LAB-04 remains PARTIAL: real ENOSPC/full-filesystem and low-storage behavior, ac
 ## Durable media recovery across database restart — 2026-12-18
 
 A new API 36 instrumentation case, `recoveryRemovesAbandonedPartialImportAfterDatabaseCloseAndReopen`, is added to `RoomProjectRepositoryTest`. It persists an `IMPORTING` Room row and partial sibling `.part` file, closes the file-backed database, reopens it, and verifies startup recovery removes the abandoned temporary file and registry row. This validates durable recovery across database close/reopen; it is not a literal operating-system process-kill test and does not replace physical-device or real low-storage validation. Exact-HEAD GitHub Actions and CircleCI validation are pending for the new test.
+
+
+## Exact-HEAD verification — durable media recovery after database restart — 2026-12-18
+
+- Source/test HEAD: `3b273de9e78e273d5195d09e329a918e93f1bf3c`, branch `work/cinebeat-foundation`.
+- GitHub Actions run [#50296939690](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50296939690) completed SUCCESS, 5/5 jobs.
+- Downloaded and inspected Android JUnit artifact [17227850219](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50296939690/artifacts/17227850219): JVM 42/42 and API 36 connected instrumentation 45/45 passed; zero failures, errors, or skipped tests.
+- Instrumentation suite breakdown: RoomProjectRepositoryTest 24/24, AndroidAudioDecoderValidatorTest 6/6, AppPrivateMediaStoreTest 5/5, ProjectAudioImportCoordinatorTest 5/5, ProjectLifecycleTest 5/5.
+- The new `recoveryRemovesAbandonedPartialImportAfterDatabaseCloseAndReopen` testcase is explicitly present in JUnit XML and PASSED.
+- CircleCI exact-SHA statuses: 6/6 SUCCESS, including Project Interchange Verify.
+- This test verifies durable cleanup across file-backed Room close/reopen. It is not a literal OS process-kill or power-loss test. LAB-04 remains PARTIAL for real ENOSPC/full-filesystem and low-storage, abrupt process termination, physical SAF/provider/device validation, expanded hostile-media corpus, and Desktop media lifecycle (NOT_IMPLEMENTED).
+- Android/Desktop SBOM artifacts were generated but not independently inspected in this checkpoint. Local Gradle remains `NOT_RUN`.
+- No PR, merge, release, force-push, or default-branch modification.
