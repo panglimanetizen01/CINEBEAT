@@ -39,7 +39,7 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
 
     override fun queryChildDocuments(parentDocumentId: String, projection: Array<out String>?, sortOrder: String?): Cursor {
         require(parentDocumentId == ROOT_DOCUMENT_ID) { "Unknown test root: $parentDocumentId" }
-        val columns = projection?.toTypedArray() ?: DOCUMENT_COLUMNS
+        val columns = projection?.let { requested -> Array(requested.size) { index -> requested[index] } } ?: DOCUMENT_COLUMNS
         return MatrixCursor(columns).apply { addRow(documentRow(columns)) }
     }
 
