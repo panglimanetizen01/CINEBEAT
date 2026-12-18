@@ -412,3 +412,13 @@ See [Supply-Chain Controls](SUPPLY_CHAIN.md) for the current digest-pinning, cle
 - Therefore aligning command-line tools to build `15859902` / version 22.0 is not sufficient to clear the blocker. It remains a diagnostic parity control, not a root-cause fix. Do not add further speculative Android changes; inspect the first failing CircleCI step before another patch.
 - CircleCI job logs remain inaccessible through the current connectors; no CircleCI API token or dedicated connector is available. Android root cause remains BLOCKED / NOT_VERIFIED. Project Interchange Verify is withheld by the Android dependency.
 - Current Android/Gradle build remains passing on GitHub Actions exact commits previously recorded; CircleCI uses a different managed machine executor and SDK provisioning path. The Android SDK 37.2 declaration itself is consistent with compileSdk release(37), minorApiLevel 2.
+
+
+## Android interchange artifact cache contract — 2026-12-18
+
+- Root-cause hypothesis: the Android JVM test writes `android-generated-v1.json` as a side effect. With `org.gradle.caching=true`, Gradle may restore `:app:testDebugUnitTest` from cache without replaying undeclared side effects. The subsequent CircleCI `persist_to_workspace` then reports that the requested path does not match any files. This is consistent with the reported CircleCI error; the inaccessible CircleCI job log has not yet independently confirmed a cache hit.
+- Patch: the interchange output now lives under `android/app/build/interchange/android-generated-v1.json`, inside the app build directory, and is declared as an output of `:app:testDebugUnitTest`. Gradle can therefore restore the artifact together with the cached test task outputs.
+- CircleCI now asserts that the generated file is non-empty and prints its SHA-256 before persisting it. The workspace path and Desktop verifier were updated to the same canonical location.
+- GitHub Actions uses the same Gradle task and Desktop verifier, so the path contract is shared across both CI providers.
+- Patch commits: `20f30fdda2a208a927f85fc8b9120a0089ceac4a` (Gradle output declaration), `7b1c385e3565a65ea4656baab6863fe5c3e7f722` (CircleCI path/assertion), `80e1175880bc35f36dc4eeb4044eadf057091f62` (Desktop verifier path).
+- Validation status at documentation time: source edits committed; full Gradle/CircleCI/GitHub Actions validation NOT_YET_VERIFIED. Treat this as a targeted root-cause fix candidate until the new exact-HEAD CI runs complete. If Android still fails, inspect the first failing CircleCI command; do not revert to an unverified SDK hypothesis.
