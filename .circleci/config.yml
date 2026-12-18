@@ -87,12 +87,39 @@ jobs:
             echo "Installed and available Android 37 platform packages:"
             sdkmanager --list | grep -E 'platforms;android-37([.;]|$)|platform-tools' || true
       - run:
+          name: Install pinned Android SDK Command-line Tools
+          command: |
+            set -euo pipefail
+            SDKMANAGER_ON_PATH="$(command -v sdkmanager)"
+            SDKMANAGER_REAL="$(readlink -f "$SDKMANAGER_ON_PATH")"
+            SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$(cd "$(dirname "$SDKMANAGER_REAL")/../../.." && pwd)}}"
+            TOOLS_BUILD=15859902
+            TOOLS_SHA256=4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583
+            TOOLS_ARCHIVE="$HOME/commandlinetools-linux-${TOOLS_BUILD}.zip"
+            TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-${TOOLS_BUILD}_latest.zip"
+            TMP_DIR="$(mktemp -d)"
+            trap 'rm -rf "$TMP_DIR" "$TOOLS_ARCHIVE"' EXIT
+
+            curl --fail --location --silent --show-error "$TOOLS_URL" --output "$TOOLS_ARCHIVE"
+            echo "$TOOLS_SHA256  $TOOLS_ARCHIVE" | sha256sum --check
+            unzip -q "$TOOLS_ARCHIVE" -d "$TMP_DIR"
+            test -f "$TMP_DIR/cmdline-tools/bin/sdkmanager"
+            mkdir -p "$SDK_ROOT/cmdline-tools/22.0"
+            cp -a "$TMP_DIR/cmdline-tools/." "$SDK_ROOT/cmdline-tools/22.0/"
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/22.0/bin/sdkmanager"
+            test -x "$SDKMANAGER"
+            echo "Pinned Android SDK Command-line Tools version:"
+            "$SDKMANAGER" --version
+            printf 'export ANDROID_HOME="%s"\n' "$SDK_ROOT" >> "$BASH_ENV"
+            printf 'export ANDROID_SDK_ROOT="%s"\n' "$SDK_ROOT" >> "$BASH_ENV"
+
+      - run:
           name: Install Android compile SDK
           command: |
-            set +o pipefail
-            yes | sdkmanager --licenses
-            set -o pipefail
-            sdkmanager --verbose --install "platforms;android-37.2" "platform-tools"
+            set -euo pipefail
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/22.0/bin/sdkmanager"
+            yes | "$SDKMANAGER" --licenses
+            "$SDKMANAGER" --verbose --install "platforms;android-37.2" "platform-tools"
       - restore_cache:
           keys:
             - gradle-v2-{{ checksum "android/build.gradle.kts" }}-{{ checksum "android/app/build.gradle.kts" }}-{{ checksum "android/gradle/wrapper/gradle-wrapper.properties" }}-{{ checksum "android/gradle/wrapper/gradle-wrapper.jar" }}
