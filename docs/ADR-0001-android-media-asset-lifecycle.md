@@ -97,3 +97,15 @@ Desktop resource policy is explicit and separate from Android: 50 MiB maximum en
 ## Desktop media lifecycle — current implementation status
 
 The previous file-picker-only Desktop gap is resolved in source: IndexedDB project documents, Blob-backed project-scoped media, full-file Web Audio decode validation, atomic project/asset persistence, replaced-asset cleanup, saved-project selection, reload restoration, and local audio preview are implemented. Desktop CI on source SHA `33bb98f967313cdf49c61945c58be95e90456903` passed 58/58 Node tests, TypeScript build, and Vite production build. The Node persistence suite uses an in-memory IndexedDB test double; it does not replace real-browser IndexedDB quota/eviction and codec-matrix testing. Desktop-specific policy remains 50 MiB encoded, 10 minutes decoded duration, and 40 million decoded channel-samples.
+
+
+## Android SAF DocumentsProvider boundary tests — IMPLEMENTED, exact-HEAD validation pending
+
+A test-only Android `DocumentsProvider` is registered in the `androidTest` manifest with the platform-required `android.permission.MANAGE_DOCUMENTS` provider protection and document-provider metadata. Instrumentation tests grant narrow read access to a generated document URI and exercise the actual `ContentResolver` path consumed by `AndroidMediaAssetImporter`.
+
+The tests cover: normal document metadata and byte-for-byte copy into app-private storage; provider-reported unknown size with a stream exactly at the configured byte ceiling; and an oversized provider stream that must fail while leaving neither a temporary `.part` file nor a final `.media` file. This validates a DocumentsProvider implementation and the import boundary on the API 36 emulator. It does not automate the system `ACTION_OPEN_DOCUMENT` chooser, nor does it replace physical-device validation against OEM, removable-storage, and cloud providers. Exact-HEAD CI is pending.
+
+
+## Desktop multi-project lifecycle tests
+
+The Desktop project store now has explicit tests for multiple independently addressable projects and rejection of blank or overlong project names. The UI clears prior-project media state when creating a new project, supports selecting saved projects, and restores the latest updated project on reload. The source commit containing these two additional tests is `f6ff4584c9aa9dbc1aaa709d0c85f99f5e75f26d`; exact-HEAD CI remains pending.

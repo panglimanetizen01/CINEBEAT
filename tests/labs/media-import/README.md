@@ -432,3 +432,15 @@ The Desktop product boundary is described as a companion for project review and 
 The Android instrumentation test `exercisesBoundedDeterministicMutationsAcrossSupportedFormats` now applies 11 variants to each of the six checked-in media fixtures (AAC/ADTS, FLAC, M4A/AAC, MP3, Ogg/Vorbis, WAV/PCM): half truncation, zeroed prefix, deterministic container-header mutation, and eight seeded bit-flip variants. Total: 66 bounded decoder cases. Each fixture is limited to 1 MiB, each decoder case has a 2-second validator deadline and 5-second observed wall-clock ceiling, and the temporary mutation file must be removed. Seeded randomness is fixed for reproducibility. This is deterministic mutation-based robustness testing, not coverage-guided fuzzing.
 
 Source SHA: `33bb98f967313cdf49c61945c58be95e90456903`. GitHub Actions Android instrumentation and CircleCI Android exact-SHA results are pending; do not mark this corpus VERIFIED until the JUnit artifact and exact-SHA status contexts are inspected.
+
+
+## Android SAF DocumentsProvider boundary tests — IMPLEMENTED, exact-HEAD validation pending
+
+A test-only Android `DocumentsProvider` is registered in the `androidTest` manifest with the platform-required `android.permission.MANAGE_DOCUMENTS` provider protection and document-provider metadata. Instrumentation tests grant narrow read access to a generated document URI and exercise the actual `ContentResolver` path consumed by `AndroidMediaAssetImporter`.
+
+The tests cover: normal document metadata and byte-for-byte copy into app-private storage; provider-reported unknown size with a stream exactly at the configured byte ceiling; and an oversized provider stream that must fail while leaving neither a temporary `.part` file nor a final `.media` file. This validates a DocumentsProvider implementation and the import boundary on the API 36 emulator. It does not automate the system `ACTION_OPEN_DOCUMENT` chooser, nor does it replace physical-device validation against OEM, removable-storage, and cloud providers. Exact-HEAD CI is pending.
+
+
+## Desktop multi-project lifecycle tests
+
+The Desktop project store now has explicit tests for multiple independently addressable projects and rejection of blank or overlong project names. The UI clears prior-project media state when creating a new project, supports selecting saved projects, and restores the latest updated project on reload. The source commit containing these two additional tests is `f6ff4584c9aa9dbc1aaa709d0c85f99f5e75f26d`; exact-HEAD CI remains pending.

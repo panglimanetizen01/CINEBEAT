@@ -211,3 +211,8 @@ The Android project panel launches the Storage Access Framework document picker 
 ## Desktop media lifecycle — current implementation status
 
 The previous file-picker-only Desktop gap is resolved in source: IndexedDB project documents, Blob-backed project-scoped media, full-file Web Audio decode validation, atomic project/asset persistence, replaced-asset cleanup, saved-project selection, reload restoration, and local audio preview are implemented. Desktop CI on source SHA `33bb98f967313cdf49c61945c58be95e90456903` passed 58/58 Node tests, TypeScript build, and Vite production build. The Node persistence suite uses an in-memory IndexedDB test double; it does not replace real-browser IndexedDB quota/eviction and codec-matrix testing. Desktop-specific policy remains 50 MiB encoded, 10 minutes decoded duration, and 40 million decoded channel-samples.
+
+
+## Desktop multi-project lifecycle tests
+
+The Desktop project store now has explicit tests for multiple independently addressable projects and rejection of blank or overlong project names. The UI clears prior-project media state when creating a new project, supports selecting saved projects, and restores the latest updated project on reload. The source commit containing these two additional tests is `f6ff4584c9aa9dbc1aaa709d0c85f99f5e75f26d`; exact-HEAD CI remains pending.
