@@ -48,6 +48,36 @@ class AppPrivateMediaStoreTest {
     }
 
     @Test
+    fun partialProviderReadFailureRemovesTemporaryAndFinalFiles() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = AppPrivateMediaStore(context)
+        val assetId = java.util.UUID.randomUUID().toString()
+        val directory = java.io.File(context.filesDir, AppPrivateMediaStore.MEDIA_DIRECTORY_NAME)
+        val temporary = java.io.File(directory, ".$assetId.part")
+        val finalFile = store.resolve("$assetId.media")
+        var emittedPrefix = false
+        val failingInput = object : java.io.InputStream() {
+            override fun read(): Int = throw java.io.IOException("Unexpected single-byte read")
+
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                if (!emittedPrefix) {
+                    emittedPrefix = true
+                    val prefix = byteArrayOf(1, 2, 3, 4)
+                    System.arraycopy(prefix, 0, buffer, offset, prefix.size)
+                    return prefix.size
+                }
+                throw java.io.IOException("Simulated provider read failure after partial data")
+            }
+        }
+
+        assertThrows(java.io.IOException::class.java) {
+            store.copy(failingInput, maximumBytes = 16, mediaAssetId = assetId)
+        }
+
+        assertFalse(temporary.exists())
+        assertFalse(finalFile.exists())
+    }
+    @Test
     fun rejectsPathTraversalAndNonAssetFilenames() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val store = AppPrivateMediaStore(context)

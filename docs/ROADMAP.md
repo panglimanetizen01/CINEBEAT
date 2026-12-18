@@ -280,3 +280,12 @@ This checkpoint verifies CI on the stated commit only. It does not close LAB-04:
 - Patch: startup recovery now removes both the final `.media` file and its deterministic sibling `.part` file for stale `IMPORTING` rows. `CinebeatApplication` captures a process-start timestamp and passes it to recovery; `IMPORTING` rows created at or after that boundary are retained so asynchronous startup cleanup cannot delete a new import in progress.
 - Tests added: recover an abandoned import with only a `.part` file; recover an import whose atomic move completed but whose Room transaction did not; skip an import created after the current startup boundary.
 - Status: implementation and emulator tests are committed in this work unit; exact-HEAD GitHub Actions and CircleCI validation are pending. Local Gradle remains `NOT_RUN`. Real process-kill and low-storage pressure tests remain open.
+
+
+## Android import provider-read failure regression — 2026-12-18
+
+- After the abandoned-import recovery patch passed exact-HEAD CI, a focused instrumentation test was added for a provider stream that returns a non-empty prefix and then throws IOException.
+- The test verifies the app-private media store removes the partial .part file and leaves no final .media file after an ordinary stream failure.
+- This is distinct from process-kill recovery and does not simulate disk exhaustion. Real low-storage/full-filesystem and process-kill validation remain open.
+- Updated tests/labs/media-import/README.md, tests/labs/manifest.json, and this Roadmap entry in the same change.
+- Exact-HEAD GitHub Actions and CircleCI validation are pending. Local Gradle remains NOT_RUN.

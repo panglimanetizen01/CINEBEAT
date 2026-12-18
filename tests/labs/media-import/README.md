@@ -111,3 +111,10 @@ This checkpoint verifies CI on the stated commit only. It does not close LAB-04:
 ## Malformed MP4 container fixtures — 2026-12-18
 
 The Android decoder instrumentation suite now mutates the first top-level MP4 box length to two invalid values (an oversized 32-bit length and a value smaller than the eight-byte box header). Both cases must fail closed with `AudioMediaValidationException`. These complement the existing non-media, one-byte truncation, valid full-track decode, and decode-deadline cases. Exact-commit emulator execution is pending. This is initial malformed-container coverage, not a complete hostile-media corpus; nested box corruption, malformed sample tables, unusual track layouts, and device/provider behavior remain open.
+
+
+## Partial provider-read failure regression — 2026-12-18
+
+`AppPrivateMediaStoreTest.partialProviderReadFailureRemovesTemporaryAndFinalFiles` injects an `IOException` after the provider stream has already returned a non-empty prefix. The assertion verifies that `AppPrivateMediaStore.copy()` removes the partially written sibling `.part` file and leaves no final `.media` file. This covers provider read interruption and the regular exception cleanup path; it is not a substitute for a real device low-storage/full-filesystem test.
+
+The abandoned-import recovery tests were executed on exact commit `5bad2a7fecfe275e5a93963d316f06ac6a18b4e6`: GitHub Actions #378 passed 38/38 JVM tests and 39/39 API 36 instrumentation tests, with zero failures, errors, or skips. The two recovery tests `recoveryRemovesAbandonedImportRowsAndTemporaryOrFinalFiles` and `recoverySkipsImportCreatedAfterCurrentStartupBoundary` are confirmed in the uploaded JUnit XML artifact. CircleCI passed all six contexts on the same commit.

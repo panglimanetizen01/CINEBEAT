@@ -475,3 +475,20 @@ See [Supply-Chain Controls](SUPPLY_CHAIN.md) for the current digest-pinning, cle
 - Patch: recovery removes both `.part` and `.media` files for abandoned `IMPORTING` rows. The process-start timestamp is passed into asynchronous startup recovery; rows created at or after that boundary are skipped and retained, protecting imports started during the current process.
 - Added API 36 instrumentation coverage for abandoned partial-copy cleanup, post-atomic-move/pre-commit cleanup, and the active-import startup boundary. Exact-HEAD CI validation is pending; local Gradle is `NOT_RUN`.
 - Remaining LAB-04 gaps: broader hostile-media corpus, physical SAF provider/device validation, import progress/cancellation, low-storage pressure, real process-kill validation, and Desktop media lifecycle.
+
+
+## Exact-HEAD abandoned media-import recovery verification — 2026-12-18
+
+- GitHub Actions run [#378](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50246075443) completed SUCCESS on exact commit `5bad2a7fecfe275e5a93963d316f06ac6a18b4e6`.
+- All five GitHub Actions jobs passed: Android debug build/unit tests, Desktop typecheck/production build, Native DSP, Publishing Contract v1, and Test Lab Catalog.
+- Android report artifact [17203828569](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50246075443/artifacts/17203828569) was downloaded and inspected. JVM unit tests: 38/38 passed. API 36 connected instrumentation: 39/39 passed. Zero failures, errors, or skipped tests.
+- The report explicitly contains and passes `RoomProjectRepositoryTest.recoveryRemovesAbandonedImportRowsAndTemporaryOrFinalFiles` and `RoomProjectRepositoryTest.recoverySkipsImportCreatedAfterCurrentStartupBoundary`.
+- CircleCI commit statuses on the same SHA report all six contexts SUCCESS: Test Lab Catalog, Publishing Contract, Native Audio, Desktop, Android, and Project Interchange Verify.
+- Android SBOM artifact [17203949254](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50246075443/artifacts/17203949254) and Desktop SBOM artifact [17204430919](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50246075443/artifacts/17204430919) were generated and uploaded.
+- LAB-04 remains PARTIAL. Real process-kill/low-storage validation, physical SAF provider/device validation, import progress/cancellation, broader hostile-media corpus, and Desktop media lifecycle remain open. Local Gradle remains NOT_RUN.
+
+## Partial provider-read failure test — implementation pending exact-HEAD CI
+
+- Added an instrumentation regression test that injects an IOException after a provider stream has emitted a non-empty prefix, then verifies AppPrivateMediaStore.copy() removes both the partial .part file and any final .media file.
+- This validates ordinary provider read failure cleanup. It does not claim to simulate an actual full filesystem or abrupt process death.
+- The new test is implemented with the corresponding LAB-04 README and manifest update. Exact-HEAD GitHub Actions and CircleCI validation are pending.
