@@ -223,6 +223,7 @@ class ProjectAudioImportCoordinatorTest {
         assertEquals(MediaAssetEntity.STATE_READY, asset.state)
         assertTrue(mediaStore.resolve(asset.fileName).isFile)
         mediaStore.delete(asset.fileName)
+        Unit
     }
 
     @Test
