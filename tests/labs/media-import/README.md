@@ -186,7 +186,7 @@ This exact-HEAD run verifies the progress/cancellation implementation and its de
 
 ## Post-commit metadata failure regression — 2026-12-18
 
-Added `ProjectAudioImportCoordinatorTest.postCommitMetadataFailureRetainsProjectReferenceAndCommittedRoomLink`. The test injects a SQLite trigger that rejects the portable project metadata update only after the Room media asset/link import transaction has committed. It asserts the failure is surfaced while the staged project asset reference remains aligned with the committed Room link, the asset remains READY, and the app-private media file remains present. This protects against split-brain state if the second persistence step fails. The regression test is implemented; exact-HEAD CI verification is pending. LAB-04 remains PARTIAL.
+Added `ProjectAudioImportCoordinatorTest.postCommitMetadataFailureRetainsProjectReferenceAndCommittedRoomLink`. The test injects a SQLite trigger that rejects the portable project metadata update only after the Room media asset/link import transaction has committed. It asserts the failure is surfaced while the staged project asset reference remains aligned with the committed Room link, the asset remains READY, and the app-private media file remains present. This protects against split-brain state if the second persistence step fails. The regression test is implemented. The pending statement in this historical entry is superseded by the exact-HEAD validation record below: the regression is present in JUnit XML and passed. LAB-04 remains PARTIAL.
 
 
 The injected failure regression uses both SQLite BEFORE INSERT and BEFORE UPDATE triggers so the test exercises the metadata write regardless of whether the Room upsert resolves through insert-conflict or update behavior.
@@ -194,7 +194,7 @@ The injected failure regression uses both SQLite BEFORE INSERT and BEFORE UPDATE
 
 ### Regression-test JUnit signature correction — 2026-12-18
 
-The first CI attempt for `postCommitMetadataFailureRetainsProjectReferenceAndCommittedRoomLink` failed during JUnit class initialization: Kotlin inferred a Boolean return type from the final cleanup expression, but JUnit4 test methods must return void. The test now ends explicitly with `Unit` (commit `4b9f1731dd15e1e67bead45c96d5ce67db1ef3ff`). The preceding run's 40 JVM tests passed; instrumentation was 39 runnable test methods plus one class initialization error. The corrected regression test is pending exact-HEAD CI and artifact verification.
+The first CI attempt for `postCommitMetadataFailureRetainsProjectReferenceAndCommittedRoomLink` failed during JUnit class initialization: Kotlin inferred a Boolean return type from the final cleanup expression, but JUnit4 test methods must return void. The test now ends explicitly with `Unit` (commit `4b9f1731dd15e1e67bead45c96d5ce67db1ef3ff`). The preceding run's 40 JVM tests passed; instrumentation was 39 runnable test methods plus one class initialization error. The corrected regression test was subsequently verified on exact HEAD 312fe024728712dbe10ce72e078aa72f44cf483a; see the exact-HEAD validation record below.
 
 
 ## Exact-HEAD regression verification — 2026-12-18
@@ -209,4 +209,17 @@ The first CI attempt for `postCommitMetadataFailureRetainsProjectReferenceAndCom
 - LAB-04 remains PARTIAL, not complete: real full-filesystem/ENOSPC and low-storage behavior, abrupt process-kill validation, physical SAF/provider/device validation, expanded hostile-media corpus, and Desktop media lifecycle remain unverified/out of scope for this CI run. Desktop media import/lifecycle remains NOT_IMPLEMENTED.
 - Local Gradle remains `NOT_RUN`; evidence is remote GitHub Actions and CircleCI. No PR, merge, release, force-push, or default-branch modification was performed.
 - Non-blocking toolchain warnings remain in logs: deprecated Android test API usage and upstream GitHub Actions Node runtime/deprecation notices. They did not fail this run and require a separate version-compatibility maintenance change before action pins are upgraded.
+
+
+
+## Exact-HEAD validation and documentation status — 2026-12-18
+
+- Source/documentation HEAD validated: `312fe024728712dbe10ce72e078aa72f44cf483a` on `work/cinebeat-foundation`.
+- GitHub Actions run [#50287345269](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50287345269) completed SUCCESS, 5/5 jobs.
+- Android JUnit artifact [17222741322](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50287345269/artifacts/17222741322) inspected: JVM 40/40 passed; API 36 connected instrumentation 44/44 passed; zero failures, errors, or skipped tests. Suite breakdown: RoomProjectRepository 23, AndroidAudioDecoderValidator 6, AppPrivateMediaStore 5, ProjectAudioImportCoordinator 5, ProjectLifecycle 5. The post-commit metadata failure regression is present and passed.
+- CircleCI exact-SHA statuses: 6/6 SUCCESS, including Android and Project Interchange Verify.
+- Android SBOM [17221579408](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50287345269/artifacts/17221579408) inspected: CycloneDX 1.6, 272 components, root version 0.1.0, zero missing/unspecified component versions. Desktop SBOM [17221074350](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50287345269/artifacts/17221074350) inspected: CycloneDX 1.5, 27 components, root version 0.1.0, zero missing/unspecified component versions.
+- Earlier pending statements in this document are historical snapshots at their stated commits. They are superseded for the tested source and regression paths by this exact-HEAD result; historical failed CI runs remain historical failures.
+- LAB-04 remains PARTIAL: real ENOSPC/full-filesystem and low-storage behavior, abrupt process-kill recovery, physical SAF/provider/device validation, broader hostile-media corpus, and Desktop media lifecycle remain open. Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED. Local Gradle remains NOT_RUN.
+- No merge, release, force-push, or default-branch modification.
 
