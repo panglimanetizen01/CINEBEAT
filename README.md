@@ -41,21 +41,27 @@ CINEBEAT is an Android-first editor with a React Desktop PWA companion. It is de
 
 **Foundation branch:** `work/cinebeat-foundation`
 
-Implemented scaffold:
-- Android Kotlin/Compose application shell and Gradle project configuration.
+Implemented and CI-verified on the exact checkpoint below:
+- Android Kotlin/Compose application shell, Room project persistence, project create/open/rename lifecycle, and project-scoped media registry.
+- SAF audio selection and project audio import orchestration; app-private bounded copy, provider metadata policy, full-track decoder validation, and startup cleanup recovery.
 - React + TypeScript + Vite Desktop workspace shell and basic service-worker cache.
-- Version 1 JSON Schema and empty-project fixture.
+- Project Format v1 strict decoders/serializers and CI-level Android/Desktop interchange.
 - Native C++ peak, RMS, and zero-crossing primitives with CTest coverage.
-- LAB-01 through LAB-12 test plans and initial CI workflow.
+- Publishing Contract v1 semantic tests and shared provider capability registry/preflight checks.
+- Twelve test-lab inventory and CI validation.
 
-Not implemented yet:
-- Android media import/playback and media-asset persistence; Room v1 project persistence is implemented with fail-closed document validation. The latest exact-commit emulator instrumentation attempt (GitHub Actions run #194 on `c7cf66c91968160e81fc33a20616bab449591a32`) failed before Room assertions could execute: QEMU TCG boot was extremely slow, ADB property queries became unresponsive, and Gradle reported `Unknown API Level` / `No compatible devices connected`. Room instrumentation therefore remains unverified; this is evidence of an emulator/device-detection failure, not a Room assertion failure. The same run's Android JVM unit-test reports contain 23 tests with 0 failures, 0 errors, and 0 skipped. The generated Room v1 schema was inspected and committed at `android/app/schemas/com.cinebeat.android.data.persistence.CinebeatDatabase/1.json` in commit `251563b90719ac6589bf3f8635a80d4eb317f460`; it defines the `projects` table, `projectId` primary key, and `index_projects_updatedAtEpochMs`. On the same commit, CircleCI reported four successful contexts (Test Lab Catalog, Publishing Contract, Native Audio, Desktop) and an Android failure; `project-interchange-verify` has no terminal status because it depends on Android. CircleCI's failing command/log remains unavailable in this session.
-- Audio decoding, BPM/beat/section analysis, and Android JNI integration.
+Latest exact-HEAD validation: GitHub Actions run [#50204601738](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50204601738) on `5c68b6e34b36a92ff7e7eed244f46137457f0a73`: 5/5 jobs passed; JVM 38/38 and API 36 instrumentation 35/35 passed. CircleCI: 6/6 contexts passed. The artifact includes both LAB-04 cleanup retry/idempotency regression tests, both passing. See [Quality Gates](docs/QUALITY_GATES.md) for exact evidence and remaining scope.
+
+Still not implemented or not fully validated:
+- Production audio playback, BPM/beat/section analysis, and Android JNI integration.
 - Whisper.cpp native integration and model management.
 - Functional timeline, template rendering, transitions, and effects.
-- FFmpeg integration, MP4 rendering, and Desktop/Android project editing parity.
+- FFmpeg integration and MP4 rendering.
+- Physical Android-device/Desktop file handoff and full Desktop media lifecycle.
+- Hostile-media corpus, manual SAF/provider/device validation, low-storage/process-death recovery, and real-device compatibility matrix.
+- Release license selection, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation.
 
-The scaffold is not a release-ready application. Build and runtime verification must pass before any feature is marked complete.
+The repository is not release-ready. Feature completion requires implementation, automated tests, relevant manual validation, error-state coverage, and current documentation.
 
 ## Toolchain baseline
 
@@ -128,3 +134,12 @@ The project license has not yet been selected. A root LICENSE file must be added
 ## Project Format v1 implementation
 
 Desktop and Android now have strict Project Format v1 decoders and deterministic serializers. Shared golden vectors are stored in `tests/fixtures/project-format-v1-golden.json` and exercised by both platforms. `tests/project_interchange.mjs` drives the actual Desktop serializer → Android decoder/serializer → Desktop parser exchange using a generated project JSON file; GitHub Actions and CircleCI both pass this flow on commit `48ac1e60b5beb1de9a80b1fe6b86a07e5794d408`. Serializers validate in-memory models through the strict decoder. Unknown fields, invalid bounds, malformed timestamps, and unsupported schema versions fail closed. Version 1 migration is explicitly a no-op because no older project schema has been defined yet. CI-level interchange is VERIFIED; LAB-02 remains partial pending physical Android-device/Desktop file handoff validation.
+
+
+## Exact-HEAD CI verification checkpoint — 2026-12-18
+
+GitHub Actions run [#50204601738](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50204601738) completed SUCCESS on exact HEAD `5c68b6e34b36a92ff7e7eed244f46137457f0a73` (five of five jobs passed). CircleCI reported all six contexts SUCCESS on the same commit, including Android and Project Interchange Verify.
+
+The Android artifact `android-unit-test-reports` (artifact ID `17185903014`) was downloaded and inspected. JVM unit tests: 38/38 passed, zero failures/errors/skips. API 36 connected instrumentation: 35/35 passed, zero failures/errors/skips. The report explicitly contains and passes `recoveryRetainsCleanupPendingRowWhenFileDeletionFails` and `recoveryIsIdempotentWhenCleanupFileIsAlreadyMissing`. This exact HEAD is four commits ahead of LAB-04 test commit `d48aa5db0885fc2b08737f884ad3f0ee32e8adda`, with no intervening changes to the tested Android source/test files; the comparison shows only documentation and manifest files changed. Therefore both LAB-04 recovery regression tests are VERIFIED on this tested tree. Artifact SHA-256: `454604ca5d016844e53512fbdaba445b47cf078e53037418fad6eae5faa11fd8`.
+
+This checkpoint verifies CI on the stated commit only. It does not close LAB-04: malformed/hostile media corpus, manual SAF/provider/device validation, low-storage/process-death recovery, and Desktop media lifecycle remain open.
