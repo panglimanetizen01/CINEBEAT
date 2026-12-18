@@ -399,3 +399,10 @@ The new post-commit metadata failure regression initially failed JUnit class ini
 Verified source checkpoint `312fe024728712dbe10ce72e078aa72f44cf483a`: GitHub Actions 5/5 SUCCESS; Android JVM tests 40/40; API 36 connected instrumentation 44/44; CircleCI 6/6 contexts SUCCESS. Android CycloneDX 1.6 SBOM contains 272 components and Desktop CycloneDX 1.5 SBOM contains 27 components; both have complete component versions and root version 0.1.0. These are Android and Desktop SBOMs, not a repository-wide SBOM. Historical CircleCI Android failures on earlier commits remain historical and must not be reported as current failures on this verified SHA.
 
 Documentation HEAD `741b3759031eb0890b0e6844e0402999c464395a` triggered a new CI run; at the latest poll its four non-Android GitHub Actions jobs were successful and Android API 36 Room instrumentation remained in progress. Its final result is NOT_YET_VERIFIED until the run and JUnit artifact are inspected. Keep LAB-01 and LAB-04 PARTIAL while their remaining scope is uncovered. Local Gradle remains NOT_RUN. No merge, release, force-push, or default-branch modification.
+
+
+## Exact-HEAD verification — 2026-12-18 (741b)
+
+GitHub Actions [#50288372811](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50288372811) passed 5/5 jobs on `741b3759031eb0890b0e6844e0402999c464395a`. Android JUnit artifact 17221958345 was inspected: JVM 40/40 and API 36 connected instrumentation 44/44 passed, zero failures/errors/skips, instrumentation exit code 0. CircleCI passed 6/6 contexts, including Android and Project Interchange Verify. Android SBOM CycloneDX 1.6: 272 components; Desktop SBOM CycloneDX 1.5: 27 components; both complete version metadata and root version 0.1.0. This is not a repository-wide SBOM.
+
+The post-commit metadata failure regression and Room recovery cleanup tests passed. LAB-04 remains PARTIAL for actual ENOSPC/full-filesystem and low-storage, abrupt process-kill recovery, physical SAF/provider/device validation, broader hostile-media corpus, and Desktop media lifecycle. Local Gradle remains NOT_RUN.

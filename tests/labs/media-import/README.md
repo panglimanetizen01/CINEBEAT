@@ -223,3 +223,12 @@ The first CI attempt for `postCommitMetadataFailureRetainsProjectReferenceAndCom
 - LAB-04 remains PARTIAL: real ENOSPC/full-filesystem and low-storage behavior, abrupt process-kill recovery, physical SAF/provider/device validation, broader hostile-media corpus, and Desktop media lifecycle remain open. Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED. Local Gradle remains NOT_RUN.
 - No merge, release, force-push, or default-branch modification.
 
+
+
+## Exact-HEAD validation — 2026-12-18 (741b)
+
+GitHub Actions run [#50288372811](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50288372811) completed SUCCESS 5/5 on `741b3759031eb0890b0e6844e0402999c464395a`. Android report artifact [17221958345](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50288372811/artifacts/17221958345) inspected: JVM 40/40 and API 36 connected instrumentation 44/44 passed; zero failures, errors, or skipped tests; instrumentation exit code 0. Suite breakdown: RoomProjectRepositoryTest 23/23, AndroidAudioDecoderValidatorTest 6/6, AppPrivateMediaStoreTest 5/5, ProjectAudioImportCoordinatorTest 5/5, ProjectLifecycleTest 5/5. The post-commit metadata failure regression and recovery cleanup tests passed.
+
+CircleCI passed 6/6 contexts on this exact SHA, including Android and Project Interchange Verify. Android SBOM artifact [17221958020](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50288372811/artifacts/17221958020): CycloneDX 1.6, 272 components, zero missing/unspecified versions. Desktop SBOM artifact [17223591248](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50288372811/artifacts/17223591248): CycloneDX 1.5, 27 components, zero missing/unspecified versions. Both root components are version 0.1.0.
+
+LAB-04 remains PARTIAL: real ENOSPC/full-filesystem and low-storage behavior, actual abrupt process-kill recovery, physical SAF/provider/device validation, broader hostile-media corpus, and Desktop media lifecycle remain open. Desktop media import/lifecycle is NOT_IMPLEMENTED. Local Gradle remains NOT_RUN.
