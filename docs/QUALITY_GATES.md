@@ -676,3 +676,15 @@ A new API 36 instrumentation case, `recoveryRemovesAbandonedPartialImportAfterDa
 - Added API 36 instrumentation test `AppPrivateMediaStoreTest.syncFailureAfterCompleteWriteRemovesTemporaryAndFinalFiles`. It writes a complete temporary payload, injects an IOException at sync, and asserts neither the temporary nor final media path remains.
 - This covers cleanup after a sync/durability error, distinct from the existing partial destination-write exception test. It does not simulate actual ENOSPC/full-filesystem or physical low-storage conditions.
 - Exact-HEAD CI validation is pending. LAB-04 remains PARTIAL; physical SAF/provider/device, real ENOSPC/full-filesystem/low-storage, abrupt process-kill/power-loss, broader hostile-media corpus, and Desktop media lifecycle remain open. Local Gradle remains `NOT_RUN`.
+
+
+## Exact-HEAD verification — LAB-04 cleanup retry and sync-failure regressions — 2026-12-18
+
+- Source/test HEAD: `81b0c3303e3a2d16fcc5b97168b15c4b68700dd5`, branch `work/cinebeat-foundation`.
+- GitHub Actions run [#424](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50299457694) completed SUCCESS, 5/5 jobs, including Android debug build, JVM unit tests, Android/Desktop interchange, and API 36 Room/media instrumentation.
+- Downloaded and inspected Android JUnit artifact [17228641366](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50299457694/artifacts/17228641366): JVM 42/42 and API 36 connected instrumentation 46/46 passed; zero failures, errors, or skipped tests. Instrumentation JUnit XML explicitly contains passing `RoomProjectRepositoryTest.recoveryRetainsCleanupPendingRowWhenFileDeletionFails` and `AppPrivateMediaStoreTest.syncFailureAfterCompleteWriteRemovesTemporaryAndFinalFiles`.
+- CircleCI exact-SHA commit statuses: 6/6 SUCCESS (test-lab-catalog, publishing-contract, desktop, native-audio, android, project-interchange-verify). CircleCI job logs were not independently inspected; CircleCI Android remains assemble/JVM-unit scope and does not replace GitHub Actions emulator instrumentation.
+- Android dependency SBOM and Desktop dependency SBOM artifacts were generated. Their contents were not independently inspected in this checkpoint; do not claim SBOM composition validation from artifact generation alone.
+- The retry case proves deterministic cleanup retry after a filesystem deletion obstruction is removed. The sync case injects IOException at the sync durability boundary after a complete temporary write. Neither simulates actual ENOSPC/full-filesystem or physical low-storage behavior.
+- LAB-04 remains PARTIAL: actual ENOSPC/full-filesystem and low-storage, abrupt OS process-kill/power-loss recovery, physical SAF/provider/device validation, broader hostile-media corpus, and Desktop media lifecycle remain open (Desktop media import/lifecycle NOT_IMPLEMENTED).
+- Local Gradle remains `NOT_RUN`. This evidence applies only to the exact SHA above. No PR, merge, release, force-push, or default-branch modification.
