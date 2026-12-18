@@ -11,7 +11,8 @@ import java.util.UUID
 
 /**
  * Coordinates the crash-safe import state machine:
- * IMPORTING row -> bounded private copy -> decoder probe -> READY + project link.
+ * IMPORTING row -> bounded private copy -> decoder probe -> READY unlinked asset.
+ * RoomProjectRepository later commits the project document and project link atomically.
  */
 class RoomMediaAssetImporter(
     private val documentImporter: SelectedMediaDocumentImporter,
@@ -23,7 +24,6 @@ class RoomMediaAssetImporter(
 
     suspend fun import(
         projectId: String,
-        projectAssetId: String,
         uri: Uri,
         maximumBytes: Long,
         control: MediaImportControl = MediaImportControl.NONE,

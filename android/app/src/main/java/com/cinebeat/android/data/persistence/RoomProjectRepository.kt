@@ -1,6 +1,7 @@
 package com.cinebeat.android.data.persistence
 
 import androidx.room.withTransaction
+import com.cinebeat.android.project.ProjectAudioV1
 import com.cinebeat.android.project.ProjectFormatException
 import com.cinebeat.android.project.ProjectFormatV1Json
 import com.cinebeat.android.project.ProjectV1
@@ -15,6 +16,39 @@ class RoomProjectRepository(
         mediaAssetAssignments: Map<String, String> = emptyMap(),
     ): ProjectV1 {
         val project = ProjectFormatV1Json.decode(documentJson)
+        return database.withTransaction { saveInTransaction(project, mediaAssetAssignments) }
+    }
+
+    /**
+     * Replaces only the audio fields if the project still has the audio snapshot
+     * observed when import began. The current project is read and updated inside
+     * the same transaction so concurrent edits are preserved and a concurrent
+     * audio replacement cannot be overwritten.
+     */
+    suspend fun replaceAudioIfUnchanged(
+        projectId: String,
+        expectedAudio: ProjectAudioV1?,
+        expectedAudioWasPresent: Boolean,
+        replacementAudio: ProjectAudioV1,
+        updatedAt: String,
+        mediaAssetId: String,
+    ): ProjectV1 = database.withTransaction {
+        val currentEntity = database.projectDao().findById(projectId)
+            ?: throw ProjectNotFoundForAudioReplacementException(projectId)
+        val current = currentEntity.decodeDocument()
+        if (current.audio != expectedAudio || current.audioWasPresent != expectedAudioWasPresent) {
+            throw ProjectAudioReferenceConflictException(projectId)
+        }
+        saveInTransaction(
+            current.copy(audio = replacementAudio, audioWasPresent = true, updatedAt = updatedAt),
+            mapOf(replacementAudio.assetId to mediaAssetId),
+        )
+    }
+
+    private suspend fun saveInTransaction(
+        project: ProjectV1,
+        mediaAssetAssignments: Map<String, String>,
+    ): ProjectV1 {
         val canonicalJson = ProjectFormatV1Json.encode(project)
         val createdAt = toEpochMillis(project.createdAt, "createdAt")
         val updatedAt = toEpochMillis(project.updatedAt ?: project.createdAt, "updatedAt")
@@ -27,39 +61,37 @@ class RoomProjectRepository(
             documentJson = canonicalJson,
         )
 
-        database.withTransaction {
-            val assetDao = database.mediaAssetDao()
-            val previousLinks = assetDao.listProjectAssetLinks(project.projectId)
-            database.projectDao().upsert(entity)
-            assetDao.deleteProjectAssetLinks(project.projectId)
-            val referencedIds = buildList {
-                project.audio?.assetId?.let(::add)
-                project.tracks.flatMap { it.clips }.forEach { add(it.assetId) }
-            }.distinct()
-            require(mediaAssetAssignments.keys.all { it in referencedIds }) {
-                "Media asset assignments must target references present in the saved project"
-            }
-            if (referencedIds.isNotEmpty()) {
-                val previousById = previousLinks.associateBy { it.projectAssetId }
-                assetDao.insertProjectAssetLinks(
-                    referencedIds.map { id ->
-                        ProjectAssetLinkEntity(project.projectId, id, previousById[id]?.mediaAssetId)
-                    },
+        val assetDao = database.mediaAssetDao()
+        val previousLinks = assetDao.listProjectAssetLinks(project.projectId)
+        database.projectDao().upsert(entity)
+        assetDao.deleteProjectAssetLinks(project.projectId)
+        val referencedIds = buildList {
+            project.audio?.assetId?.let(::add)
+            project.tracks.flatMap { it.clips }.forEach { add(it.assetId) }
+        }.distinct()
+        require(mediaAssetAssignments.keys.all { it in referencedIds }) {
+            "Media asset assignments must target references present in the saved project"
+        }
+        if (referencedIds.isNotEmpty()) {
+            val previousById = previousLinks.associateBy { it.projectAssetId }
+            assetDao.insertProjectAssetLinks(
+                referencedIds.map { id ->
+                    ProjectAssetLinkEntity(project.projectId, id, previousById[id]?.mediaAssetId)
+                },
+            )
+            mediaAssetAssignments.forEach { (projectAssetId, mediaAssetId) ->
+                val attachedRows = assetDao.attachAssetToProjectReference(
+                    project.projectId,
+                    projectAssetId,
+                    mediaAssetId,
                 )
-                mediaAssetAssignments.forEach { (projectAssetId, mediaAssetId) ->
-                    val attachedRows = assetDao.attachAssetToProjectReference(
-                        project.projectId,
-                        projectAssetId,
-                        mediaAssetId,
-                    )
-                    check(attachedRows == 1) {
-                        "Media asset '$mediaAssetId' is missing or not READY for project reference '$projectAssetId'"
-                    }
+                check(attachedRows == 1) {
+                    "Media asset '$mediaAssetId' is missing or not READY for project reference '$projectAssetId'"
                 }
             }
-            val oldMediaIds = previousLinks.mapNotNull { it.mediaAssetId }.distinct()
-            if (oldMediaIds.isNotEmpty()) assetDao.markUnreferencedForCleanup(oldMediaIds)
         }
+        val oldMediaIds = previousLinks.mapNotNull { it.mediaAssetId }.distinct()
+        if (oldMediaIds.isNotEmpty()) assetDao.markUnreferencedForCleanup(oldMediaIds)
         return ProjectFormatV1Json.decode(canonicalJson)
     }
 
@@ -103,6 +135,12 @@ class RoomProjectRepository(
             throw CorruptProjectRecordException(projectId, error)
         }
 }
+
+class ProjectNotFoundForAudioReplacementException(projectId: String) :
+    IllegalArgumentException("Project '$projectId' no longer exists.")
+
+class ProjectAudioReferenceConflictException(projectId: String) :
+    IllegalStateException("Project '$projectId' audio reference changed during import.")
 
 class CorruptProjectRecordException(projectId: String, cause: Throwable) : IllegalStateException(
     "Stored CINEBEAT project '$projectId' is invalid; record was preserved for recovery",

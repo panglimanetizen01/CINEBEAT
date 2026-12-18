@@ -8,7 +8,9 @@ import androidx.room.Room
 import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cinebeat.android.project.ProjectAudioV1
 import com.cinebeat.android.project.ProjectFormatException
+import com.cinebeat.android.project.ProjectFormatV1Json
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -296,7 +298,6 @@ class RoomProjectRepositoryTest {
 
         val imported = importer.import(
             projectId = "import-project",
-            projectAssetId = "asset",
             uri = Uri.parse("content://test.provider/document/1"),
             maximumBytes = 16,
         )
@@ -348,7 +349,6 @@ class RoomProjectRepositoryTest {
             runBlocking {
                 importer.import(
                     projectId = "decoder-failure-project",
-                    projectAssetId = "asset",
                     uri = Uri.parse("content://test.provider/document/invalid"),
                     maximumBytes = 16,
                 )
@@ -390,7 +390,6 @@ class RoomProjectRepositoryTest {
             runBlocking {
                 importer.import(
                     projectId = "missing-project",
-                    projectAssetId = "missing-asset",
                     uri = Uri.parse("content://missing.provider/document/1"),
                     maximumBytes = 1024,
                 )
@@ -417,7 +416,6 @@ class RoomProjectRepositoryTest {
             runBlocking {
                 importer.import(
                     projectId = "provider-project",
-                    projectAssetId = "asset",
                     uri = Uri.parse("content://missing.provider/document/1"),
                     maximumBytes = 1024,
                 )
@@ -706,6 +704,39 @@ class RoomProjectRepositoryTest {
         store.delete(stored.fileName)
         database.mediaAssetDao().deleteIfUnreferenced(assetId)
         Unit
+    }
+
+    @Test
+    fun audioReplacementRejectsConcurrentReferenceChangeWithoutOverwritingIt() = runBlocking {
+        repository.save(
+            projectJsonWithAssetReferences(
+                "audio-replacement-conflict",
+                "Audio replacement conflict",
+                "original-audio",
+                "clip-asset",
+            ),
+        )
+        val concurrentProject = repository.findById("audio-replacement-conflict")!!.copy(
+            audio = ProjectAudioV1(assetId = "concurrent-audio", displayName = "concurrent.mp3"),
+            audioWasPresent = true,
+            updatedAt = "2026-12-18T00:00:01Z",
+        )
+        repository.save(ProjectFormatV1Json.encode(concurrentProject))
+
+        assertThrows(ProjectAudioReferenceConflictException::class.java) {
+            runBlocking {
+                repository.replaceAudioIfUnchanged(
+                    projectId = "audio-replacement-conflict",
+                    expectedAudio = ProjectAudioV1(assetId = "original-audio"),
+                    expectedAudioWasPresent = true,
+                    replacementAudio = ProjectAudioV1(assetId = "replacement-audio", displayName = "replacement.mp3"),
+                    updatedAt = "2026-12-18T00:00:02Z",
+                    mediaAssetId = "not-ready-media",
+                )
+            }
+        }
+
+        assertEquals("concurrent-audio", repository.findById("audio-replacement-conflict")?.audio?.assetId)
     }
 
     private fun importingAsset(id: String, fileName: String, createdAtEpochMs: Long) =

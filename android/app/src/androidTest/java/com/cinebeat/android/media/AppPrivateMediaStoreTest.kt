@@ -127,6 +127,33 @@ class AppPrivateMediaStoreTest {
     }
 
     @Test
+    fun kernelEnospcFailureRemovesTemporaryAndFinalFiles() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = AppPrivateMediaStore(context)
+        val assetId = java.util.UUID.randomUUID().toString()
+        val directory = java.io.File(context.filesDir, AppPrivateMediaStore.MEDIA_DIRECTORY_NAME)
+        val temporary = java.io.File(directory, ".$assetId.part")
+        val finalFile = store.resolve("$assetId.media")
+        store.outputStreamFactory = {
+            java.io.FileOutputStream("/dev/full")
+        }
+
+        val failure = assertThrows(java.io.IOException::class.java) {
+            store.copy(
+                ByteArrayInputStream(ByteArray(32) { it.toByte() }),
+                maximumBytes = 32,
+                mediaAssetId = assetId,
+            )
+        }
+        assertTrue(
+            failure.message.orEmpty().contains("ENOSPC", ignoreCase = true) ||
+                failure.message.orEmpty().contains("No space left on device", ignoreCase = true),
+        )
+        assertFalse(temporary.exists())
+        assertFalse(finalFile.exists())
+    }
+
+    @Test
     fun rejectsPathTraversalAndNonAssetFilenames() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val store = AppPrivateMediaStore(context)
