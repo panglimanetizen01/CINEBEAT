@@ -133,10 +133,15 @@ jobs:
       - run:
           name: Assemble Android debug APK and test bidirectional project interchange
           command: ./android/gradlew -p android --no-daemon :app:assembleDebug :app:testDebugUnitTest
+      - run:
+          name: Verify Android-generated interchange artifact
+          command: |
+            test -s android/app/build/interchange/android-generated-v1.json
+            sha256sum android/app/build/interchange/android-generated-v1.json
       - persist_to_workspace:
           root: .
           paths:
-            - build/interchange/android-generated-v1.json
+            - android/app/build/interchange/android-generated-v1.json
       - store_test_results:
           path: android/app/build/test-results/testDebugUnitTest
       - store_artifacts:
