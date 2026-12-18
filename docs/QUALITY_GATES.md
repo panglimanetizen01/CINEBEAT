@@ -121,3 +121,13 @@ GitHub Actions run [#257](https://github.com/panglimanetizen01/CINEBEAT/actions/
 CircleCI commit statuses for this exact SHA report all six contexts SUCCESS (publishing-contract, test-lab-catalog, desktop, android, native-audio, project-interchange-verify). CircleCI Android runs assemble plus JVM unit tests and does not compile/run Android instrumentation sources; its green status does not contradict the GitHub Actions failure.
 
 The focused correction uses `java.io.RandomAccessFile(file, "rw").use { it.setLength(...) }` to truncate the fixture through the API that owns the file-length mutation. Re-run exact-commit GitHub Actions to validate instrumentation compilation and execute the valid AAC, truncated-container, and timeout cases. LAB-04 remains partial; malformed/hostile media corpus, manual SAF provider/device validation, and low-storage/process-death recovery remain open.
+
+
+## Exact-HEAD Android instrumentation failure and corrective patch — 2026-12-18
+
+GitHub Actions run [#258](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50187360485) on `723b299c9495e0a353dafe0ecafadab677de106b` completed FAILURE. The Android build, JVM tests, and Android/Desktop interchange step passed; connected instrumentation executed 33 tests and reported 2 failures (31 passed, 0 skipped):
+
+- `RoomProjectRepositoryTest.recoveryDeletesUnreferencedCleanupPendingFileAndRegistryRow` failed during `AppPrivateMediaStore` construction at `AppPrivateMediaStore.kt:20`. Source inspection found a startup/test initialization race: `exists() || mkdirs()` can fail if another caller creates the directory after the existence check, because the losing `mkdirs()` call returns false even though the directory is now valid. The constructor now attempts creation when absent and then verifies `isDirectory`, making concurrent initialization idempotent. Patch commit: `b9b8dabd4f34832092dbd1ef71a8527586d585a6`.
+- `AndroidAudioDecoderValidatorTest.rejectsTruncatedAudioContainer` failed because truncating the generated MP4/AAC fixture to half its length still left a decodable container on the API 36 emulator. The test now truncates to one byte, ensuring the fixture cannot retain a valid container/sample table. Patch commit: `129fa7fb87606f17c44e935a101e5d966ddf0e0d`.
+
+CircleCI reported all six contexts SUCCESS for the pre-patch SHA; its Android job does not run emulator instrumentation, so it does not override the GitHub Actions result. The two corrective commits are implemented but their exact-commit validation is pending. Do not mark LAB-04 instrumentation as passing until the next GitHub Actions JUnit artifact is inspected. Manual SAF/provider validation, hostile-media corpus, and low-storage/process-death recovery remain open.
