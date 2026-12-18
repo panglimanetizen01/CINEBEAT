@@ -243,3 +243,8 @@ References: [CycloneDX Gradle plugin](https://github.com/CycloneDX/cyclonedx-gra
 - CircleCI statuses at the same commit: publishing-contract, test-lab-catalog, desktop, and native-audio SUCCESS (4/4); Android PENDING. No CircleCI Android command output was available. The previous checkpoint's Android failure cannot be assumed to repeat.
 - No source or CI configuration changes were made. Local build/test remains NOT_RUN.
 
+
+
+## CircleCI Android failure follow-up — 2026-12-18
+
+Exact commit: `53409ec047cb47a21ee57e809f079b49e40ff330`. CircleCI reports `ci/circleci: android` as FAILURE; the other four observed contexts (publishing-contract, test-lab-catalog, desktop, native-audio) are SUCCESS. The failing job is [Android](https://app.circleci.com/workflow/627cdb0e-d431-462c-bfb4-6521946b0c79/job/56cf1c36-d370-4643-9833-db399eb1b19c). Its checked-in scope is limited to Java/SDK verification, Android SDK installation, then `./android/gradlew -p android --no-daemon :app:assembleDebug :app:testDebugUnitTest`; CircleCI does not run emulator-backed Room instrumentation. The CircleCI job page and logs are inaccessible from the current execution environment, and no CircleCI API credentials/tool are connected. Therefore the first failing step/command and root cause are **NOT_VERIFIED**. Do not infer an Android source, SDK, dependency, or test defect and do not patch configuration without the first failing command. GitHub Actions run #50215450055 remains IN_PROGRESS at the Android assemble/unit/interchange step at this observation; KVM and Room instrumentation have not started. The four non-Android GitHub Actions jobs are SUCCESS. Local build/test: NOT_RUN.
