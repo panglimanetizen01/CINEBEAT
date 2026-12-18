@@ -101,6 +101,49 @@ class AndroidAudioDecoderValidatorTest {
     }
 
     @Test
+    fun rejectsDeterministicMalformedMediaCorpus() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val validFixture = createAacFixture(context)
+        val original = validFixture.readBytes()
+        val invalidBoxSizes = listOf(0, 7, -1).map { size ->
+            "invalid-box-size-$size" to original.copyOf().apply {
+                this[0] = (size ushr 24).toByte()
+                this[1] = (size ushr 16).toByte()
+                this[2] = (size ushr 8).toByte()
+                this[3] = size.toByte()
+            }
+        }
+        val invalidBoxType = original.copyOf().apply {
+            this[4] = 'z'.code.toByte()
+            this[5] = 'z'.code.toByte()
+            this[6] = 'z'.code.toByte()
+            this[7] = 'z'.code.toByte()
+        }
+        val corpus = listOf(
+            "empty-file" to byteArrayOf(),
+            "one-byte-file" to byteArrayOf(0x43),
+            "truncated-box-header" to original.copyOfRange(0, 7),
+            "header-only-container" to original.copyOfRange(0, 8),
+            "random-short-payload" to ByteArray(64) { (it * 37 + 11).toByte() },
+            "random-large-payload" to ByteArray(4_096) { 0xFF.toByte() },
+            "invalid-box-type" to invalidBoxType,
+        ) + invalidBoxSizes
+
+        val file = File.createTempFile("cinebeat-malformed-corpus-", ".bin", context.cacheDir)
+        try {
+            corpus.forEach { (_, payload) ->
+                file.writeBytes(payload)
+                assertThrows(AudioMediaValidationException::class.java) {
+                    AndroidAudioDecoderValidator(validationTimeoutMs = 5_000L).validate(file)
+                }
+            }
+        } finally {
+            file.delete()
+            validFixture.delete()
+        }
+    }
+
+    @Test
     fun failsClosedWhenDecodeDeadlineIsExceeded() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = createAacFixture(context)
