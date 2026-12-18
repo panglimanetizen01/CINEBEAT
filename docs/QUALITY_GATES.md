@@ -557,3 +557,13 @@ Implementation commit range: `bca391b504394419c38262e3ffd3ec3f363af261` through 
 ## Post-media-commit project reference consistency — 2026-12-18
 
 The coordinator now distinguishes pre-commit failure from post-media-commit failure. Before the Room READY/link transaction commits, failure/cancellation restores the previous project audio reference. After the Room link commits, a failure in the subsequent portable project metadata save leaves the staged asset ID in the project document rather than reverting JSON to the old asset ID and creating a dangling Room link. The failure remains surfaced to the caller; optional display/decoder metadata may need repair. This is a consistency guard, not a claim that cross-repository persistence is a single SQLite transaction. Exact-HEAD CI pending.
+
+
+## CI compile failure remediation — 2026-12-18
+
+The first cancellation implementation CI runs found two source compile errors:
+
+1. Run [#50275704330](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50275704330), SHA `d2f38e633ab95a57dbbe400f6e989465a50b0c78`: `BoundedMediaCopierTest.kt:65` unresolved `assertTrue`; fixed by importing `org.junit.Assert.assertTrue` in `63a4926d79005cf6a448049c4dcc487ab7791d2a`.
+2. Runs [#50276117326](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50276117326) and [#50276357488](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50276357488): `ProjectAudioImportCoordinator.kt:97` missing explicit return from a block-bodied suspend function; fixed with `return finalized` in `a5525cab29d5ee18000e22701173266eaa084aaf`.
+
+Both failures were root-caused from GitHub Actions logs and corrected. They remain FAIL on their historical SHAs. Latest corrected HEAD CI is pending. Local Gradle remains NOT_RUN.

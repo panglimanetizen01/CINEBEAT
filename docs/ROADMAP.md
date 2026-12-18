@@ -340,3 +340,8 @@ A failed import now retries deletion of both the final media file and its siblin
 ## LAB-04 post-commit consistency guard — 2026-12-18
 
 ProjectAudioImportCoordinator now restores the previous audio reference only when the Room media/link transaction has not committed. If portable project metadata persistence fails after the Room link commits, it retains the staged asset ID in the project document to keep reference identity consistent and surfaces the failure. This avoids a dangling Room link, although optional metadata may require later repair. Exact-HEAD validation pending.
+
+
+## LAB-04 CI compile remediation — 2026-12-18
+
+Two CI compile defects were diagnosed from job logs and corrected: missing JUnit `assertTrue` import in `BoundedMediaCopierTest.kt` (commit `63a4926d79005cf6a448049c4dcc487ab7791d2a`), and missing explicit `return finalized` in the block-bodied `ProjectAudioImportCoordinator.importAudio` function (commit `a5525cab29d5ee18000e22701173266eaa084aaf`). The failed historical runs remain recorded as FAIL; corrected exact-HEAD CI is pending.

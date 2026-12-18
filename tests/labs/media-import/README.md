@@ -168,3 +168,10 @@ Cleanup retry refinement: import failure cleanup now attempts both the final `.m
 
 
 Post-commit project-reference protection: the coordinator records when the Room media asset/link transaction has committed. Before that point, failures restore the previous project audio reference. After that point, a failure while persisting optional project audio metadata does not roll the JSON reference back to the old asset, because doing so would leave the committed Room link pointing at an asset no longer referenced by the project document. The staged asset ID is retained so project and Room link identity remain consistent; metadata persistence failure is surfaced to the caller for follow-up repair.
+
+
+## CI compile failures and corrections — 2026-12-18
+
+- GitHub Actions #50275704330 on `d2f38e633ab95a57dbbe400f6e989465a50b0c78` failed at `:app:compileDebugUnitTestKotlin`: `BoundedMediaCopierTest.kt:65` had an unresolved `assertTrue` reference. Added the missing JUnit import in commit `63a4926d79005cf6a448049c4dcc487ab7791d2a`.
+- GitHub Actions #50276117326 on `079154a0f7471f7c162f15378f13d51a53e78f4c` and #50276357488 on `53b47cb954e08709590af33e39ff40f4a4e2b80a` failed at `:app:compileDebugKotlin`: `ProjectAudioImportCoordinator.kt:97` lacked an explicit return in its block-bodied suspend function. Added `return finalized` in commit `a5525cab29d5ee18000e22701173266eaa084aaf`.
+- These are implementation compile failures, not infrastructure failures. The latest branch commit includes both corrections. Exact-HEAD CI for the corrected implementation and synchronized docs is pending; do not mark Android build/tests PASS yet.
