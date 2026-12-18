@@ -207,6 +207,6 @@ Phase 1 remains ACTIVE. Phases 2–5 remain LOCKED.
 | LAB-04 Media import | PARTIAL | PARTIAL — real ENOSPC revalidation, OS process kill, physical SAF/device |
 | LAB-06 Native DSP foundation | VERIFIED | PARTIAL — Phase 2 algorithms and Phase 5 device hardening |
 
-Evidence commit `95437b49cd523ee8a825b568a9ce534916e7149d`: GitHub Actions #436 SUCCESS 5/5; CircleCI 6/6 SUCCESS; 42/42 JVM tests; 50 instrumentation tests with zero failures/errors and one skipped real-filesystem ENOSPC case. The skip is not accepted as a pass. Commit `342e7dd26700478d05b55df7d82f2dee4fd165c5` fixes emulator detection so the ENOSPC test runs on ranchu/goldfish/sdk_gphone AVDs; GitHub Actions #437 and CircleCI validation are pending.
+Evidence commit `e0f73d2b99b6a456ad9f55dc2c814f1f2aa0edcb`: GitHub Actions #439 SUCCESS 5/5 and CircleCI 6/6 SUCCESS on the same SHA. Android JUnit: 42/42 JVM tests and 50/50 API 36 instrumentation tests, 92/92 total, zero failures/errors/skips. The real filesystem ENOSPC test executed and passed on the bounded 2 GiB emulator filesystem.
 
-**Gate decision: NOT PASSED.** LAB-04 remains PARTIAL; no Phase 2 work is authorized.
+**Gate decision: NOT PASSED.** LAB-04 remains PARTIAL because abrupt OS process-kill recovery and physical SAF/provider/device validation remain open. No Phase 2 work is authorized.

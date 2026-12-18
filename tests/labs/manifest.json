@@ -181,7 +181,7 @@
         "Exact-HEAD verification 2026-12-18: GitHub Actions #424 SUCCESS 5/5 on 81b0c3303e3a2d16fcc5b97168b15c4b68700dd5; inspected Android JUnit artifact 17228641366 confirms JVM 42/42 and API 36 connected instrumentation 46/46 passed with zero failures/errors/skips. Explicit passing cases: recoveryRetainsCleanupPendingRowWhenFileDeletionFails and syncFailureAfterCompleteWriteRemovesTemporaryAndFinalFiles. CircleCI commit statuses 6/6 SUCCESS. These deterministic tests do not simulate actual ENOSPC/full-filesystem, low-storage, abrupt process-kill/power-loss, physical SAF/provider/device, broader hostile-media, or Desktop media lifecycle. LAB-04 remains partial; Desktop media lifecycle NOT_IMPLEMENTED; local Gradle NOT_RUN."
       ],
       "phase1GateStatus": "PARTIAL",
-      "phase1GateEvidence": "Run #436 had zero failures/errors but skipped realFilesystemEnospcRemovesTemporaryAndFinalFiles due incorrect emulator detection. Commit 342e7dd fixes detection; #437 pending. Abrupt OS process-kill recovery and physical SAF/provider/device tests remain open."
+      "phase1GateEvidence": "Real filesystem ENOSPC test VERIFIED on exact commit e0f73d2 (GitHub Actions #439, API 36 emulator, 2 GiB data partition; 92/92 Android tests, zero failures/errors/skips). Remaining blockers: abrupt OS process-kill recovery and physical SAF/provider/device validation; hostile-media corpus and Desktop media lifecycle boundary also remain open."
     },
     {
       "id": "LAB-05",
@@ -348,9 +348,9 @@
       "PARTIAL": "Some scope is verified but mandatory scope remains open",
       "VERIFIED": "Acceptance criteria passed with reproducible evidence"
     },
-    "currentBlocker": "LAB-04 remains PARTIAL. The real filesystem ENOSPC test was skipped on run #436 because the emulator detector did not recognize the Pixel 6 AVD. Commit 342e7dd corrects detection; run #437 must execute it with zero skips. Abrupt OS process-kill recovery and physical SAF/provider/device validation also remain open.",
-    "lastEvidenceCommit": "95437b49cd523ee8a825b568a9ce534916e7149d",
-    "pendingValidationCommit": "342e7dd26700478d05b55df7d82f2dee4fd165c5",
+    "currentBlocker": "LAB-04 remains PARTIAL after real filesystem ENOSPC passed on API 36 emulator. Remaining mandatory evidence: abrupt OS process-kill recovery and physical Android SAF/provider/device validation. Do not enter Phase 2 until these and all other Phase 1 exit criteria are VERIFIED.",
+    "lastEvidenceCommit": "e0f73d2b99b6a456ad9f55dc2c814f1f2aa0edcb",
+    "pendingValidationCommit": null,
     "phase1GateStatus": "BLOCKED"
   }
 }

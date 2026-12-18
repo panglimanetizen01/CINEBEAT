@@ -305,11 +305,11 @@ Remaining mandatory validation:
 
 Until every applicable item is verified and the LAB-04 lab owner records the evidence, LAB-04 remains PARTIAL and Phase 2 remains LOCKED.
 
-## Phase 1 gate status — PARTIAL
+## Phase 1 gate status — PARTIAL (updated 2026-12-18)
 
-Current source commit `342e7dd26700478d05b55df7d82f2dee4fd165c5` broadens emulator detection for the real filesystem ENOSPC test. GitHub Actions #436 on the preceding commit `95437b49cd523ee8a825b568a9ce534916e7149d` passed 42/42 JVM tests and 50 instrumentation tests with zero failures/errors, but the filesystem ENOSPC case was skipped due the old emulator guard. The new guard is IMPLEMENTED_NOT_VERIFIED pending run #437; the skip is not a pass.
+**Real filesystem ENOSPC: VERIFIED.** GitHub Actions #439 on exact commit `e0f73d2b99b6a456ad9f55dc2c814f1f2aa0edcb` passed 5/5 jobs; CircleCI passed 6/6 contexts. Android JUnit recorded 42/42 JVM and 50/50 API 36 instrumentation tests, 92/92 total with zero failures/errors/skips. The test `realFilesystemEnospcRemovesTemporaryAndFinalFiles` filled the bounded 2 GiB emulator data partition through filesystem allocation, induced an actual ENOSPC write failure, and verified cleanup of temporary and final media paths.
 
-The current importer/finalizer invariant is:
+The importer/finalizer invariant:
 1. Create `IMPORTING` registry row.
 2. Bounded private copy and full-track decoder validation.
 3. Mark media `READY` but unlinked.
@@ -317,11 +317,10 @@ The current importer/finalizer invariant is:
 5. If the original audio snapshot changed or the project disappeared, abort and clean up the unlinked asset.
 6. Startup recovery removes READY-but-unlinked assets from a prior process, subject to the process-start cutoff.
 
-Remaining Phase 1 blockers:
-- [ ] Real filesystem ENOSPC test executes on the bounded 2 GiB API 36 emulator with zero skips and proves temporary/final cleanup.
+Remaining mandatory LAB-04 blockers:
 - [ ] Abrupt OS process-kill recovery; database close/reopen simulation is not equivalent.
 - [ ] Physical Android SAF/provider/device import validation.
 - [ ] Expanded malformed/hostile-media decoder corpus and failure cleanup.
-- [ ] Confirm platform-specific Desktop media lifecycle boundary before closing the architecture gate.
+- [ ] Confirm platform-specific Desktop media lifecycle boundary before closing the Phase 1 architecture gate.
 
-The `/dev/full` attempt was rejected by Android SELinux and was removed; no permission weakening was introduced. LAB-04 remains `partial`.
+The earlier `/dev/full` attempt was rejected by Android SELinux and was removed; no permission weakening was introduced. LAB-04 remains `partial`; Phase 2 remains LOCKED.
