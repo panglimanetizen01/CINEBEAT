@@ -1,5 +1,7 @@
 package com.cinebeat.android.media
 
+import android.content.Intent
+import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -18,11 +20,18 @@ class AndroidMediaAssetImporterTest {
     private val mediaStore = AppPrivateMediaStore(context)
     private var importedFileName: String? = null
     private var sourceFile: File? = null
+    private var grantedUri: Uri? = null
+
+    private fun grantReadPermission(uri: Uri) {
+        context.grantUriPermission(context.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        grantedUri = uri
+    }
 
     @After
     fun cleanup() {
         importedFileName?.let(mediaStore::delete)
         sourceFile?.delete()
+        grantedUri?.let { context.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
         TestAudioDocumentsProvider.documentFile = null
         TestAudioDocumentsProvider.declaredSize = null
     }
@@ -41,6 +50,7 @@ class AndroidMediaAssetImporterTest {
             TestAudioDocumentsProvider.AUTHORITY,
             TestAudioDocumentsProvider.AUDIO_DOCUMENT_ID,
         )
+        grantReadPermission(uri)
         val assetId = UUID.randomUUID().toString()
         val imported = AndroidMediaAssetImporter(context.contentResolver, mediaStore).import(
             uri = uri,
