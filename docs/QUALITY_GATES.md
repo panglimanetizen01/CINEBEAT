@@ -294,3 +294,15 @@ Observed while branch HEAD was `ff5212068375192a2fc87def970ee909c7294e5d` (branc
 - GitHub Actions run [#325](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50217148042), exact current branch SHA `ff5212068375192a2fc87def970ee909c7294e5d`: Test Lab Catalog, Publishing Contract, Desktop, and Native DSP SUCCESS; Android job IN_PROGRESS at assemble/unit/interchange; Room instrumentation and report upload pending.
 - CircleCI statuses on SHA `3638c8ce001c69723fe113af6d8cdd9a84c3` remain four SUCCESS and Android FAILURE. On current SHA `ff5212068375192a2fc87def970ee909c7294e5d`, CircleCI Android is PENDING while the new workflow starts; other four gates SUCCESS. The prior failure's first failing command/root cause remains NOT_VERIFIED.
 - No application source or CI configuration patch. Local build/test NOT_RUN. Do not treat the still-running Room instrumentation or newer Android job as pass/fail until completion.
+
+
+## Exact-HEAD CI follow-up — 2026-12-18
+
+Observed branch: `work/cinebeat-foundation`. Exact HEAD: `533e79c6411fceef0ca196ad7b0c6fdd4a695061`.
+
+- CircleCI workflow [47c47783-582d-4616-97ef-a76e15a31a80](https://app.circleci.com/workflow/47c47783-582d-4616-97ef-a76e15a31a80): test-lab-catalog, publishing-contract, desktop, and native-audio SUCCESS; Android FAILURE at [job bf87449d](https://app.circleci.com/workflow/47c47783-582d-4616-97ef-a76e15a31a80/job/bf87449d-9c3b-4952-89b4-c1db8c55ba01). The CircleCI job page is inaccessible through available tools and no CircleCI connector/API is exposed. First failing step/command and root cause remain NOT_VERIFIED. CircleCI Android's checked-in scope is assembleDebug plus testDebugUnitTest; it does not run emulator-backed Room instrumentation.
+- GitHub Actions run [#327](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50217370751), exact same SHA: Test Lab Catalog, Publishing Contract, Desktop, and Native DSP SUCCESS (4/4). Android job #154876323269 remains IN_PROGRESS at combined assemble, JVM unit-test, and Android/Desktop interchange step; KVM and Room instrumentation have not started. Android job logs return BlobNotFound, not a test result.
+- Earlier GitHub Actions runs #323 (SHA `3638c8ce001c69723fe113af6d8cdd9a84c3`) and #325 (SHA `ff5212068375192a2fc87def970ee909c7294e5`) remain IN_PROGRESS at the latest poll, with Room persistence instrumentation IN_PROGRESS. Their run/job timestamps have not advanced since the previous observation; no final JUnit artifacts are available.
+- CircleCI failure is therefore confirmed at current HEAD, but its failing command and root cause are still NOT_VERIFIED. Do not attribute it to Room instrumentation, emulator provisioning, SDK package installation, or a source defect without CircleCI step output.
+- No application source or CI configuration patch was made. Local build/test NOT_RUN. Branch remains `work/cinebeat-foundation`; no merge or release.
+- Next required evidence: CircleCI Android first failing command/step output, plus final GitHub Actions Android job and JUnit artifacts. No speculative source, SDK, executor, dependency, or Gradle changes.
