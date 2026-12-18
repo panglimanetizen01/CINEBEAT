@@ -129,12 +129,16 @@ class RoomMediaAssetImporter(
         } catch (error: Exception) {
             if (!committed) {
                 withContext(NonCancellable) {
-                    val fileRemoved = runCatching {
+                    val finalFileRemoved = runCatching {
                         val file: File = mediaStore.resolve(fileName)
                         !file.exists() || mediaStore.delete(fileName)
                     }.getOrDefault(false)
+                    val temporaryFileRemoved = runCatching {
+                        mediaStore.deleteTemporaryFor(fileName)
+                    }.getOrDefault(false)
+                    val filesRemoved = finalFileRemoved && temporaryFileRemoved
                     runCatching {
-                        if (fileRemoved) {
+                        if (filesRemoved) {
                             val deleted = dao.deleteIfUnreferenced(mediaAssetId)
                             if (deleted == 0) dao.markCleanupPending(mediaAssetId)
                         } else {

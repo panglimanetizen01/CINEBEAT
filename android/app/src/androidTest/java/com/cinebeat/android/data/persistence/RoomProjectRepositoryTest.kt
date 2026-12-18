@@ -446,6 +446,11 @@ class RoomProjectRepositoryTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
         val stored = store.copy(ByteArrayInputStream(byteArrayOf(4, 5, 6)), maximumBytes = 10)
+        val temporaryFile = java.io.File(
+            context.filesDir,
+            "${com.cinebeat.android.media.AppPrivateMediaStore.MEDIA_DIRECTORY_NAME}/.${stored.mediaAssetId}.part",
+        )
+        temporaryFile.writeBytes(byteArrayOf(9, 9))
         database.mediaAssetDao().insertAsset(
             readyAsset(stored.mediaAssetId, stored.fileName).copy(
                 state = MediaAssetEntity.STATE_CLEANUP_PENDING,
@@ -457,6 +462,7 @@ class RoomProjectRepositoryTest {
         assertEquals(1, report.removedAssets)
         assertEquals(0, report.retainedForRetry)
         assertFalse(store.resolve(stored.fileName).exists())
+        assertFalse(temporaryFile.exists())
         assertNull(database.mediaAssetDao().findAsset(stored.mediaAssetId))
     }
 

@@ -35,16 +35,12 @@ class MediaAssetRecovery(
             } catch (_: Exception) {
                 false
             }
-            val temporaryFileRemoved = if (
-                asset.state == com.cinebeat.android.data.persistence.MediaAssetEntity.STATE_IMPORTING
-            ) {
-                try {
-                    mediaStore.deleteTemporaryFor(asset.fileName)
-                } catch (_: Exception) {
-                    false
-                }
-            } else {
-                true
+            // A failed cleanup can transition an abandoned IMPORTING row to
+            // CLEANUP_PENDING. Retry the sibling .part file for both states.
+            val temporaryFileRemoved = try {
+                mediaStore.deleteTemporaryFor(asset.fileName)
+            } catch (_: Exception) {
+                false
             }
             val fileRemoved = finalFileRemoved && temporaryFileRemoved
             if (fileRemoved) {
