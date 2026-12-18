@@ -306,3 +306,16 @@ Observed branch: `work/cinebeat-foundation`. Exact HEAD: `533e79c6411fceef0ca196
 - CircleCI failure is therefore confirmed at current HEAD, but its failing command and root cause are still NOT_VERIFIED. Do not attribute it to Room instrumentation, emulator provisioning, SDK package installation, or a source defect without CircleCI step output.
 - No application source or CI configuration patch was made. Local build/test NOT_RUN. Branch remains `work/cinebeat-foundation`; no merge or release.
 - Next required evidence: CircleCI Android first failing command/step output, plus final GitHub Actions Android job and JUnit artifacts. No speculative source, SDK, executor, dependency, or Gradle changes.
+
+
+## Exact-HEAD CI verification — 2026-12-18
+
+Observed branch: `work/cinebeat-foundation`. Exact HEAD at observation: `d1efaf55b7331e9114b88c893eca0ca2055ccba5`.
+
+- GitHub Actions run [#329](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50217649848) completed SUCCESS on this exact SHA. All five jobs passed: Android debug build/unit tests, Test Lab inventory, Desktop typecheck/production build, Publishing Contract v1, and Native DSP.
+- Android job #154877255011 completed every step successfully, including assemble + JVM unit tests + Android/Desktop interchange, KVM enablement, Room persistence instrumentation, and test-report upload.
+- Downloaded and inspected artifact `android-unit-test-reports` (artifact ID `17191409965`; SHA-256 `33b1fe32434475782565af5a0a5cb6320e49fc1a1e6b2560a9665ff2ca99db70`). JUnit XML confirms 38/38 JVM unit tests and 35/35 API 36 connected instrumentation tests passed; zero failures, errors, or skips. Instrumentation exit code is 0. This validates the Android tests represented by the report artifact on exact HEAD.
+- CircleCI workflow [74418a67-be74-4ca7-9fee-f9e9540e9b15](https://app.circleci.com/workflow/74418a67-be74-4ca7-9fee-f9e9540e9b15): test-lab-catalog, publishing-contract, desktop, and native-audio SUCCESS; Android FAILURE at [job d9fad179](https://app.circleci.com/workflow/74418a67-be74-4ca7-9fee-f9e9540e9b15/job/d9fad179-2205-4482-884a-67e1c2d7d379). CircleCI job page/logs remain inaccessible through available tools; no CircleCI connector/API tool is exposed. First failing step/command and root cause remain NOT_VERIFIED. Do not infer that CircleCI's failure is an Android source defect or the same issue as any prior checkpoint.
+- The exact-SHA GitHub Actions success does not override or explain the independent CircleCI Android failure. Keep the CircleCI diagnosis BLOCKED until command-level logs are available.
+- No application source, Android build configuration, or CI configuration was changed. Local build/test NOT_RUN. No merge or release; `main` remains untouched.
+- Next action: obtain the CircleCI Android job's first failed step and full relevant output, then compare its executor/environment/command with the passing GitHub Actions Android path before proposing a minimal patch.
