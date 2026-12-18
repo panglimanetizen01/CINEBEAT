@@ -645,7 +645,7 @@ class RoomProjectRepositoryTest {
     }
 
     @Test
-    fun recoveryRemovesReadyUnreferencedAssetAfterProcessRestartWithoutChangingProjectAudio() = runBlocking {
+    fun recoveryRemovesReadyUnreferencedAssetAfterDatabaseRestartSimulationWithoutChangingProjectAudio() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val databaseName = "cinebeat-ready-orphan-recovery-test.db"
         context.deleteDatabase(databaseName)

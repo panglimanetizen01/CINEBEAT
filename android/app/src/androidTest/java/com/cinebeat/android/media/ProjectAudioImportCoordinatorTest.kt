@@ -152,7 +152,11 @@ class ProjectAudioImportCoordinatorTest {
 
     @Test
     fun finalProjectCommitFailurePreservesPreviousAudioAndDiscardsUnlinkedMedia() = runBlocking {
-        projects.save(ProjectFormatV1Json.encode(project("post-commit-metadata-failure")))
+        val original = project("post-commit-metadata-failure").copy(
+            audio = ProjectAudioV1(assetId = "previous-audio", displayName = "previous.mp3"),
+            audioWasPresent = true,
+        )
+        projects.save(ProjectFormatV1Json.encode(original))
         database.openHelper.writableDatabase.execSQL(
             """
             CREATE TRIGGER fail_final_audio_metadata_insert
@@ -212,7 +216,8 @@ class ProjectAudioImportCoordinatorTest {
         }
 
         val persisted = projects.findById("post-commit-metadata-failure")
-        assertNull(persisted?.audio)
+        assertEquals("previous-audio", persisted?.audio?.assetId)
+        assertEquals("previous.mp3", persisted?.audio?.displayName)
         assertNull(database.mediaAssetDao().findProjectAssetLink(
             "post-commit-metadata-failure",
             "committed-audio-reference",

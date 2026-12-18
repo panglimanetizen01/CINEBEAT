@@ -1,6 +1,7 @@
 package com.cinebeat.android.media
 
 import android.net.Uri
+import com.cinebeat.android.data.persistence.MediaAssetEntity
 import com.cinebeat.android.data.persistence.RoomProjectRepository
 import com.cinebeat.android.project.ProjectAudioV1
 import com.cinebeat.android.project.ProjectFormatV1Json
@@ -46,7 +47,7 @@ class ProjectAudioImportCoordinator(
         val projectAssetId = referenceIdGenerator()
         require(projectAssetId.isNotBlank()) { "Generated project asset reference must not be blank" }
 
-        var imported: ImportedMediaFile? = null
+        var imported: MediaAssetEntity? = null
         try {
             imported = importer.import(projectId, projectAssetId, uri, maximumBytes, control)
             control.ensureActive()
