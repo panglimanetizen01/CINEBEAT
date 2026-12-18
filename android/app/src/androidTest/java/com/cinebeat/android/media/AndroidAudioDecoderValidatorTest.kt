@@ -238,6 +238,7 @@ class AndroidAudioDecoderValidatorTest {
         val instrumentationContext = InstrumentationRegistry.getInstrumentation().context
         val file = File.createTempFile("cinebeat-mutated-corpus-", ".bin", context.cacheDir)
         var fixtureCount = 0
+        val random = java.util.Random(0xC1BEE7L)
         try {
             ZipInputStream(instrumentationContext.assets.open("supported-audio-fixtures.zip")).use { archive ->
                 var entry = archive.nextEntry
@@ -251,13 +252,24 @@ class AndroidAudioDecoderValidatorTest {
                             this[index] = (this[index].toInt() xor (1 shl (index % 7))).toByte()
                         }
                     }
-                    val corpus = listOf(
+                    val deterministic = listOf(
                         "half-truncated" to original.copyOf(maxOf(1, original.size / 2)),
                         "zeroed-prefix" to original.copyOf().apply {
                             java.util.Arrays.fill(this, 0, prefixLength, 0.toByte())
                         },
                         "mutated-container-header" to signatureMutation,
                     )
+                    val seededMutations = (0 until 8).map { mutationIndex ->
+                        val payload = original.copyOf()
+                        val flipCount = 1 + random.nextInt(minOf(8, payload.size))
+                        repeat(flipCount) {
+                            val offset = random.nextInt(payload.size)
+                            val bit = 1 shl random.nextInt(8)
+                            payload[offset] = (payload[offset].toInt() xor bit).toByte()
+                        }
+                        "seeded-bitflip-$mutationIndex" to payload
+                    }
+                    val corpus = deterministic + seededMutations
 
                     corpus.forEach { (mutation, payload) ->
                         file.writeBytes(payload)
@@ -281,7 +293,7 @@ class AndroidAudioDecoderValidatorTest {
             }
             assertEquals(6, fixtureCount)
         } finally {
-            file.delete()
+            assertTrue("Mutation corpus temporary file could not be removed", !file.exists() || file.delete())
         }
     }
 
