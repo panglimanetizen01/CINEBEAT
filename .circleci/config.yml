@@ -38,6 +38,9 @@ jobs:
           command: |
             mkdir -p build/sbom
             npm --prefix desktop sbom --sbom-format=cyclonedx > build/sbom/desktop.cdx.json
+      - store_artifacts:
+          path: build/sbom/desktop.cdx.json
+          destination: sbom/desktop.cdx.json
       - run:
           name: Audit Desktop dependencies
           command: npm --prefix desktop audit --audit-level=high
@@ -58,12 +61,6 @@ jobs:
           root: .
           paths:
             - build/interchange/desktop-generated-v1.json
-      - when:
-          condition: always
-          steps:
-            - store_artifacts:
-                path: build/sbom/desktop.cdx.json
-                destination: sbom/desktop.cdx.json
 
   android:
     machine:
