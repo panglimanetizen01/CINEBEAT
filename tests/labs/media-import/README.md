@@ -290,3 +290,17 @@ A new API 36 instrumentation case, `recoveryRemovesAbandonedPartialImportAfterDa
 - The retry case proves deterministic cleanup retry after a filesystem deletion obstruction is removed. The sync case injects IOException at the sync durability boundary after a complete temporary write. Neither simulates actual ENOSPC/full-filesystem or physical low-storage behavior.
 - LAB-04 remains PARTIAL: actual ENOSPC/full-filesystem and low-storage, abrupt OS process-kill/power-loss recovery, physical SAF/provider/device validation, broader hostile-media corpus, and Desktop media lifecycle remain open (Desktop media import/lifecycle NOT_IMPLEMENTED).
 - Local Gradle remains `NOT_RUN`. This evidence applies only to the exact SHA above. No PR, merge, release, force-push, or default-branch modification.
+
+
+## Master roadmap phase gate — 2026-12-18
+
+LAB-04 is a mandatory Phase 1 gate under the five-phase sequential roadmap. Existing deterministic tests for partial writes, sync failure, deletion retry, and database close/reopen recovery are useful verified slices, but they do not satisfy the remaining real-environment acceptance criteria.
+
+Remaining mandatory validation:
+- [ ] Real ENOSPC/full-filesystem or controlled low-storage test with retained evidence.
+- [ ] Abrupt OS process-kill recovery (database close/reopen is not equivalent).
+- [ ] Physical Android device SAF import across representative document providers.
+- [ ] Expanded malformed/hostile-media corpus with decoder failure behavior verified.
+- [ ] Desktop media lifecycle implementation and tests, or an explicitly approved and documented product/platform boundary.
+
+Until every applicable item is verified and the LAB-04 lab owner records the evidence, LAB-04 remains PARTIAL and Phase 2 remains LOCKED.
