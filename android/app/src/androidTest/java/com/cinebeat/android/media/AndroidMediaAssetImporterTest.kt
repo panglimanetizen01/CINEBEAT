@@ -33,6 +33,9 @@ class AndroidMediaAssetImporterTest {
 
     @Before
     fun setUp() {
+        check(context.cacheDir.mkdirs() || context.cacheDir.isDirectory) {
+            "Unable to create instrumentation cache directory: " + context.cacheDir
+        }
         check(isolatedFilesDir.mkdirs() || isolatedFilesDir.isDirectory) {
             "Unable to create isolated media-import test directory: $isolatedFilesDir"
         }
