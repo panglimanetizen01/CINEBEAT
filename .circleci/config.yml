@@ -13,6 +13,9 @@ jobs:
       - run:
           name: Enforce immutable GitHub Actions references
           command: python3 scripts/ci/validate_action_pins.py
+      - run:
+          name: Validate dependency advisory exception lifecycle records
+          command: python3 scripts/ci/validate_advisory_exceptions.py
 
   publishing-contract:
     docker:
