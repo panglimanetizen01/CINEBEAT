@@ -705,6 +705,7 @@ class RoomProjectRepositoryTest {
         assertNotNull(database.mediaAssetDao().findAsset(assetId))
         store.delete(stored.fileName)
         database.mediaAssetDao().deleteIfUnreferenced(assetId)
+        Unit
     }
 
     private fun importingAsset(id: String, fileName: String, createdAtEpochMs: Long) =
