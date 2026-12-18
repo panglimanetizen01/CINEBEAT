@@ -162,3 +162,6 @@ Cancellation cannot interrupt a provider's individual blocking `InputStream.read
 
 
 A separate `COMMITTING` progress stage identifies the short READY/link persistence boundary. Cancellation is accepted before that boundary; once the atomic persistence transaction starts, the transaction and matching project metadata finalization complete together to avoid a dangling media link or staged project reference.
+
+
+Cleanup retry refinement: import failure cleanup now attempts both the final `.media` file and sibling `.part` file before deleting the IMPORTING registry row. If either remains, the row is retained as CLEANUP_PENDING. Startup recovery retries sibling temporary-file deletion for both IMPORTING and CLEANUP_PENDING rows, so a transient failure in the initial cancellation cleanup does not orphan a .part file without a registry record. The API 36 recovery test now creates a stale .part file beside a CLEANUP_PENDING asset and asserts both files and the registry row are removed.

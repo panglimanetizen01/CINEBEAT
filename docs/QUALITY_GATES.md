@@ -544,3 +544,11 @@ Implementation commit range: `bca391b504394419c38262e3ffd3ec3f363af261` through 
 - Added a `COMMITTING` progress stage. Cancellation is accepted before the READY/link transaction; once that atomic transaction begins, it and the corresponding project metadata save complete together. This prevents lifecycle cancellation racing with `NonCancellable` context return from restoring only the portable project reference while leaving a committed Room link.
 - Updated the JVM cancellation test to exercise the same token used by the UI. Progress observer exceptions are isolated from import correctness without swallowing fatal JVM errors.
 - Exact-HEAD CI for this refinement and synchronized documentation remains pending. Local Gradle remains NOT_RUN.
+
+
+## Cancellation cleanup retry refinement — 2026-12-18
+
+- Import failure cleanup now attempts removal of both the final media file and sibling `.part` file before deleting the registry row. If either removal fails, the row remains `CLEANUP_PENDING` for retry.
+- `MediaAssetRecovery` now retries sibling temporary-file removal for both `IMPORTING` and `CLEANUP_PENDING` rows. This closes the orphan-temporary-file path where a first cleanup attempt fails and transitions the registry row to `CLEANUP_PENDING`.
+- Extended API 36 Room recovery instrumentation to create a stale `.part` file next to an unreferenced `CLEANUP_PENDING` asset and assert both media files and the registry row are removed.
+- Exact-HEAD CI pending. Local Gradle remains NOT_RUN.

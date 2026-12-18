@@ -330,3 +330,8 @@ Remaining LAB-04 gaps: physical SAF/provider/device validation, actual low-stora
 ## LAB-04 cancellation commit-boundary refinement — 2026-12-18
 
 User cancellation is represented by a thread-safe token and does not cancel the UI coroutine itself. This permits cleanup to complete and prevents the UI job from being marked cancelled when cancellation is handled normally. The progress state now includes COMMITTING. The READY/link transaction and matching portable project metadata finalization are treated as a single non-cancellable commit boundary. Lifecycle cancellation racing with commit return is handled without reverting only the portable project reference. The JVM cancellation regression now exercises the same token used by Compose. Exact-HEAD validation remains pending.
+
+
+## LAB-04 cancellation cleanup retry — 2026-12-18
+
+A failed import now retries deletion of both the final media file and its sibling temporary `.part` file before deleting the registry row. If either file remains, the registry row is retained as `CLEANUP_PENDING`. Startup recovery retries temporary-file cleanup for both `IMPORTING` and `CLEANUP_PENDING` states. Added API 36 instrumentation coverage for stale temporary-file cleanup from an unreferenced `CLEANUP_PENDING` row. Exact-HEAD validation remains pending.
