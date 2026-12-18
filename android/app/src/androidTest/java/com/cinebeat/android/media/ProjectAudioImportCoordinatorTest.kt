@@ -151,6 +151,71 @@ class ProjectAudioImportCoordinatorTest {
 
 
     @Test
+    fun postCommitMetadataFailureRetainsProjectReferenceAndCommittedRoomLink() = runBlocking {
+        projects.save(ProjectFormatV1Json.encode(project("post-commit-metadata-failure")))
+        database.openHelper.writableDatabase.execSQL(
+            """
+            CREATE TRIGGER fail_final_audio_metadata
+            BEFORE UPDATE OF documentJson ON projects
+            WHEN instr(NEW.documentJson, 'song.mp3') > 0
+            BEGIN
+                SELECT RAISE(ABORT, 'injected post-commit metadata failure');
+            END
+            """.trimIndent(),
+        )
+        val importer = RoomMediaAssetImporter(
+            documentImporter = SelectedMediaDocumentImporter { _, maximumBytes, mediaAssetId ->
+                val stored = mediaStore.copy(
+                    ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)),
+                    maximumBytes,
+                    mediaAssetId,
+                )
+                ImportedMediaFile(
+                    mediaAssetId = mediaAssetId,
+                    fileName = stored.fileName,
+                    displayName = "song.mp3",
+                    declaredMimeType = "audio/mpeg",
+                    providerSizeBytes = null,
+                    copiedSizeBytes = stored.sizeBytes,
+                )
+            },
+            database = database,
+            mediaStore = mediaStore,
+            validator = AudioMediaValidator {
+                DecodedAudioMetadata("audio/mpeg", 1250L, 48000, 2)
+            },
+        )
+        val coordinator = ProjectAudioImportCoordinator(
+            projects = projects,
+            importer = importer,
+            referenceIdGenerator = { "committed-audio-reference" },
+        )
+
+        assertThrows(android.database.sqlite.SQLiteConstraintException::class.java) {
+            runBlocking {
+                coordinator.importAudio(
+                    projectId = "post-commit-metadata-failure",
+                    uri = Uri.parse("content://test.provider/document/post-commit"),
+                    maximumBytes = Long.MAX_VALUE,
+                )
+            }
+        }
+
+        val persisted = projects.findById("post-commit-metadata-failure")
+        assertEquals("committed-audio-reference", persisted?.audio?.assetId)
+        assertNull(persisted?.audio?.displayName)
+        val link = database.mediaAssetDao().findProjectAssetLink(
+            "post-commit-metadata-failure",
+            "committed-audio-reference",
+        )
+        assertNotNull(link?.mediaAssetId)
+        val asset = database.mediaAssetDao().findAsset(link!!.mediaAssetId!!)!!
+        assertEquals(MediaAssetEntity.STATE_READY, asset.state)
+        assertTrue(mediaStore.resolve(asset.fileName).isFile)
+        mediaStore.delete(asset.fileName)
+    }
+
+    @Test
     fun cancellationDuringCopyRollsBackProjectReferenceAndRemovesPartialAsset() = runBlocking {
         val original = project("cancel-copy-project").copy(
             audio = ProjectAudioV1(assetId = "previous-audio", displayName = "previous.mp3"),
