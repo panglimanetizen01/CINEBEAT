@@ -18,6 +18,8 @@ class AppPrivateMediaStore(context: Context) {
 
     /** Internal factory seam for deterministic destination-write failure tests. */
     internal var outputStreamFactory: (File) -> FileOutputStream = ::FileOutputStream
+    /** Internal seam for exercising the durability boundary without relying on disk exhaustion. */
+    internal var syncOutput: (FileOutputStream) -> Unit = { output -> output.fd.sync() }
 
     init {
         if (!mediaDirectory.exists()) {
@@ -45,7 +47,7 @@ class AppPrivateMediaStore(context: Context) {
             val byteCount = outputStreamFactory(temporary).use { output ->
                 val count = copier.copy(input, output, maximumBytes, control, totalBytes)
                 control.ensureActive()
-                output.fd.sync()
+                syncOutput(output)
                 count
             }
             control.ensureActive()

@@ -444,3 +444,11 @@ A new API 36 instrumentation case, `recoveryRemovesAbandonedPartialImportAfterDa
 - The existing Android instrumentation test `AppPrivateMediaStoreTest.partialDestinationWriteFailureRemovesTemporaryAndFinalFiles` already injects a destination write exception after a partial write and verifies both temporary and final paths are absent. Do not duplicate that coverage or claim it represents physical ENOSPC.
 - Exact-HEAD validation is pending for the new retry assertions. The source/test baseline is `c3d92b3ebe40609ee11416f09ba44b1a69c32b99`; the new documentation/test commit must receive its own GitHub Actions and CircleCI validation.
 - LAB-04 remains PARTIAL. Physical SAF/provider/device, real ENOSPC/full-filesystem/low-storage, abrupt process-kill/power-loss, broader hostile-media corpus, and Desktop media lifecycle remain open. Local Gradle remains `NOT_RUN`.
+
+
+## App-private media sync-failure cleanup regression — 2026-12-18
+
+- Added an internal `syncOutput` seam to `AppPrivateMediaStore`, preserving the production default `FileDescriptor.sync()` behavior while allowing deterministic failure injection at the durability boundary.
+- Added API 36 instrumentation test `AppPrivateMediaStoreTest.syncFailureAfterCompleteWriteRemovesTemporaryAndFinalFiles`. It writes a complete temporary payload, injects an IOException at sync, and asserts neither the temporary nor final media path remains.
+- This covers cleanup after a sync/durability error, distinct from the existing partial destination-write exception test. It does not simulate actual ENOSPC/full-filesystem or physical low-storage conditions.
+- Exact-HEAD CI validation is pending. LAB-04 remains PARTIAL; physical SAF/provider/device, real ENOSPC/full-filesystem/low-storage, abrupt process-kill/power-loss, broader hostile-media corpus, and Desktop media lifecycle remain open. Local Gradle remains `NOT_RUN`.

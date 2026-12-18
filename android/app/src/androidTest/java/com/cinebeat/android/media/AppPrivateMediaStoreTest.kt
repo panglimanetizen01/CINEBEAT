@@ -103,6 +103,30 @@ class AppPrivateMediaStoreTest {
     }
 
     @Test
+    fun syncFailureAfterCompleteWriteRemovesTemporaryAndFinalFiles() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = AppPrivateMediaStore(context)
+        val assetId = java.util.UUID.randomUUID().toString()
+        val directory = java.io.File(context.filesDir, AppPrivateMediaStore.MEDIA_DIRECTORY_NAME)
+        val temporary = java.io.File(directory, ".$assetId.part")
+        val finalFile = store.resolve("$assetId.media")
+        store.syncOutput = {
+            throw java.io.IOException("Simulated fsync failure after complete write")
+        }
+
+        assertThrows(java.io.IOException::class.java) {
+            store.copy(
+                ByteArrayInputStream(ByteArray(16) { it.toByte() }),
+                maximumBytes = 16,
+                mediaAssetId = assetId,
+            )
+        }
+
+        assertFalse(temporary.exists())
+        assertFalse(finalFile.exists())
+    }
+
+    @Test
     fun rejectsPathTraversalAndNonAssetFilenames() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val store = AppPrivateMediaStore(context)
