@@ -29,12 +29,14 @@ class AndroidMediaAssetImporterTest {
     private lateinit var mediaStore: AppPrivateMediaStore
     private var importedFileName: String? = null
     private var sourceFile: File? = null
+    private lateinit var providerFixtureDir: File
     private var grantedUri: Uri? = null
 
     @Before
     fun setUp() {
-        check(context.cacheDir.mkdirs() || context.cacheDir.isDirectory) {
-            "Unable to create instrumentation cache directory: " + context.cacheDir
+        providerFixtureDir = context.getDir(PROVIDER_FIXTURE_DIRECTORY, Context.MODE_PRIVATE)
+        check(providerFixtureDir.isDirectory) {
+            "Unable to create DocumentsProvider fixture directory: $providerFixtureDir"
         }
         check(isolatedFilesDir.mkdirs() || isolatedFilesDir.isDirectory) {
             "Unable to create isolated media-import test directory: $isolatedFilesDir"
@@ -52,13 +54,18 @@ class AndroidMediaAssetImporterTest {
         importedFileName?.let(mediaStore::delete)
         sourceFile?.delete()
         grantedUri?.let { context.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        providerFixtureDir.deleteRecursively()
         isolatedFilesDir.deleteRecursively()
+    }
+
+    companion object {
+        const val PROVIDER_FIXTURE_DIRECTORY = "cinebeat-documents-provider-fixtures"
     }
 
     @Test(timeout = 15_000)
     fun copiesAudioFromDocumentsProviderIntoPrivateStorage() {
         val payload = ByteArray(16_384) { index -> (index % 251).toByte() }
-        val source = File(context.cacheDir, "cinebeat-documents-provider-fixture.wav").apply { writeBytes(payload) }
+        val source = File(providerFixtureDir, "cinebeat-documents-provider-fixture.wav").apply { writeBytes(payload) }
         sourceFile = source
         val uri = DocumentsContract.buildDocumentUri(
             TestAudioDocumentsProvider.AUTHORITY,
@@ -83,7 +90,7 @@ class AndroidMediaAssetImporterTest {
     @Test(timeout = 15_000)
     fun importsWhenDocumentsProviderDoesNotReportSizeAndStreamingLimitIsEnforced() {
         val payload = ByteArray(8_192) { index -> (index % 239).toByte() }
-        val source = File(context.cacheDir, "cinebeat-documents-provider-unknown-size.wav").apply { writeBytes(payload) }
+        val source = File(providerFixtureDir, "cinebeat-documents-provider-unknown-size.wav").apply { writeBytes(payload) }
         sourceFile = source
         val uri = DocumentsContract.buildDocumentUri(
             TestAudioDocumentsProvider.AUTHORITY,
@@ -106,7 +113,7 @@ class AndroidMediaAssetImporterTest {
     @Test(timeout = 15_000)
     fun rejectsProviderPayloadAboveConfiguredLimitAndCleansPartialFiles() {
         val payload = ByteArray(16_384) { index -> (index % 223).toByte() }
-        val source = File(context.cacheDir, "cinebeat-documents-provider-over-limit.wav").apply { writeBytes(payload) }
+        val source = File(providerFixtureDir, "cinebeat-documents-provider-over-limit.wav").apply { writeBytes(payload) }
         sourceFile = source
         val uri = DocumentsContract.buildDocumentUri(
             TestAudioDocumentsProvider.AUTHORITY,
