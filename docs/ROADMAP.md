@@ -289,3 +289,12 @@ This checkpoint verifies CI on the stated commit only. It does not close LAB-04:
 - This is distinct from process-kill recovery and does not simulate disk exhaustion. Real low-storage/full-filesystem and process-kill validation remain open.
 - Updated tests/labs/media-import/README.md, tests/labs/manifest.json, and this Roadmap entry in the same change.
 - Exact-HEAD validation completed: GitHub Actions run [#379](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50247570661) passed 5/5 jobs on commit `a2f72092d7d6315bb2897c0f62ad77234bbf25a9`. Inspected Android artifact [17205455239](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50247570661/artifacts/17205455239): JVM 38/38 and API 36 instrumentation 40/40 passed, zero failures/errors/skips; the new provider-read failure test is present and passed in JUnit XML. CircleCI passed 6/6 contexts on the same SHA. Local Gradle remains NOT_RUN. Real full-filesystem/low-storage and process-kill tests remain open.
+
+
+
+## Destination write failure cleanup regression — 2026-12-18
+
+- Added an internal output-stream factory seam to `AppPrivateMediaStore` without changing its public constructor or default production behavior.
+- Added `AppPrivateMediaStoreTest.partialDestinationWriteFailureRemovesTemporaryAndFinalFiles`: the injected destination stream writes a non-empty prefix and then throws `IOException`; the test asserts both the sibling `.part` and final `.media` paths are absent.
+- This is a deterministic write-error injection, not a real disk-full/full-filesystem test. Exact-HEAD GitHub Actions and CircleCI verification for the follow-up commit is pending. Local Gradle remains `NOT_RUN`.
+- The prior documentation checkpoint #380 is verified independently: GitHub Actions 5/5, JVM 38/38, API 36 instrumentation 40/40, and CircleCI 6/6 on `0ab770e8a0b9eed89555e322d3e921635ee96ea9`. LAB-04 remains PARTIAL.

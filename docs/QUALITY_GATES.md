@@ -495,3 +495,13 @@ See [Supply-Chain Controls](SUPPLY_CHAIN.md) for the current digest-pinning, cle
 - CircleCI commit statuses on the same SHA report all six contexts SUCCESS: Test Lab Catalog, Publishing Contract, Desktop, Native Audio, Android, and Project Interchange Verify.
 - This verifies ordinary provider stream read-error cleanup after a non-empty prefix. It does not simulate disk exhaustion/full filesystem or abrupt process termination.
 - LAB-04 remains PARTIAL: real low-storage/full-filesystem and process-kill validation, physical SAF provider/device validation, import progress/cancellation, broader hostile-media corpus, and Desktop media lifecycle remain open. Local Gradle remains `NOT_RUN`.
+
+
+
+## Exact-HEAD documentation checkpoint #380 — 2026-12-18
+
+- GitHub Actions run [#380](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50248741901) completed SUCCESS on exact commit `0ab770e8a0b9eed89555e322d3e921635ee96ea9`; all five workflow jobs passed.
+- Android report artifact [17206040639](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50248741901/artifacts/17206040639) was downloaded and its JUnit XML inspected: JVM 38/38 and API 36 connected instrumentation 40/40 passed, zero failures/errors/skips. All six `AndroidAudioDecoderValidatorTest` cases passed, including oversized/undersized MP4 first-box lengths, invalid media bytes, truncation, full-track decode through EOS, and decode deadline.
+- CircleCI reported all six contexts SUCCESS on the same SHA.
+- The malformed-MP4 README statement is corrected to reflect this exact-HEAD evidence. A destination-write failure injection regression was added in the follow-up source/test change; its exact-HEAD CI remains pending. It verifies exception cleanup after a partial destination write, not real disk exhaustion.
+- LAB-04 remains PARTIAL. Physical SAF provider/device, real low-storage/full-filesystem, abrupt process-kill, broader hostile-media, import progress/cancellation, and Desktop media lifecycle validation remain open. Local Gradle remains `NOT_RUN`.

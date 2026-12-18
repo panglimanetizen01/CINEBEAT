@@ -16,6 +16,9 @@ import java.util.UUID
 class AppPrivateMediaStore(context: Context) {
     private val mediaDirectory = File(context.filesDir, MEDIA_DIRECTORY_NAME)
 
+    /** Internal factory seam for deterministic destination-write failure tests. */
+    internal var outputStreamFactory: (File) -> FileOutputStream = ::FileOutputStream
+
     init {
         // mkdirs() may return false when another caller creates the directory
         // after our exists() check. Verify the resulting state instead of
@@ -39,7 +42,7 @@ class AppPrivateMediaStore(context: Context) {
         var moved = false
 
         try {
-            val byteCount = FileOutputStream(temporary).use { output ->
+            val byteCount = outputStreamFactory(temporary).use { output ->
                 val count = copier.copy(input, output, maximumBytes)
                 output.fd.sync()
                 count

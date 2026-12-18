@@ -78,6 +78,31 @@ class AppPrivateMediaStoreTest {
         assertFalse(finalFile.exists())
     }
     @Test
+    fun partialDestinationWriteFailureRemovesTemporaryAndFinalFiles() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = AppPrivateMediaStore(context)
+        val assetId = java.util.UUID.randomUUID().toString()
+        val directory = java.io.File(context.filesDir, AppPrivateMediaStore.MEDIA_DIRECTORY_NAME)
+        val temporary = java.io.File(directory, ".$assetId.part")
+        val finalFile = store.resolve("$assetId.media")
+        store.outputStreamFactory = { file ->
+            object : java.io.FileOutputStream(file) {
+                override fun write(buffer: ByteArray, offset: Int, length: Int) {
+                    super.write(buffer, offset, minOf(length, 2))
+                    throw java.io.IOException("Simulated destination write failure after partial output")
+                }
+            }
+        }
+
+        assertThrows(java.io.IOException::class.java) {
+            store.copy(ByteArrayInputStream(ByteArray(16) { it.toByte() }), maximumBytes = 16, mediaAssetId = assetId)
+        }
+
+        assertFalse(temporary.exists())
+        assertFalse(finalFile.exists())
+    }
+
+    @Test
     fun rejectsPathTraversalAndNonAssetFilenames() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val store = AppPrivateMediaStore(context)
