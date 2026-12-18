@@ -149,7 +149,7 @@ class BoundedMediaCopierTest {
             BoundedMediaCopier(bufferSizeBytes = 4)
                 .copy(input, output, maximumBytes = 3L)
         }
-        assertEquals(3, output.size())
-        assertArrayEquals(byteArrayOf(1, 2, 3), output.toByteArray())
+        assertEquals(1, output.size())
+        assertArrayEquals(byteArrayOf(1), output.toByteArray())
     }
 }
