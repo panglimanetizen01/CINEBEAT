@@ -284,3 +284,12 @@ The tests cover: normal document metadata and byte-for-byte copy into app-privat
 The Desktop CI job now runs `tests/desktop_browser_smoke_test.mjs` after the Node unit suite. It launches headless Chromium against the Vite development server, constructs a valid PCM WAV in the browser, and exercises the actual Web Audio decoder plus native IndexedDB implementation. The smoke test creates a project, imports and persists a Blob, replaces the audio and verifies old-asset cleanup, reloads the browser page, then verifies the project and replacement Blob remain readable. No IndexedDB test double is used in this browser smoke test.
 
 This establishes a Chromium runtime smoke only. It does not yet establish Firefox/Safari codec parity, browser storage quota/eviction behavior, or physical Android SAF compatibility. Exact-HEAD CI is pending.
+
+
+## Exact-HEAD LAB-04 checkpoint — Desktop browser lifecycle — 2026-12-18
+
+Exact branch HEAD `5a771bfbac9903ef367136578eef51424e2d9ac1` (GitHub Actions run [#50343887839](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50343887839)):
+- Desktop typecheck, media-store tests, real Chromium IndexedDB/Web Audio smoke, and production build: SUCCESS.
+- CircleCI commit status contexts: 6/6 SUCCESS on the same SHA; CircleCI raw logs were not independently inspected.
+- Android build/unit/interchange: completed successfully; Room/media API 36 instrumentation: IN_PROGRESS at latest observation, report not yet inspected.
+- LAB-04 remains PARTIAL because physical Android SAF/provider/device validation is still open and exact-HEAD Android instrumentation evidence is pending. Firefox/Safari and browser storage quota/eviction checks are NOT_RUN. Phase 1 remains ACTIVE/BLOCKED; later phases remain LOCKED.
