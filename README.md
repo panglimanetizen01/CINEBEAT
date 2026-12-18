@@ -50,7 +50,7 @@ Implemented and CI-verified on the exact checkpoint below:
 - Publishing Contract v1 semantic tests and shared provider capability registry/preflight checks.
 - Twelve test-lab inventory and CI validation.
 
-Latest exact-HEAD validation: GitHub Actions run [#50204601738](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50204601738) on `5c68b6e34b36a92ff7e7eed244f46137457f0a73`: 5/5 jobs passed; JVM 38/38 and API 36 instrumentation 35/35 passed. CircleCI: 6/6 contexts passed. The artifact includes both LAB-04 cleanup retry/idempotency regression tests, both passing. See [Quality Gates](docs/QUALITY_GATES.md) for exact evidence and remaining scope.
+Latest exact-HEAD validation: GitHub Actions run [#50206622937](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50206622937) on `5395459cd2c533313b9f8c49a7bb9845d729886b`: 5/5 jobs passed; JVM 38/38 and API 36 instrumentation 35/35 passed, including both LAB-04 cleanup retry/idempotency tests. CircleCI: 6/6 contexts passed on the same SHA. Desktop npm audit, action-pin guard, and CycloneDX SBOM generation/upload also passed; the SBOM was inspected. See [Quality Gates](docs/QUALITY_GATES.md) for evidence and remaining scope.
 
 Still not implemented or not fully validated:
 - Production audio playback, BPM/beat/section analysis, and Android JNI integration.
@@ -104,9 +104,7 @@ cd android
 
 ## CI verification
 
-Latest verified implementation/test checkpoint: [GitHub Actions run #50204601738](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50204601738) on commit `5c68b6e34b36a92ff7e7eed244f46137457f0a73`. All five GitHub Actions jobs passed; CircleCI reported all six contexts SUCCESS on the same commit. The inspected Android JUnit artifact confirms 38/38 JVM unit tests and 35/35 API 36 connected instrumentation tests passed, with zero failures, errors, or skips. Both LAB-04 cleanup retry/idempotency regression tests passed in that artifact. This evidence applies to that exact tested tree; later commits require fresh verification.
-
-LAB-01 remains partial. Both GitHub Actions workflows now pin actions to full commit SHAs, guarded by scripts/ci/validate_action_pins.py in both CI providers. The Gradle 9.6.0 binary distribution checksum is configured from the official Gradle release listing. Desktop CI now runs `npm audit --audit-level=high` and generates/retains a CycloneDX SBOM in both GitHub Actions and CircleCI. These controls are implemented but their execution on the exact current HEAD is pending. CircleCI image immutability, Android/Gradle SBOM, clean-room reproducibility, full dependency provenance, and supply-chain attestation remain open.
+Latest verified implementation/test checkpoint: [GitHub Actions run #50206622937](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50206622937) on exact branch HEAD `5395459cd2c533313b9f8c49a7bb9845d729886b`. All five GitHub Actions jobs and all six CircleCI contexts passed on that SHA. The inspected Android artifact confirms 38/38 JVM unit tests and 35/35 API 36 connected instrumentation tests passed, with zero failures, errors, or skips; both LAB-04 cleanup retry/idempotency tests passed. Desktop npm audit, immutable action-pin guard, and CycloneDX SBOM generation/upload passed; the SBOM artifact was inspected (CycloneDX 1.5, 27 components, 28 dependency records). Exact artifact IDs, hashes, and remaining limits are recorded below.
 
 ## Non-negotiable product cost policy
 
