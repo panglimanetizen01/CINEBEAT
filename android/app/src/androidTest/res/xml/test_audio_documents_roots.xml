@@ -1,8 +1,0 @@
-<root xmlns:android="http://schemas.android.com/apk/res/android">
-    <root
-        android:rootId="test-root"
-        android:flags="0"
-        android:title="CINEBEAT Test Audio Provider"
-        android:documentId="root"
-        android:mimeTypes="audio/*" />
-</root>

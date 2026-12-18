@@ -13,10 +13,10 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
     override fun onCreate(): Boolean = true
 
     override fun queryRoots(projection: Array<out String>?): Cursor {
-        val columns = projection?.toTypedArray() ?: ROOT_COLUMNS
+        val columns = projection?.let { requested -> Array(requested.size) { index -> requested[index] } } ?: ROOT_COLUMNS
         return MatrixCursor(columns).apply {
-            addRow(columns.map { column ->
-                when (column) {
+            addRow(Array<Any?>(columns.size) { index ->
+                when (columns[index]) {
                     DocumentsContract.Root.COLUMN_ROOT_ID -> ROOT_ID
                     DocumentsContract.Root.COLUMN_FLAGS -> DocumentsContract.Root.FLAG_LOCAL_ONLY
                     DocumentsContract.Root.COLUMN_ICON -> 0
@@ -27,13 +27,13 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
                     DocumentsContract.Root.COLUMN_AVAILABLE_BYTES -> null
                     else -> null
                 }
-            }.toTypedArray())
+            })
         }
     }
 
     override fun queryDocument(documentId: String, projection: Array<out String>?): Cursor {
         require(documentId == AUDIO_DOCUMENT_ID) { "Unknown test document: $documentId" }
-        val columns = projection?.toTypedArray() ?: DOCUMENT_COLUMNS
+        val columns = projection?.let { requested -> Array(requested.size) { index -> requested[index] } } ?: DOCUMENT_COLUMNS
         return MatrixCursor(columns).apply { addRow(documentRow(columns)) }
     }
 
@@ -50,8 +50,8 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
 
     private fun documentRow(columns: Array<String>): Array<Any?> {
         val file = requireNotNull(documentFile)
-        return columns.map { column ->
-            when (column) {
+        return Array<Any?>(columns.size) { index ->
+            when (columns[index]) {
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID -> AUDIO_DOCUMENT_ID
                 DocumentsContract.Document.COLUMN_DISPLAY_NAME -> displayName
                 DocumentsContract.Document.COLUMN_MIME_TYPE -> mimeType
@@ -60,7 +60,7 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
                 DocumentsContract.Document.COLUMN_LAST_MODIFIED -> file.lastModified()
                 else -> null
             }
-        }.toTypedArray()
+        }
     }
 
     companion object {
