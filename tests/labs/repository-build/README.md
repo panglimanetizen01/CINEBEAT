@@ -40,7 +40,11 @@ This laboratory covers repository build and dependency integrity for CINEBEAT.
 
 - The official Gradle 9.6.0 wrapper scripts/JAR and npm lockfile were generated and committed in `9431fb156038ec7e657d2ead93929062f6dfb1e4`.
 - GitHub Actions and CircleCI configurations now use `./gradlew` and `npm ci`; exact-final-commit CI verification is still required before calling the migration complete.
-- Clean-room reproducibility, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation remain incomplete.
+- GitHub Actions in both workflows are pinned to full 40-character commit SHAs; exact-commit CI verification is pending.
+- Gradle 9.6.0 distribution SHA-256 is configured from the official Gradle checksum listing. The setup-gradle v4+ action performs Wrapper JAR validation; independent manual checksum comparison remains open.
+- Desktop CI runs `npm audit --audit-level=high` and generates a CycloneDX SBOM retained as a CI artifact in both providers. Execution is NOT_VERIFIED until exact-commit CI completes and artifacts are inspected.
+- The audit gate fails on high/critical advisories; low/moderate advisories remain report-only and require review. No automatic `npm audit fix` is run.
+- SBOM coverage is currently Desktop/npm only. Android/Gradle SBOM, CircleCI image immutability, clean-room reproducibility, full dependency provenance, advisory exception lifecycle, and supply-chain attestation remain open.
 - Do not mark LAB-01 complete until both CI providers pass the committed wrapper and lockfile on the same final branch commit.
 
 ## Promotion criteria
