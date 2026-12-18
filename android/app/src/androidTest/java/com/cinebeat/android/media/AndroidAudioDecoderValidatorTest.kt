@@ -12,6 +12,7 @@ import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -52,7 +53,11 @@ class AndroidAudioDecoderValidatorTest {
         val file = createAacFixture(context)
         try {
             val originalLength = file.length()
-            java.io.RandomAccessFile(file, "rw").use { it.setLength((originalLength / 2L).coerceAtLeast(1L)) }
+            assertTrue(originalLength > 1L)
+            // A half-length MP4 can remain decodable when its metadata and
+            // complete sample tables are stored near the beginning of the file.
+            // Retain only one byte so the fixture is unambiguously truncated.
+            java.io.RandomAccessFile(file, "rw").use { it.setLength(1L) }
             assertThrows(AudioMediaValidationException::class.java) {
                 AndroidAudioDecoderValidator().validate(file)
             }
