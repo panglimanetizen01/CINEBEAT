@@ -207,3 +207,17 @@ Exact-HEAD verification — 2c134121dc46d8b183178a5b61480f73f87a9e2b (GitHub Act
 - Local Gradle remains NOT_RUN. No PR, merge, release, force-push, or default-branch modification.
 
 LAB-01, LAB-02, LAB-03, and LAB-06 Phase 1 acceptance are VERIFIED; their broader lab maturity remains PARTIAL for later-phase scope. LAB-04 remains PARTIAL: real ENOSPC, abrupt worker-process-kill recovery, and the initial deterministic malformed-media corpus are VERIFIED. Remaining blockers are physical Android SAF/provider/device validation, broader cross-format hostile-media corpus, and the Desktop media lifecycle decision/implementation. Phase 1 remains ACTIVE; Phases 2–5 remain LOCKED.
+
+## Latest exact-HEAD checkpoint — 2026-12-18
+
+Exact-HEAD verification — d825dc56b24f416c03c10b793fe06e9942058ed3 (GitHub Actions run #50332122115, 2026-12-18):
+- GitHub Actions SUCCESS 5/5 jobs; CircleCI SUCCESS 6/6 contexts on the same SHA.
+- Inspected Android JUnit artifact 17241514667: JVM 42/42; API 36 connected instrumentation 53/53; zero failures, errors, or skipped tests. Suites: Room 27, decoder 8, private media store 7, process-kill recovery 1, import coordinator 5, project lifecycle 5.
+- decodesAllDeclaredAudioMimeFixturesThroughEndOfStream passed against six generated fixtures: AAC/ADTS, FLAC, M4A/AAC, MP3, Ogg/Vorbis, and WAV/PCM. The test validates all seven declared MIME labels, including audio/x-wav alias, and decodes each fixture through EOS.
+- rejectsDeterministicMalformedMediaCorpus passed ten deterministic malformed inputs. Real bounded-filesystem ENOSPC and abrupt separate-worker-process-kill recovery also passed.
+- Inspected Android SBOM 17242678500: CycloneDX 1.6, 272 components, root 0.1.0, zero missing/unspecified versions. Inspected Desktop SBOM 17240519861: CycloneDX 1.5, 27 components, root 0.1.0, zero missing/unspecified versions. These are Android/Desktop SBOMs only, not repository-wide SBOM proof.
+- Native DSP CTest log: 1/1 target passed. Local Gradle remains NOT_RUN. No PR, merge, release, force-push, or default-branch modification.
+
+Phase 1 acceptance: LAB-01 VERIFIED, LAB-02 VERIFIED, LAB-03 VERIFIED, LAB-04 PARTIAL/BLOCKER, LAB-06 VERIFIED. The manifest records these independently from broader lab maturity and its validator prevents Phase 2–5 unlocking before Phase 1 is TUNTAS.
+
+LAB-04 now has passing full-track decode fixtures for all declared Android MIME families: AAC/ADTS, FLAC, M4A/AAC, MP3, Ogg/Vorbis, and WAV/PCM. The initial ten-case malformed-media corpus, real ENOSPC, and abrupt worker-process-kill recovery also pass. Remaining blockers: physical Android SAF/provider/device validation; broader adversarial cross-format corpus/fuzzing and cleanup coverage; and Desktop media lifecycle implementation or explicit approved/documented platform boundary. Phase 1 remains ACTIVE / BLOCKED. Phases 2–5 remain LOCKED.

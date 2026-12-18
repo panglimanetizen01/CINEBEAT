@@ -761,3 +761,19 @@ Exact-HEAD verification — 2c134121dc46d8b183178a5b61480f73f87a9e2b (GitHub Act
 The lab manifest now records phase1AcceptanceStatus independently from each lab's broader maturity status. The inventory validator enforces explicit acceptance status for every Phase 1 required lab, prevents TUNTAS unless all are VERIFIED, and keeps Phases 2–5 LOCKED until Phase 1 passes.
 
 Current decision: Phase 1 ACTIVE / BLOCKED by LAB-04. Real ENOSPC, abrupt worker-process-kill recovery, and the initial malformed MP4 corpus are VERIFIED. Physical SAF/provider/device validation, broader cross-format hostile-media corpus, and the Desktop media lifecycle decision/implementation remain open. No Phase 2 work is authorized.
+
+## Exact-HEAD gate evidence and intermediate failure reconciliation — 2026-12-18
+
+Exact-HEAD verification — d825dc56b24f416c03c10b793fe06e9942058ed3 (GitHub Actions run #50332122115, 2026-12-18):
+- GitHub Actions SUCCESS 5/5 jobs; CircleCI SUCCESS 6/6 contexts on the same SHA.
+- Inspected Android JUnit artifact 17241514667: JVM 42/42; API 36 connected instrumentation 53/53; zero failures, errors, or skipped tests. Suites: Room 27, decoder 8, private media store 7, process-kill recovery 1, import coordinator 5, project lifecycle 5.
+- decodesAllDeclaredAudioMimeFixturesThroughEndOfStream passed against six generated fixtures: AAC/ADTS, FLAC, M4A/AAC, MP3, Ogg/Vorbis, and WAV/PCM. The test validates all seven declared MIME labels, including audio/x-wav alias, and decodes each fixture through EOS.
+- rejectsDeterministicMalformedMediaCorpus passed ten deterministic malformed inputs. Real bounded-filesystem ENOSPC and abrupt separate-worker-process-kill recovery also passed.
+- Inspected Android SBOM 17242678500: CycloneDX 1.6, 272 components, root 0.1.0, zero missing/unspecified versions. Inspected Desktop SBOM 17240519861: CycloneDX 1.5, 27 components, root 0.1.0, zero missing/unspecified versions. These are Android/Desktop SBOMs only, not repository-wide SBOM proof.
+- Native DSP CTest log: 1/1 target passed. Local Gradle remains NOT_RUN. No PR, merge, release, force-push, or default-branch modification.
+
+An intermediate commit `289505d80aff049fc7b7c4365fa9b2268dbfe932` failed Android instrumentation compilation because the new test omitted the AndroidX `InstrumentationRegistry` import. Root cause was isolated from the GitHub Actions log; the import was added in `d825dc56b24f416c03c10b793fe06e9942058ed3`. The exact-HEAD run above then completed 5/5 GitHub Actions jobs and 6/6 CircleCI contexts, and the inspected JUnit artifact records 53/53 instrumentation tests with zero failures/errors/skips. The intermediate compile failure is superseded by the verified corrective commit; no unresolved failure remains on the stated exact HEAD.
+
+The manifest records `phase1AcceptanceStatus` separately from broader lab maturity. The validator rejects Phase 1 TUNTAS unless all required labs are VERIFIED, and rejects unlocking Phases 2–5 while Phase 1 is not TUNTAS.
+
+Current decision: Phase 1 ACTIVE / BLOCKED by LAB-04 physical SAF/provider/device validation, broader adversarial cross-format corpus/fuzzing and cleanup coverage, and Desktop media lifecycle implementation or explicit approved/documented platform boundary. No Phase 2 work is authorized.

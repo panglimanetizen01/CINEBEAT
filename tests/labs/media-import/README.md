@@ -364,3 +364,22 @@ Remaining LAB-04 blockers:
 - [ ] Desktop media lifecycle implementation and tests, or an explicitly approved and documented platform boundary.
 
 Real ENOSPC and abrupt separate-worker-process-kill recovery remain VERIFIED and are not open tasks. LAB-04 remains PARTIAL; Phase 1 remains BLOCKED; Phase 2 remains LOCKED.
+
+## Exact-HEAD supported-format verification — 2026-12-18
+
+Exact-HEAD verification — d825dc56b24f416c03c10b793fe06e9942058ed3 (GitHub Actions run #50332122115, 2026-12-18):
+- GitHub Actions SUCCESS 5/5 jobs; CircleCI SUCCESS 6/6 contexts on the same SHA.
+- Inspected Android JUnit artifact 17241514667: JVM 42/42; API 36 connected instrumentation 53/53; zero failures, errors, or skipped tests. Suites: Room 27, decoder 8, private media store 7, process-kill recovery 1, import coordinator 5, project lifecycle 5.
+- decodesAllDeclaredAudioMimeFixturesThroughEndOfStream passed against six generated fixtures: AAC/ADTS, FLAC, M4A/AAC, MP3, Ogg/Vorbis, and WAV/PCM. The test validates all seven declared MIME labels, including audio/x-wav alias, and decodes each fixture through EOS.
+- rejectsDeterministicMalformedMediaCorpus passed ten deterministic malformed inputs. Real bounded-filesystem ENOSPC and abrupt separate-worker-process-kill recovery also passed.
+- Inspected Android SBOM 17242678500: CycloneDX 1.6, 272 components, root 0.1.0, zero missing/unspecified versions. Inspected Desktop SBOM 17240519861: CycloneDX 1.5, 27 components, root 0.1.0, zero missing/unspecified versions. These are Android/Desktop SBOMs only, not repository-wide SBOM proof.
+- Native DSP CTest log: 1/1 target passed. Local Gradle remains NOT_RUN. No PR, merge, release, force-push, or default-branch modification.
+
+The generated Android instrumentation fixture archive verifies end-to-end decode through EOS for AAC/ADTS, FLAC, M4A/AAC, MP3, Ogg/Vorbis, and WAV/PCM. It validates all declared MIME labels, including the audio/x-wav alias. The deterministic malformed-media corpus also passes. This closes the previous gap where the MIME allowlist was broader than the decoder fixture coverage.
+
+Remaining LAB-04 blockers:
+- [ ] Physical Android device SAF import across representative document providers.
+- [ ] Broader adversarial cross-format corpus/fuzzing and cleanup coverage beyond the current deterministic fixtures.
+- [ ] Desktop media lifecycle implementation and tests, or an explicitly approved and documented platform boundary.
+
+Real ENOSPC and abrupt separate-worker-process-kill recovery remain VERIFIED and are not open tasks. LAB-04 remains PARTIAL; Phase 1 remains BLOCKED; Phase 2 remains LOCKED.
