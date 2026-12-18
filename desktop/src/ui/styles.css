@@ -69,3 +69,12 @@ h1 { margin: 0; font-size: clamp(42px, 7vw, 76px); line-height: .99; letter-spac
   .destination-status { text-align: left; }
   .footer { gap: 12px; flex-wrap: wrap; }
 }
+
+
+.file-picker.disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.file-picker.disabled .picker-action {
+  pointer-events: none;
+}

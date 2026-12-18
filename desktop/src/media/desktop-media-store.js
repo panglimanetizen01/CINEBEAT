@@ -163,6 +163,7 @@ export function createDesktopMediaStore(options = {}) {
       const projects = transaction.objectStore(PROJECTS_STORE);
       const assets = transaction.objectStore(ASSETS_STORE);
       const getProject = projects.get(projectId);
+      let updatedProject = null;
       getProject.onsuccess = () => {
         try {
           if (!getProject.result) throw new DesktopMediaStoreError("PROJECT_NOT_FOUND", "The active project no longer exists.");
@@ -199,7 +200,17 @@ export function createDesktopMediaStore(options = {}) {
               ],
             },
           });
-          assets.add({
+          const projectAssets = assets.index("projectId").getAll(projectId);
+          projectAssets.onsuccess = () => {
+            try {
+              const referencedAssetIds = new Set([
+                ...(next.audio?.assetId ? [next.audio.assetId] : []),
+                ...next.timeline.tracks.flatMap(track => track.clips.map(clip => clip.assetId)),
+              ]);
+              for (const oldAsset of projectAssets.result) {
+                if (!referencedAssetIds.has(oldAsset.assetId)) assets.delete(oldAsset.assetId);
+              }
+              assets.add({
             assetId,
             projectId,
             blob: inspected.blob,
@@ -210,19 +221,26 @@ export function createDesktopMediaStore(options = {}) {
             sampleRateHz: inspected.sampleRateHz,
             channels: inspected.channels,
             importedAt: now,
-          });
-          projects.put({ projectId, document: next, updatedAt: now });
-        } catch (error) {
+              });
+              projects.put({ projectId, document: next, updatedAt: now });
+              updatedProject = next;
+            } catch {
+              try { transaction.abort(); } catch { /* Already inactive. */ }
+            }
+          };
+          projectAssets.onerror = () => {
+            try { transaction.abort(); } catch { /* Already inactive. */ }
+          };
+        } catch {
           try { transaction.abort(); } catch { /* Already inactive. */ }
-          options.onImportError?.(error);
         }
       };
       getProject.onerror = () => {
         try { transaction.abort(); } catch { /* Already inactive. */ }
       };
       await done;
-      const stored = await getProject.result;
-      return parseProjectV1(stored.document);
+      if (!updatedProject) throw new DesktopMediaStoreError("MEDIA_IMPORT_FAILED", "The project transaction completed without a committed update.");
+      return parseProjectV1(updatedProject);
     } catch (error) {
       if (error instanceof DesktopMediaStoreError) throw error;
       const importError = error?.name === "QuotaExceededError"

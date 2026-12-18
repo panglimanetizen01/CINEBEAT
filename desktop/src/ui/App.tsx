@@ -1,4 +1,4 @@
-import { useMemo, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import capabilityRegistryJson from "../../../core/publishing-contract/v1/provider-capability-registry-v1.json";
 import { evaluateDestinations, type PreflightDestination } from "../publishing/preflight.js";
 import { createDesktopMediaStore, DesktopMediaStoreError } from "../media/desktop-media-store.js";
@@ -36,6 +36,20 @@ export default function App() {
   const [audioName, setAudioName] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("Projects and imported audio are stored locally in this browser profile.");
+  useEffect(() => {
+    let active = true;
+    void mediaStore.listProjects().then(projects => {
+      if (!active || projects.length === 0) return;
+      const latest = projects[0];
+      setActiveProjectId(latest.projectId);
+      setProjectName(latest.name);
+      setAudioName(latest.audio?.displayName ?? null);
+      setMessage(`Restored “${latest.name}” from local browser storage.`);
+    }).catch(error => {
+      if (active) setMessage(describeError(error));
+    });
+    return () => { active = false; };
+  }, []);
   const canCreate = useMemo(() => projectName.trim().length > 0 && projectName.trim().length <= 80, [projectName]);
   const preflightReports = useMemo(() => evaluateDestinations({
     registry: capabilityRegistry,
@@ -108,7 +122,7 @@ export default function App() {
           <label className="field-label" htmlFor="audio-file">Music source</label>
           <label className={activeProjectId && !busy ? "file-picker" : "file-picker disabled"} htmlFor="audio-file" aria-disabled={!activeProjectId || busy}>
             <span className="file-icon" aria-hidden="true">♫</span>
-            <span><strong>{audioName ?? "Choose an audio file"}</strong><small>Decoded and stored in this browser profile</small></span>
+            <span><strong>{audioName ?? "Choose an audio file"}</strong><small>{activeProjectId ? "Decoded and stored in this browser profile" : "Create a project to enable import"}</small></span>
             <span className="picker-action">Browse</span>
           </label>
           <input id="audio-file" className="visually-hidden" type="file" accept="audio/aac,audio/flac,audio/mp4,audio/mpeg,audio/ogg,audio/wav,audio/x-wav,audio/webm" disabled={!activeProjectId || busy} onChange={handleAudioChange} />
