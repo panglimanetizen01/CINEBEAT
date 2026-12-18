@@ -216,3 +216,10 @@ The previous file-picker-only Desktop gap is resolved in source: IndexedDB proje
 ## Desktop multi-project lifecycle tests
 
 The Desktop project store now has explicit tests for multiple independently addressable projects and rejection of blank or overlong project names. The UI clears prior-project media state when creating a new project, supports selecting saved projects, and restores the latest updated project on reload. The source commit containing these two additional tests is `f6ff4584c9aa9dbc1aaa709d0c85f99f5e75f26d`; exact-HEAD CI remains pending.
+
+
+## Chromium browser integration — IMPLEMENTED, exact-HEAD CI pending
+
+The Desktop CI job now runs `tests/desktop_browser_smoke_test.mjs` after the Node unit suite. It launches headless Chromium against the Vite development server, constructs a valid PCM WAV in the browser, and exercises the actual Web Audio decoder plus native IndexedDB implementation. The smoke test creates a project, imports and persists a Blob, replaces the audio and verifies old-asset cleanup, reloads the browser page, then verifies the project and replacement Blob remain readable. No IndexedDB test double is used in this browser smoke test.
+
+This establishes a Chromium runtime smoke only. It does not yet establish Firefox/Safari codec parity, browser storage quota/eviction behavior, or physical Android SAF compatibility. Exact-HEAD CI is pending.
