@@ -1,9 +1,11 @@
 import { useMemo, useState, type ChangeEvent } from "react";
 import capabilityRegistryJson from "../../../core/publishing-contract/v1/provider-capability-registry-v1.json";
 import { evaluateDestinations, type PreflightDestination } from "../publishing/preflight.js";
+import { createDesktopMediaStore, DesktopMediaStoreError } from "../media/desktop-media-store.js";
 
 const templates = ["Romantic", "Sad", "Fantasy", "Dark", "Modern Pop"] as const;
 const capabilityRegistry = capabilityRegistryJson as Parameters<typeof evaluateDestinations>[0]["registry"];
+const mediaStore = createDesktopMediaStore();
 const previewDestinations: PreflightDestination[] = [
   { jobId: "capability-preview", destinationId: "youtube-social-video", platform: "youtube", deliveryType: "social_video", mediaKinds: ["video"] },
   { jobId: "capability-preview", destinationId: "tiktok-social-video", platform: "tiktok", deliveryType: "social_video", mediaKinds: ["video"] },
@@ -22,13 +24,19 @@ const destinationLabels: Record<string, string> = {
   "spotify/spotify_music_video": "Spotify music video",
 };
 
+function describeError(error: unknown): string {
+  if (error instanceof DesktopMediaStoreError) return error.message;
+  return "The local operation failed. No project or media change was confirmed.";
+}
+
 export default function App() {
   const [projectName, setProjectName] = useState("Untitled project");
-  const [selectedTemplate, setSelectedTemplate] =
-    useState<(typeof templates)[number]>("Modern Pop");
+  const [selectedTemplate, setSelectedTemplate] = useState<(typeof templates)[number]>("Modern Pop");
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [audioName, setAudioName] = useState<string | null>(null);
-  const [message, setMessage] = useState("This preview does not upload your files. Project persistence is not implemented yet.");
-  const canCreate = useMemo(() => projectName.trim().length > 0, [projectName]);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("Projects and imported audio are stored locally in this browser profile.");
+  const canCreate = useMemo(() => projectName.trim().length > 0 && projectName.trim().length <= 80, [projectName]);
   const preflightReports = useMemo(() => evaluateDestinations({
     registry: capabilityRegistry,
     destinations: previewDestinations,
@@ -42,15 +50,41 @@ export default function App() {
     },
   }), []);
 
-  function handleAudioChange(event: ChangeEvent<HTMLInputElement>) {
+  async function handleCreateProject() {
+    if (!canCreate || busy || activeProjectId) return;
+    setBusy(true);
+    try {
+      const project = await mediaStore.createProject(projectName);
+      setActiveProjectId(project.projectId);
+      setProjectName(project.name);
+      setMessage(`Project “${project.name}” saved locally.`);
+    } catch (error) {
+      setMessage(describeError(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleAudioChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
     if (!file) return;
-    if (!file.type.startsWith("audio/")) {
-      setMessage("Choose a supported audio file.");
+    if (!activeProjectId) {
+      setMessage("Create a project before importing audio.");
       return;
     }
-    setAudioName(file.name);
-    setMessage("Audio selected locally. Import and decoding are not connected yet.");
+    setBusy(true);
+    setMessage("Validating audio and saving it to local browser storage…");
+    try {
+      const project = await mediaStore.importAudioForProject(activeProjectId, file);
+      setAudioName(project.audio?.displayName ?? file.name);
+      const durationSeconds = Math.round((project.audio?.durationMs ?? 0) / 1000);
+      setMessage(`Audio imported and decoded successfully (${durationSeconds}s). Project and media reference saved atomically.`);
+    } catch (error) {
+      setMessage(describeError(error));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -70,18 +104,18 @@ export default function App() {
         <article className="panel project-panel">
           <div className="panel-heading"><div><p className="eyebrow">01 / PROJECT</p><h2>Start creating</h2></div><span className="step-number">01</span></div>
           <label className="field-label" htmlFor="project-name">Project name</label>
-          <input id="project-name" className="text-field" value={projectName} maxLength={80} onChange={(event) => setProjectName(event.target.value)} />
+          <input id="project-name" className="text-field" value={projectName} maxLength={80} disabled={Boolean(activeProjectId) || busy} onChange={(event) => setProjectName(event.target.value)} />
           <label className="field-label" htmlFor="audio-file">Music source</label>
-          <label className="file-picker" htmlFor="audio-file">
+          <label className={activeProjectId && !busy ? "file-picker" : "file-picker disabled"} htmlFor="audio-file" aria-disabled={!activeProjectId || busy}>
             <span className="file-icon" aria-hidden="true">♫</span>
-            <span><strong>{audioName ?? "Choose an audio file"}</strong><small>Selected file stays on this device</small></span>
+            <span><strong>{audioName ?? "Choose an audio file"}</strong><small>Decoded and stored in this browser profile</small></span>
             <span className="picker-action">Browse</span>
           </label>
-          <input id="audio-file" className="visually-hidden" type="file" accept="audio/*" onChange={handleAudioChange} />
-          <button className="primary-button" type="button" disabled={!canCreate} onClick={() => setMessage(`Project “${projectName.trim()}” draft is selected. Persistence is not implemented yet.`)}>
-            Create project <span aria-hidden="true">↗</span>
+          <input id="audio-file" className="visually-hidden" type="file" accept="audio/aac,audio/flac,audio/mp4,audio/mpeg,audio/ogg,audio/wav,audio/x-wav,audio/webm" disabled={!activeProjectId || busy} onChange={handleAudioChange} />
+          <button className="primary-button" type="button" disabled={!canCreate || busy || Boolean(activeProjectId)} onClick={() => void handleCreateProject()}>
+            {activeProjectId ? "Project saved" : busy ? "Saving…" : "Create project"} <span aria-hidden="true">↗</span>
           </button>
-          <p className="status-message" role="status">{message}</p>
+          <p className="status-message" role="status" aria-live="polite">{message}</p>
         </article>
         <article className="panel template-panel">
           <div className="panel-heading"><div><p className="eyebrow">02 / VISUAL DIRECTION</p><h2>Choose a mood</h2></div><span className="step-number">02</span></div>
