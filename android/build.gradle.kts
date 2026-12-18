@@ -5,3 +5,9 @@ plugins {
     id("androidx.room") version "2.8.5" apply false
     id("org.cyclonedx.bom") version "3.6.1"
 }
+
+
+allprojects {
+    // Keep generated Android SBOM component versions aligned with the app version.
+    version = "0.1.0"
+}
