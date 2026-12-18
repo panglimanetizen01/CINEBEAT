@@ -98,3 +98,11 @@ A CI status from an earlier commit does not satisfy the exit criteria for a late
 ## Advisory exception registry validator — implementation checkpoint
 
 The repository now has an empty canonical registry at `security/advisory-exceptions.json`, a standard-library validator at `scripts/ci/validate_advisory_exceptions.py`, and unit tests at `tests/advisory_exceptions_test.py`. GitHub Actions and CircleCI Test Lab Catalog run the validator; the existing Python unit-test discovery job runs the tests. It enforces required record fields, allowed ecosystem/severity/status values, HTTPS issue links, unique IDs, independent reviewers, and a maximum 30-day approval window. The registry is empty. **This is metadata/lifecycle validation only; it does not create an npm audit waiver.** Existing high/critical npm audit failures remain authoritative.
+
+
+## CircleCI Android toolchain alignment result — 2026-12-18
+
+- The controlled command-line-tools parity experiment did not clear the CircleCI Android failure. Commit `420b15e5045b700e77d0e9e74fde789e8cf138bb` (first version) reports Android FAILURE at job `97070f1c-bc8a-4af4-a7e1-57d7341a3bdc`. Corrected commit `76f7d6fdb3c207e0cc0c6cd1e4e6c719025b612f` (including the `yes | sdkmanager --licenses` pipefail correction) also reports Android FAILURE at job `e6654148-2662-4933-8c54-79bb9e135ef2`. The later commit `8608dbfa4069c05f691e17e6905039c19df4ce58` also reports CircleCI Android FAILURE at job `5f9587a7-d20d-484d-93a0-57f2065b7755` while the four other contexts passed.
+- Therefore aligning command-line tools to build `15859902` / version 22.0 is not sufficient to clear the blocker. It remains a diagnostic parity control, not a root-cause fix. Do not add further speculative Android changes; inspect the first failing CircleCI step before another patch.
+- CircleCI job logs remain inaccessible through the current connectors; no CircleCI API token or dedicated connector is available. Android root cause remains BLOCKED / NOT_VERIFIED. Project Interchange Verify is withheld by the Android dependency.
+- Current Android/Gradle build remains passing on GitHub Actions exact commits previously recorded; CircleCI uses a different managed machine executor and SDK provisioning path. The Android SDK 37.2 declaration itself is consistent with compileSdk release(37), minorApiLevel 2.
