@@ -352,3 +352,8 @@ Two CI compile defects were diagnosed from job logs and corrected: missing JUnit
 GitHub Actions run [#50276955695](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50276955695) passed all 5/5 jobs on exact commit `5f8e912886cf0b7457c424895e1c52ef0a93fce7`. Downloaded and inspected Android report artifact [17217774674](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50276955695/artifacts/17217774674): JVM unit tests 40/40 and API 36 connected instrumentation tests 43/43 passed, with zero failures, errors, or skips. The coordinator cancellation tests during copy and decoder validation are present and passing. CircleCI passed all six contexts on the same SHA.
 
 Progress/cancellation is VERIFIED. LAB-04 remains PARTIAL for real low-storage/full-filesystem behavior, abrupt process-kill recovery, physical SAF/provider/device validation, broader hostile-media corpus, and Desktop media lifecycle. Local Gradle remains `NOT_RUN`.
+
+
+## LAB-04 post-commit metadata failure regression — 2026-12-18
+
+Added `ProjectAudioImportCoordinatorTest.postCommitMetadataFailureRetainsProjectReferenceAndCommittedRoomLink` in commit `d78ba0d1a8e6505f600a5c7aafc5bf07c48dc8b7`. The test forces the final project metadata persistence step to fail after Room has committed the READY asset and project link, then asserts the project keeps the staged asset reference matching that link and the stored file remains present. This specifically guards against reverting only the project JSON after the media commit. Exact-HEAD CI/JUnit verification is pending; LAB-04 remains PARTIAL.
