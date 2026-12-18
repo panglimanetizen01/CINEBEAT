@@ -190,3 +190,8 @@ Added `ProjectAudioImportCoordinatorTest.postCommitMetadataFailureRetainsProject
 
 
 The injected failure regression uses both SQLite BEFORE INSERT and BEFORE UPDATE triggers so the test exercises the metadata write regardless of whether the Room upsert resolves through insert-conflict or update behavior.
+
+
+### Regression-test JUnit signature correction — 2026-12-18
+
+The first CI attempt for `postCommitMetadataFailureRetainsProjectReferenceAndCommittedRoomLink` failed during JUnit class initialization: Kotlin inferred a Boolean return type from the final cleanup expression, but JUnit4 test methods must return void. The test now ends explicitly with `Unit` (commit `4b9f1731dd15e1e67bead45c96d5ce67db1ef3ff`). The preceding run's 40 JVM tests passed; instrumentation was 39 runnable test methods plus one class initialization error. The corrected regression test is pending exact-HEAD CI and artifact verification.

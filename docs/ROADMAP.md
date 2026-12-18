@@ -359,3 +359,8 @@ Progress/cancellation is VERIFIED. LAB-04 remains PARTIAL for real low-storage/f
 Added `ProjectAudioImportCoordinatorTest.postCommitMetadataFailureRetainsProjectReferenceAndCommittedRoomLink` in commit `d78ba0d1a8e6505f600a5c7aafc5bf07c48dc8b7`. The test forces the final project metadata persistence step to fail after Room has committed the READY asset and project link, then asserts the project keeps the staged asset reference matching that link and the stored file remains present. This specifically guards against reverting only the project JSON after the media commit. Exact-HEAD CI/JUnit verification is pending; LAB-04 remains PARTIAL.
 
 The failure fixture uses both SQLite BEFORE INSERT and BEFORE UPDATE triggers to make the injected metadata failure independent of the exact upsert SQL strategy.
+
+
+### Regression test JUnit signature correction — 2026-12-18
+
+The new post-commit metadata failure regression initially failed JUnit class initialization because Kotlin inferred a Boolean return type, violating JUnit4's void test-method contract. Corrected in commit `4b9f1731dd15e1e67bead45c96d5ce67db1ef3ff` with an explicit trailing `Unit`. The failing run's JVM suite passed 40/40; instrumentation has one class initialization error. New exact-HEAD CI/artifact verification pending.

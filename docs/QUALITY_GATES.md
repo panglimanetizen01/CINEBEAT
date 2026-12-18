@@ -581,3 +581,8 @@ Progress/cancellation is therefore VERIFIED on this exact HEAD, not an open impl
 Added `ProjectAudioImportCoordinatorTest.postCommitMetadataFailureRetainsProjectReferenceAndCommittedRoomLink` in commit `d78ba0d1a8e6505f600a5c7aafc5bf07c48dc8b7`. The instrumentation test injects a SQLite trigger that rejects the final project JSON metadata update after the Room media/link transaction has committed. It verifies the exception remains visible, the staged project reference remains aligned with the committed READY Room asset link, and the app-private file remains available. This exercises the post-commit consistency guard at its failure boundary. Exact-HEAD GitHub Actions instrumentation validation is pending; local Gradle remains `NOT_RUN`.
 
 The injected failure fixture installs both SQLite BEFORE INSERT and BEFORE UPDATE triggers, covering either upsert execution path rather than depending on a single SQL strategy.
+
+
+### Regression test signature failure and correction — 2026-12-18
+
+Run #50278718681 failed because JUnit4 requires test methods to return void; the newly added expression-body Kotlin test inferred Boolean from its final `mediaStore.delete(...)` cleanup expression. Artifact 17219017629 confirms JVM 40/40 passed and the instrumentation suite had a single initialization error. Commit `4b9f1731dd15e1e67bead45c96d5ce67db1ef3ff` adds an explicit trailing `Unit` to make the method's JVM return type void. Exact-HEAD verification remains pending.
