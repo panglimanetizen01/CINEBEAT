@@ -10,6 +10,9 @@ jobs:
       - run:
           name: Validate all twelve test labs and executable entrypoints
           command: python3 tests/labs/validate_manifest.py
+      - run:
+          name: Enforce immutable GitHub Actions references
+          command: python3 scripts/ci/validate_action_pins.py
 
   publishing-contract:
     docker:
