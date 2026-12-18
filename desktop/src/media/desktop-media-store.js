@@ -82,6 +82,10 @@ export async function inspectAudioFile(file, options = {}) {
   const context = createAudioContext();
   try {
     const encoded = await file.arrayBuffer();
+    if (!(encoded instanceof ArrayBuffer) || encoded.byteLength !== file.size || encoded.byteLength <= 0 ||
+        encoded.byteLength > (options.maxEncodedBytes ?? MAX_ENCODED_BYTES)) {
+      throw new DesktopMediaStoreError("FILE_SIZE_MISMATCH", "The file byte count changed or exceeded the Desktop import budget.");
+    }
     let decoded;
     try {
       decoded = await context.decodeAudioData(encoded.slice(0));
@@ -97,7 +101,10 @@ export async function inspectAudioFile(file, options = {}) {
         decoded.length * decoded.numberOfChannels > (options.maxDecodedSamples ?? MAX_DECODED_SAMPLES)) {
       throw new DesktopMediaStoreError("DECODED_RESOURCE_LIMIT", "Decoded audio exceeds the Desktop decoder resource budget.");
     }
-    const displayName = String(file.name ?? "audio").replace(/[\\/\\0-\\x1f\\x7f]/g, "_").slice(0, 255) || "audio";
+    const displayName = String(file.name ?? "audio")
+      .replace(/[\/\u0000-\u001f\u007f]/g, "_")
+      .replace(/\\/g, "_")
+      .slice(0, 255) || "audio";
     return {
       blob: new Blob([encoded], { type: mimeType }),
       displayName,
@@ -164,6 +171,7 @@ export function createDesktopMediaStore(options = {}) {
       const assets = transaction.objectStore(ASSETS_STORE);
       const getProject = projects.get(projectId);
       let updatedProject = null;
+      let transactionError = null;
       getProject.onsuccess = () => {
         try {
           if (!getProject.result) throw new DesktopMediaStoreError("PROJECT_NOT_FOUND", "The active project no longer exists.");
@@ -231,7 +239,8 @@ export function createDesktopMediaStore(options = {}) {
           projectAssets.onerror = () => {
             try { transaction.abort(); } catch { /* Already inactive. */ }
           };
-        } catch {
+        } catch (error) {
+          transactionError = error;
           try { transaction.abort(); } catch { /* Already inactive. */ }
         }
       };
@@ -239,6 +248,7 @@ export function createDesktopMediaStore(options = {}) {
         try { transaction.abort(); } catch { /* Already inactive. */ }
       };
       await done;
+      if (transactionError) throw transactionError;
       if (!updatedProject) throw new DesktopMediaStoreError("MEDIA_IMPORT_FAILED", "The project transaction completed without a committed update.");
       return parseProjectV1(updatedProject);
     } catch (error) {

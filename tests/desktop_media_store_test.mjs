@@ -74,3 +74,17 @@ test("Desktop audio inspection rejects empty and invalid files", async () => {
     error => error instanceof DesktopMediaStoreError && error.code === "INVALID_FILE",
   );
 });
+
+test("Desktop audio inspection rejects a byte-count mismatch", async () => {
+  await assert.rejects(
+    inspectAudioFile(fakeFile({ size: 17, bytes: new ArrayBuffer(16) }), { createAudioContext: decoder }),
+    error => error instanceof DesktopMediaStoreError && error.code === "FILE_SIZE_MISMATCH",
+  );
+});
+
+test("Desktop audio inspection sanitizes imported display names", async () => {
+  const context = decoder();
+  const result = await inspectAudioFile(fakeFile({ name: "../folder\\u0000track.wav" }), { createAudioContext: () => context });
+  assert.equal(result.displayName.includes("/"), false);
+  assert.equal(result.displayName.includes("\\u0000"), false);
+});
