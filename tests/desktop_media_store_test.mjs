@@ -84,7 +84,7 @@ test("Desktop audio inspection rejects a byte-count mismatch", async () => {
 
 test("Desktop audio inspection sanitizes imported display names", async () => {
   const context = decoder();
-  const result = await inspectAudioFile(fakeFile({ name: "../folder\\u0000track.wav" }), { createAudioContext: () => context });
+  const result = await inspectAudioFile(fakeFile({ name: "../folder\u0000track.wav" }), { createAudioContext: () => context });
   assert.equal(result.displayName.includes("/"), false);
-  assert.equal(result.displayName.includes("\\u0000"), false);
+  assert.equal(result.displayName.includes("\u0000"), false);
 });

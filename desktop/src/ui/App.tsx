@@ -34,6 +34,8 @@ export default function App() {
   const [selectedTemplate, setSelectedTemplate] = useState<(typeof templates)[number]>("Modern Pop");
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [audioName, setAudioName] = useState<string | null>(null);
+  const [audioAssetId, setAudioAssetId] = useState<string | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("Projects and imported audio are stored locally in this browser profile.");
   useEffect(() => {
@@ -44,12 +46,33 @@ export default function App() {
       setActiveProjectId(latest.projectId);
       setProjectName(latest.name);
       setAudioName(latest.audio?.displayName ?? null);
+      setAudioAssetId(latest.audio?.assetId ?? null);
       setMessage(`Restored “${latest.name}” from local browser storage.`);
     }).catch(error => {
       if (active) setMessage(describeError(error));
     });
     return () => { active = false; };
   }, []);
+  useEffect(() => {
+    if (!activeProjectId || !audioAssetId) {
+      setAudioUrl(null);
+      return;
+    }
+    let active = true;
+    let objectUrl: string | null = null;
+    setAudioUrl(null);
+    void mediaStore.getAudioBlob(activeProjectId, audioAssetId).then(blob => {
+      if (!active) return;
+      objectUrl = URL.createObjectURL(blob);
+      setAudioUrl(objectUrl);
+    }).catch(error => {
+      if (active) setMessage(describeError(error));
+    });
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [activeProjectId, audioAssetId]);
   const canCreate = useMemo(() => projectName.trim().length > 0 && projectName.trim().length <= 80, [projectName]);
   const preflightReports = useMemo(() => evaluateDestinations({
     registry: capabilityRegistry,
@@ -92,6 +115,7 @@ export default function App() {
     try {
       const project = await mediaStore.importAudioForProject(activeProjectId, file);
       setAudioName(project.audio?.displayName ?? file.name);
+      setAudioAssetId(project.audio?.assetId ?? null);
       const durationSeconds = Math.round((project.audio?.durationMs ?? 0) / 1000);
       setMessage(`Audio imported and decoded successfully (${durationSeconds}s). Project and media reference saved atomically.`);
     } catch (error) {
@@ -129,6 +153,7 @@ export default function App() {
           <button className="primary-button" type="button" disabled={!canCreate || busy || Boolean(activeProjectId)} onClick={() => void handleCreateProject()}>
             {activeProjectId ? "Project saved" : busy ? "Saving…" : "Create project"} <span aria-hidden="true">↗</span>
           </button>
+          {audioUrl ? <audio className="audio-preview" controls preload="metadata" src={audioUrl}>Audio preview is not supported by this browser.</audio> : null}
           <p className="status-message" role="status" aria-live="polite">{message}</p>
         </article>
         <article className="panel template-panel">
