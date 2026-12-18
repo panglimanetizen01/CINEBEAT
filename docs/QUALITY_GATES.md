@@ -146,3 +146,13 @@ GitHub Actions run [#50204601738](https://github.com/panglimanetizen01/CINEBEAT/
 The Android artifact `android-unit-test-reports` (artifact ID `17185903014`) was downloaded and inspected. JVM unit tests: 38/38 passed, zero failures/errors/skips. API 36 connected instrumentation: 35/35 passed, zero failures/errors/skips. The report explicitly contains and passes `recoveryRetainsCleanupPendingRowWhenFileDeletionFails` and `recoveryIsIdempotentWhenCleanupFileIsAlreadyMissing`. This exact HEAD is four commits ahead of LAB-04 test commit `d48aa5db0885fc2b08737f884ad3f0ee32e8adda`, with no intervening changes to the tested Android source/test files; the comparison shows only documentation and manifest files changed. Therefore both LAB-04 recovery regression tests are VERIFIED on this tested tree. Artifact SHA-256: `454604ca5d016844e53512fbdaba445b47cf078e53037418fad6eae5faa11fd8`.
 
 This checkpoint verifies CI on the stated commit only. It does not close LAB-04: malformed/hostile media corpus, manual SAF/provider/device validation, low-storage/process-death recovery, and Desktop media lifecycle remain open.
+
+
+## LAB-01 supply-chain controls — initial implementation
+
+- Both GitHub Actions workflows pin their action references to full 40-character commit SHAs. Version comments remain for human review. This reduces mutable-tag risk but does not replace upstream release review when updating pins.
+- `android/gradle/wrapper/gradle-wrapper.properties` pins the Gradle 9.6.0 binary distribution SHA-256 from Gradle's official release checksum listing. `gradle/actions/setup-gradle` v4+ includes Wrapper JAR validation; keep that action step enabled and inspect its result on the exact commit.
+- Desktop CI runs `npm audit --audit-level=high` after `npm ci`. The explicit policy is to fail on high or critical known advisories; low/moderate findings remain visible in the audit output and require review, but do not fail this gate. Do not run `npm audit fix` automatically in CI. A remediation must update the manifest and lockfile in a reviewed change.
+- Desktop CI generates a CycloneDX dependency SBOM using the npm CLI bundled with Node.js 22.12.0 and retains `desktop.cdx.json` as a CI artifact. The artifact is scoped to the Desktop npm dependency graph and is not a complete CINEBEAT SBOM.
+- Current audit/SBOM commands are configured in both GitHub Actions and CircleCI. Their execution result is NOT_VERIFIED until the exact commit completes both providers and the artifacts are inspected.
+- Remaining LAB-01 controls: CircleCI image pinning/exception register, Android/Gradle SBOM, clean-room reproducibility, explicit exception lifecycle for accepted advisories, and provenance/attestation.
