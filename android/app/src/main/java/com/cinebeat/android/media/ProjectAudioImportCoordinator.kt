@@ -47,9 +47,10 @@ class ProjectAudioImportCoordinator(
         val projectAssetId = referenceIdGenerator()
         require(projectAssetId.isNotBlank()) { "Generated project asset reference must not be blank" }
 
-        var imported: MediaAssetEntity? = null
+        var importedForCleanup: MediaAssetEntity? = null
         try {
-            imported = importer.import(projectId, projectAssetId, uri, maximumBytes, control)
+            val imported = importer.import(projectId, projectAssetId, uri, maximumBytes, control)
+            importedForCleanup = imported
             control.ensureActive()
 
             val latest = projects.findById(projectId) ?: throw ProjectAudioProjectNotFoundException(projectId)
@@ -85,7 +86,7 @@ class ProjectAudioImportCoordinator(
             }
             return finalized
         } catch (error: Exception) {
-            imported?.let { committedAsset ->
+            importedForCleanup?.let { committedAsset ->
                 try {
                     withContext(NonCancellable) {
                         importer.discardUnreferenced(committedAsset.mediaAssetId)
