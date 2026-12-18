@@ -242,8 +242,9 @@ class AndroidAudioDecoderValidatorTest {
             ZipInputStream(instrumentationContext.assets.open("supported-audio-fixtures.zip")).use { archive ->
                 var entry = archive.nextEntry
                 while (entry != null) {
+                    val fixtureName = fixtureName
                     val original = archive.readBytes()
-                    assertTrue("Fixture exceeds the 1 MiB mutation budget: ${entry.name}", original.size in 1..1_048_576)
+                    assertTrue("Fixture exceeds the 1 MiB mutation budget: ${fixtureName}", original.size in 1..1_048_576)
                     val prefixLength = minOf(32, original.size)
                     val signatureMutation = original.copyOf().apply {
                         for (index in 0 until minOf(8, size)) {
@@ -260,17 +261,17 @@ class AndroidAudioDecoderValidatorTest {
 
                     corpus.forEach { (mutation, payload) ->
                         file.writeBytes(payload)
-                        assertTrue("Mutated payload exceeds the 1 MiB budget: ${entry.name}/$mutation", file.length() <= 1_048_576L)
+                        assertTrue("Mutated payload exceeds the 1 MiB budget: ${fixtureName}/$mutation", file.length() <= 1_048_576L)
                         val startedAt = SystemClock.elapsedRealtime()
                         try {
                             val decoded = AndroidAudioDecoderValidator(validationTimeoutMs = 2_000L).validate(file)
-                            assertTrue("Unexpected non-audio decoder result for ${entry.name}/$mutation", decoded.mimeType.startsWith("audio/"))
+                            assertTrue("Unexpected non-audio decoder result for ${fixtureName}/$mutation", decoded.mimeType.startsWith("audio/"))
                         } catch (_: AudioMediaValidationException) {
                             // Rejection is expected for malformed variants; valid decodes are also acceptable
                             // because a bounded byte mutation does not guarantee semantic corruption.
                         }
                         val elapsedMs = SystemClock.elapsedRealtime() - startedAt
-                        assertTrue("Decoder exceeded the 5-second per-case budget for ${entry.name}/$mutation: ${elapsedMs}ms", elapsedMs <= 5_000L)
+                        assertTrue("Decoder exceeded the 5-second per-case budget for ${fixtureName}/$mutation: ${elapsedMs}ms", elapsedMs <= 5_000L)
                     }
 
                     fixtureCount += 1
