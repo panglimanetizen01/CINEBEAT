@@ -487,8 +487,11 @@ See [Supply-Chain Controls](SUPPLY_CHAIN.md) for the current digest-pinning, cle
 - Android SBOM artifact [17203949254](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50246075443/artifacts/17203949254) and Desktop SBOM artifact [17204430919](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50246075443/artifacts/17204430919) were generated and uploaded.
 - LAB-04 remains PARTIAL. Real process-kill/low-storage validation, physical SAF provider/device validation, import progress/cancellation, broader hostile-media corpus, and Desktop media lifecycle remain open. Local Gradle remains NOT_RUN.
 
-## Partial provider-read failure test — implementation pending exact-HEAD CI
+## Exact-HEAD partial provider-read failure verification — 2026-12-18
 
-- Added an instrumentation regression test that injects an IOException after a provider stream has emitted a non-empty prefix, then verifies AppPrivateMediaStore.copy() removes both the partial .part file and any final .media file.
-- This validates ordinary provider read failure cleanup. It does not claim to simulate an actual full filesystem or abrupt process death.
-- The new test is implemented with the corresponding LAB-04 README and manifest update. Exact-HEAD GitHub Actions and CircleCI validation are pending.
+- GitHub Actions run [#379](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50247570661) completed SUCCESS on exact commit `a2f72092d7d6315bb2897c0f62ad77234bbf25a9`; all five workflow jobs passed.
+- Downloaded Android report artifact [17205455239](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50247570661/artifacts/17205455239) and inspected its JUnit XML: JVM unit tests 38/38 passed; API 36 connected instrumentation 40/40 passed; zero failures, errors, or skipped tests.
+- The instrumentation report explicitly contains and passes `AppPrivateMediaStoreTest.partialProviderReadFailureRemovesTemporaryAndFinalFiles`.
+- CircleCI commit statuses on the same SHA report all six contexts SUCCESS: Test Lab Catalog, Publishing Contract, Desktop, Native Audio, Android, and Project Interchange Verify.
+- This verifies ordinary provider stream read-error cleanup after a non-empty prefix. It does not simulate disk exhaustion/full filesystem or abrupt process termination.
+- LAB-04 remains PARTIAL: real low-storage/full-filesystem and process-kill validation, physical SAF provider/device validation, import progress/cancellation, broader hostile-media corpus, and Desktop media lifecycle remain open. Local Gradle remains `NOT_RUN`.
