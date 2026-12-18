@@ -55,3 +55,10 @@ Add deterministic fixtures, explicit expected outcomes, reproducible commands, s
 ## Observed plugin-resolution failure — GitHub Actions run #237
 
 Run [#237](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50123539588) failed while resolving the Compose Compiler Gradle plugin marker `org.jetbrains.kotlin.plugin.compose.gradle.plugin:2.4.10`, before Android compilation or tests. The requested plugin version is published. To avoid relying on the separate marker lookup, `android/settings.gradle.kts` now maps the Compose plugin ID to the official implementation module `org.jetbrains.kotlin:compose-compiler-gradle-plugin:<requested version>` using Gradle's documented `pluginManagement.resolutionStrategy.eachPlugin/useModule` mechanism. This is a resolution-path adjustment, not a Kotlin version upgrade. Exact-commit Android build, JVM tests, and emulator instrumentation remain NOT_RUN pending the next CI run.
+
+
+## Immutable GitHub Actions reference guard
+
+- scripts/ci/validate_action_pins.py scans all top-level GitHub Actions workflow files and rejects external uses references that are not pinned to a full 40-character lowercase commit SHA. Local repository actions (./...) are excluded.
+- The guard runs in both GitHub Actions and CircleCI Test Lab Catalog jobs. This prevents later workflow edits from silently reintroducing mutable action tags.
+- The validator is newly added; execution on the current branch HEAD is pending CI. Static inspection found 19 external action references across both workflows; all 19 use full SHAs.
