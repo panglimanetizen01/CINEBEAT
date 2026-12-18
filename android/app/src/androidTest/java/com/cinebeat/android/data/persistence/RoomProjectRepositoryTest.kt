@@ -514,6 +514,72 @@ class RoomProjectRepositoryTest {
         assertNull(database.mediaAssetDao().findAsset(stored.mediaAssetId))
     }
 
+    @Test
+    fun recoveryRemovesAbandonedImportRowsAndTemporaryOrFinalFiles() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
+        val temporaryId = java.util.UUID.randomUUID().toString()
+        val temporaryFile = java.io.File(
+            context.filesDir,
+            "${com.cinebeat.android.media.AppPrivateMediaStore.MEDIA_DIRECTORY_NAME}/.$temporaryId.part",
+        )
+        temporaryFile.writeBytes(byteArrayOf(1, 2, 3))
+        val finalId = java.util.UUID.randomUUID().toString()
+        val finalFileName = "$finalId.media"
+        val finalFile = store.resolve(finalFileName)
+        finalFile.writeBytes(byteArrayOf(4, 5, 6))
+
+        database.mediaAssetDao().insertAsset(importingAsset(temporaryId, "$temporaryId.media", 10L))
+        database.mediaAssetDao().insertAsset(importingAsset(finalId, finalFileName, 11L))
+
+        val report = com.cinebeat.android.media.MediaAssetRecovery(database, store)
+            .recover(abandonedImportBeforeEpochMs = 20L)
+
+        assertEquals(2, report.removedAssets)
+        assertEquals(0, report.retainedForRetry)
+        assertFalse(temporaryFile.exists())
+        assertFalse(finalFile.exists())
+        assertNull(database.mediaAssetDao().findAsset(temporaryId))
+        assertNull(database.mediaAssetDao().findAsset(finalId))
+    }
+
+    @Test
+    fun recoverySkipsImportCreatedAfterCurrentStartupBoundary() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
+        val assetId = java.util.UUID.randomUUID().toString()
+        val temporaryFile = java.io.File(
+            context.filesDir,
+            "${com.cinebeat.android.media.AppPrivateMediaStore.MEDIA_DIRECTORY_NAME}/.$assetId.part",
+        )
+        temporaryFile.writeBytes(byteArrayOf(7, 8, 9))
+        database.mediaAssetDao().insertAsset(importingAsset(assetId, "$assetId.media", 20L))
+
+        val report = com.cinebeat.android.media.MediaAssetRecovery(database, store)
+            .recover(abandonedImportBeforeEpochMs = 20L)
+
+        assertEquals(0, report.removedAssets)
+        assertEquals(1, report.retainedForRetry)
+        assertTrue(temporaryFile.isFile)
+        assertNotNull(database.mediaAssetDao().findAsset(assetId))
+        assertTrue(temporaryFile.delete())
+    }
+
+    private fun importingAsset(id: String, fileName: String, createdAtEpochMs: Long) =
+        MediaAssetEntity(
+            mediaAssetId = id,
+            fileName = fileName,
+            displayName = null,
+            declaredMimeType = null,
+            detectedMimeType = null,
+            sizeBytes = 0L,
+            durationMs = null,
+            sampleRateHz = null,
+            channelCount = null,
+            state = MediaAssetEntity.STATE_IMPORTING,
+            createdAtEpochMs = createdAtEpochMs,
+        )
+
     private fun readyAsset(id: String, fileName: String) = MediaAssetEntity(
         mediaAssetId = id,
         fileName = fileName,

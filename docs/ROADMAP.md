@@ -272,3 +272,11 @@ This checkpoint verifies CI on the stated commit only. It does not close LAB-04:
 - Downloaded Android report artifact [17203811682](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50244340965/artifacts/17203811682): 38/38 JVM tests and 37/37 API 36 instrumentation tests passed; zero failures, errors, or skipped tests. Decoder validator passed 6/6, including valid full-track EOS, truncated audio, invalid non-media bytes, oversized and undersized MP4 first-box lengths, and decode deadline. Room persistence/recovery passed 21/21.
 - GitHub commit checks show all six CircleCI contexts SUCCESS on the same SHA: Publishing Contract, Test Lab Catalog, Desktop, Native Audio, Android, and Project Interchange Verify. CircleCI logs were not independently retrieved; its Android job runs assembleDebug and testDebugUnitTest, not emulator instrumentation.
 - LAB-04 remains PARTIAL. Outstanding: broader hostile-media corpus, real SAF provider/device validation, user-visible progress, low-storage/process-death recovery, and Desktop media lifecycle. Local Gradle remains `NOT_RUN`.
+
+
+## Abandoned media-import crash recovery — implementation checkpoint
+
+- Root cause: `AppPrivateMediaStore.copy()` writes a sibling `.<asset-id>.part` file before the atomic move. A process kill bypasses the `finally` cleanup, while the prior `MediaAssetRecovery` only removed the registered final `.media` path. This could leave an untracked temporary file after an interrupted copy.
+- Patch: startup recovery now removes both the final `.media` file and its deterministic sibling `.part` file for stale `IMPORTING` rows. `CinebeatApplication` captures a process-start timestamp and passes it to recovery; `IMPORTING` rows created at or after that boundary are retained so asynchronous startup cleanup cannot delete a new import in progress.
+- Tests added: recover an abandoned import with only a `.part` file; recover an import whose atomic move completed but whose Room transaction did not; skip an import created after the current startup boundary.
+- Status: implementation and emulator tests are committed in this work unit; exact-HEAD GitHub Actions and CircleCI validation are pending. Local Gradle remains `NOT_RUN`. Real process-kill and low-storage pressure tests remain open.

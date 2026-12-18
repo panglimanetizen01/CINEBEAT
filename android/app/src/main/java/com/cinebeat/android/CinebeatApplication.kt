@@ -15,11 +15,14 @@ class CinebeatApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Rows left in IMPORTING before this process started are abandoned. Imports
+        // created after this boundary must not be cleaned by asynchronous startup recovery.
+        val startupEpochMs = System.currentTimeMillis()
         applicationScope.launch {
             runCatching {
                 val database = CinebeatDatabase.getInstance(applicationContext)
                 val mediaStore = AppPrivateMediaStore(applicationContext)
-                MediaAssetRecovery(database, mediaStore).recover()
+                MediaAssetRecovery(database, mediaStore).recover(abandonedImportBeforeEpochMs = startupEpochMs)
             }.onFailure { error ->
                 Log.e(
                     TAG,

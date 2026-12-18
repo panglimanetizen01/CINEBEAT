@@ -467,3 +467,11 @@ See [Supply-Chain Controls](SUPPLY_CHAIN.md) for the current digest-pinning, cle
 - Android report artifact [17203811682](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50244340965/artifacts/17203811682) inspected: JVM 38/38; API 36 instrumentation 37/37; zero failures/errors/skips. Decoder validator 6/6 (valid full-track EOS, truncated container, invalid bytes, oversized/undersized MP4 first-box lengths, decode deadline); Room persistence/recovery 21/21.
 - CircleCI GitHub commit contexts on the same SHA: 6/6 SUCCESS (Publishing Contract, Test Lab Catalog, Desktop, Native Audio, Android, Project Interchange Verify). CircleCI raw logs were not independently inspected; CircleCI Android does not run emulator instrumentation.
 - LAB-04 remains PARTIAL: broader hostile-media corpus, physical SAF/provider/device validation, user-visible import progress, low-storage/process-death recovery, and Desktop media lifecycle remain open. Local Gradle remains `NOT_RUN`.
+
+
+## Abandoned media-import crash recovery — implementation checkpoint
+
+- Confirmed failure mode: abrupt process termination can bypass `AppPrivateMediaStore.copy()`'s `finally` block and leave `.<asset-id>.part` beside the final file. The old startup recovery removed only the database-recorded `.media` path.
+- Patch: recovery removes both `.part` and `.media` files for abandoned `IMPORTING` rows. The process-start timestamp is passed into asynchronous startup recovery; rows created at or after that boundary are skipped and retained, protecting imports started during the current process.
+- Added API 36 instrumentation coverage for abandoned partial-copy cleanup, post-atomic-move/pre-commit cleanup, and the active-import startup boundary. Exact-HEAD CI validation is pending; local Gradle is `NOT_RUN`.
+- Remaining LAB-04 gaps: broader hostile-media corpus, physical SAF provider/device validation, import progress/cancellation, low-storage pressure, real process-kill validation, and Desktop media lifecycle.

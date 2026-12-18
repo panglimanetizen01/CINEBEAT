@@ -66,6 +66,21 @@ class AppPrivateMediaStore(context: Context) {
 
     fun delete(fileName: String): Boolean = resolve(fileName).delete()
 
+    /**
+     * Removes the sibling temporary file for a registered final filename.
+     * The final filename is validated first so this operation cannot escape the
+     * app-private media directory.
+     */
+    fun deleteTemporaryFor(fileName: String): Boolean {
+        resolve(fileName)
+        val assetId = fileName.removeSuffix(".media")
+        val temporary = File(mediaDirectory, ".$assetId.part")
+        check(temporary.canonicalFile.parentFile == mediaDirectory.canonicalFile) {
+            "Temporary media path escaped its private directory"
+        }
+        return !temporary.exists() || temporary.delete()
+    }
+
     companion object {
         const val MEDIA_DIRECTORY_NAME = "media-assets"
         private val FILE_NAME_PATTERN = Regex("[0-9a-fA-F-]{36}\\.media")

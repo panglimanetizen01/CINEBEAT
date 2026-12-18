@@ -58,7 +58,7 @@ Still not implemented or not fully validated:
 - Functional timeline, template rendering, transitions, and effects.
 - FFmpeg integration and MP4 rendering.
 - Physical Android-device/Desktop file handoff and full Desktop media lifecycle.
-- Broader hostile-media corpus beyond the initial malformed MP4/invalid-byte/truncation/deadline fixtures, manual SAF/provider/device validation, user-visible import progress, low-storage/process-death recovery, Desktop media lifecycle, and real-device compatibility matrix.
+- Broader hostile-media corpus beyond the initial malformed MP4/invalid-byte/truncation/deadline fixtures, manual SAF/provider/device validation, user-visible import progress, low-storage pressure, real process-kill validation, Desktop media lifecycle, and real-device compatibility matrix. Startup recovery now has emulator coverage for abandoned `.part` and `.media` import states; exact-HEAD validation of the latest recovery patch is pending.
 - Release license selection, Android/Gradle and repository-wide SBOM coverage, CircleCI image immutability, clean-room reproducibility, dependency provenance, and supply-chain attestation.
 
 The repository is not release-ready. Feature completion requires implementation, automated tests, relevant manual validation, error-state coverage, and current documentation.
