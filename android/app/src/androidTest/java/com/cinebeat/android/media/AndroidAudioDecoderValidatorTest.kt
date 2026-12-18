@@ -242,7 +242,7 @@ class AndroidAudioDecoderValidatorTest {
             ZipInputStream(instrumentationContext.assets.open("supported-audio-fixtures.zip")).use { archive ->
                 var entry = archive.nextEntry
                 while (entry != null) {
-                    val fixtureName = fixtureName
+                    val fixtureName = requireNotNull(entry).name
                     val original = archive.readBytes()
                     assertTrue("Fixture exceeds the 1 MiB mutation budget: ${fixtureName}", original.size in 1..1_048_576)
                     val prefixLength = minOf(32, original.size)
