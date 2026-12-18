@@ -147,7 +147,7 @@ This verifies exception cleanup after an injected partial destination write; it 
 - CircleCI commit statuses on the same exact SHA report SUCCESS for all 6/6 contexts: Test Lab Catalog, Publishing Contract, Native Audio, Desktop, Android, and Project Interchange Verify. These are commit-status results; CircleCI raw job logs were not independently inspected in this session.
 - The latest commit range after implementation commit `68115d5600a4c2508b61ebff30598d0fee7c3f61` changes documentation/manifest files only; no Android source or test code changed. The previously inspected implementation report for #381 remains the direct test-count evidence: JVM 38/38 and API 36 instrumentation 41/41, zero failures/errors/skips.
 - GitHub Actions produced Android and Desktop CycloneDX SBOM artifacts on this exact HEAD; artifact records are present and unexpired. Artifact contents were not independently inspected in this verification.
-- LAB-04 remains PARTIAL. Open gaps: real low-storage/full-filesystem behavior, abrupt process-kill validation during import, physical SAF/provider/device validation, broader hostile-media corpus, user-visible import progress/cancellation, and Desktop media lifecycle. Local Gradle remains NOT_RUN.
+- LAB-04 remains PARTIAL. Open gaps: real low-storage/full-filesystem behavior, abrupt process-kill validation during import, physical SAF/provider/device validation, broader hostile-media corpus, and Desktop media lifecycle. User-visible import progress/cancellation is implemented and verified on exact HEAD below. Local Gradle remains NOT_RUN.
 
 
 ## Android import progress and cancellation — implementation checkpoint 2026-12-18
@@ -158,7 +158,7 @@ Cancellation is cooperative. The active coroutine job is observed through a canc
 
 The Compose project panel now displays import stage and byte progress and exposes a Cancel import action. Deterministic tests cover actual-byte progress with unknown provider size, cancellation-token behavior at a copy chunk boundary, cancellation during copy with project-reference rollback and file/registry cleanup, and cancellation at decoder-validation entry with the same cleanup guarantees.
 
-Cancellation cannot interrupt a provider's individual blocking `InputStream.read()` call; it is observed immediately after that call returns. Physical SAF/provider behavior, real low-storage/full-filesystem, abrupt process-kill recovery, expanded hostile-media corpus, and Desktop media lifecycle remain open. These changes are IMPLEMENTED; exact-HEAD GitHub Actions/CircleCI validation is pending. Local Gradle remains `NOT_RUN`.
+Cancellation cannot interrupt a provider's individual blocking `InputStream.read()` call; it is observed immediately after that call returns. Physical SAF/provider behavior, real low-storage/full-filesystem, abrupt process-kill recovery, expanded hostile-media corpus, and Desktop media lifecycle remain open. These changes are IMPLEMENTED and VERIFIED on exact HEAD `5f8e912886cf0b7457c424895e1c52ef0a93fce7` by GitHub Actions run #50276955695 and all six CircleCI contexts, as detailed in the latest verification checkpoint below. Local Gradle remains `NOT_RUN`.
 
 
 A separate `COMMITTING` progress stage identifies the short READY/link persistence boundary. Cancellation is accepted before that boundary; once the atomic persistence transaction starts, the transaction and matching project metadata finalization complete together to avoid a dangling media link or staged project reference.
