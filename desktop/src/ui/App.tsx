@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import capabilityRegistryJson from "../../../core/publishing-contract/v1/provider-capability-registry-v1.json";
 import { evaluateDestinations, type PreflightDestination } from "../publishing/preflight.js";
 import { createDesktopMediaStore, DesktopMediaStoreError } from "../media/desktop-media-store.js";
+import type { ProjectV1 } from "../project/project-format-v1.js";
 
 const templates = ["Romantic", "Sad", "Fantasy", "Dark", "Modern Pop"] as const;
 const capabilityRegistry = capabilityRegistryJson as Parameters<typeof evaluateDestinations>[0]["registry"];
@@ -33,6 +34,7 @@ export default function App() {
   const [projectName, setProjectName] = useState("Untitled project");
   const [selectedTemplate, setSelectedTemplate] = useState<(typeof templates)[number]>("Modern Pop");
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [projects, setProjects] = useState<ProjectV1[]>([]);
   const [audioName, setAudioName] = useState<string | null>(null);
   const [audioAssetId, setAudioAssetId] = useState<string | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -41,7 +43,9 @@ export default function App() {
   useEffect(() => {
     let active = true;
     void mediaStore.listProjects().then(projects => {
-      if (!active || projects.length === 0) return;
+      if (!active) return;
+      setProjects(projects);
+      if (projects.length === 0) return;
       const latest = projects[0];
       setActiveProjectId(latest.projectId);
       setProjectName(latest.name);
@@ -88,13 +92,14 @@ export default function App() {
   }), []);
 
   async function handleCreateProject() {
-    if (!canCreate || busy || activeProjectId) return;
+    if (!canCreate || busy) return;
     setBusy(true);
     try {
       const project = await mediaStore.createProject(projectName);
       setActiveProjectId(project.projectId);
-      setProjectName(project.name);
-      setMessage(`Project “${project.name}” saved locally.`);
+      setProjects(current => [project, ...current.filter(item => item.projectId !== project.projectId)]);
+      setProjectName("Untitled project");
+      setMessage(`Project “${project.name}” saved locally and is now active.`);
     } catch (error) {
       setMessage(describeError(error));
     } finally {
@@ -114,6 +119,7 @@ export default function App() {
     setMessage("Validating audio and saving it to local browser storage…");
     try {
       const project = await mediaStore.importAudioForProject(activeProjectId, file);
+      setProjects(current => [project, ...current.filter(item => item.projectId !== project.projectId)]);
       setAudioName(project.audio?.displayName ?? file.name);
       setAudioAssetId(project.audio?.assetId ?? null);
       const durationSeconds = Math.round((project.audio?.durationMs ?? 0) / 1000);
@@ -141,8 +147,8 @@ export default function App() {
       <section className="workspace-grid" aria-label="Project setup">
         <article className="panel project-panel">
           <div className="panel-heading"><div><p className="eyebrow">01 / PROJECT</p><h2>Start creating</h2></div><span className="step-number">01</span></div>
-          <label className="field-label" htmlFor="project-name">Project name</label>
-          <input id="project-name" className="text-field" value={projectName} maxLength={80} disabled={Boolean(activeProjectId) || busy} onChange={(event) => setProjectName(event.target.value)} />
+          <label className="field-label" htmlFor="project-name">New project name</label>
+          <input id="project-name" className="text-field" value={projectName} maxLength={80} disabled={busy} onChange={(event) => setProjectName(event.target.value)} />
           <label className="field-label" htmlFor="audio-file">Music source</label>
           <label className={activeProjectId && !busy ? "file-picker" : "file-picker disabled"} htmlFor="audio-file" aria-disabled={!activeProjectId || busy}>
             <span className="file-icon" aria-hidden="true">♫</span>
@@ -150,9 +156,31 @@ export default function App() {
             <span className="picker-action">Browse</span>
           </label>
           <input id="audio-file" className="visually-hidden" type="file" accept="audio/aac,audio/flac,audio/mp4,audio/mpeg,audio/ogg,audio/wav,audio/x-wav,audio/webm" disabled={!activeProjectId || busy} onChange={handleAudioChange} />
-          <button className="primary-button" type="button" disabled={!canCreate || busy || Boolean(activeProjectId)} onClick={() => void handleCreateProject()}>
-            {activeProjectId ? "Project saved" : busy ? "Saving…" : "Create project"} <span aria-hidden="true">↗</span>
+          <button className="primary-button" type="button" disabled={!canCreate || busy} onClick={() => void handleCreateProject()}>
+            {busy ? "Saving…" : "Create project"} <span aria-hidden="true">↗</span>
           </button>
+          {projects.length > 0 ? (
+            <div className="saved-projects" aria-label="Saved projects">
+              <p className="field-label">Saved projects</p>
+              {projects.map(project => (
+                <button
+                  className={project.projectId === activeProjectId ? "saved-project selected" : "saved-project"}
+                  key={project.projectId}
+                  type="button"
+                  disabled={busy}
+                  aria-current={project.projectId === activeProjectId ? "true" : undefined}
+                  onClick={() => {
+                    setActiveProjectId(project.projectId);
+                    setAudioName(project.audio?.displayName ?? null);
+                    setAudioAssetId(project.audio?.assetId ?? null);
+                    setMessage(`“${project.name}” is now active.`);
+                  }}
+                >
+                  <span>{project.name}</span><span>{project.projectId === activeProjectId ? "Active" : "Open"}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
           {audioUrl ? <audio className="audio-preview" controls preload="metadata" src={audioUrl}>Audio preview is not supported by this browser.</audio> : null}
           <p className="status-message" role="status" aria-live="polite">{message}</p>
         </article>

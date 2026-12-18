@@ -85,3 +85,32 @@ h1 { margin: 0; font-size: clamp(42px, 7vw, 76px); line-height: .99; letter-spac
   width: 100%;
   margin-top: 1rem;
 }
+
+
+.saved-projects {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+.saved-project {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border, currentColor);
+  border-radius: 0.65rem;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.saved-project.selected {
+  border-color: var(--accent, currentColor);
+  font-weight: 650;
+}
+.saved-project:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
