@@ -490,3 +490,12 @@ Test-only correction `c5ec3f6c551eddcf4e4137cc139b061bf4c33247` creates and veri
 - Test-only correction on the active branch: commit `258ed8a2c6242d732d745bf38f9d3712ebb02329` moves provider fixture files to a dedicated private directory created with `Context.getDir(..., MODE_PRIVATE)`; commit `ed90e175753c34fcdc293adc4439fef3fbb134c9` makes the test DocumentsProvider resolve that same directory. The fixture is removed during test cleanup. Production importer/store code and acceptance assertions were not changed.
 - Exact-HEAD GitHub Actions run #499 (`50348530848`) is running on `ed90e175753c34fcdc293adc4439fef3fbb134c9`. Desktop, Native DSP, Publishing Contract, and Test Lab Catalog jobs are SUCCESS; Android assemble/interchange is still IN_PROGRESS. CircleCI currently has 4/6 contexts SUCCESS, Android PENDING, and Project Interchange Verify not yet reported. Do not mark the three provider tests VERIFIED until the exact-HEAD JUnit artifact is inspected and both CI systems finish on the same SHA.
 - LAB-04 remains PARTIAL; Phase 1 remains ACTIVE/BLOCKED; Phases 2–5 remain LOCKED. Physical Android `ACTION_OPEN_DOCUMENT` picker/provider/device validation and Firefox/Safari codec plus IndexedDB quota/eviction coverage remain open. No merge, release, force-push, or default-branch modification.
+
+
+## CI follow-up — Android DocumentsProvider fixture validation — 2026-12-19
+
+- GitHub Actions run #499 on source commit `ed90e175753c34fcdc293adc4439fef3fbb134c9` passed Android assemble, JVM unit tests, and Android/Desktop interchange. The API 36 emulator is now executing `:app:connectedDebugAndroidTest`; the job remains IN_PROGRESS and its JUnit artifact is not yet available.
+- CircleCI reports 6/6 SUCCESS contexts on the same source SHA, including Android and Project Interchange Verify. CircleCI does not replace the API 36 emulator instrumentation evidence.
+- Documentation HEAD `0d0d3fa0e3b93e2d54768224ca2fe83ff1e36109` also has CircleCI 6/6 SUCCESS. GitHub Actions run #500 remains IN_PROGRESS in its Android job before instrumentation.
+- The three DocumentsProvider importer tests remain NOT_YET_VERIFIED until run #499's JUnit artifact is downloaded and inspected. Do not promote their acceptance status based on build/interchange or CircleCI status alone.
+- Remaining LAB-04 scope includes physical `ACTION_OPEN_DOCUMENT` and OEM/cloud/removable-storage provider/device validation, Firefox/Safari codec parity, and IndexedDB quota/eviction. LAB-04 remains PARTIAL; Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
