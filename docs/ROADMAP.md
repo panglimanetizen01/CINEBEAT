@@ -316,3 +316,12 @@ This checkpoint verifies CI on the stated commit only. It does not close LAB-04:
 - The latest commit range after implementation commit `68115d5600a4c2508b61ebff30598d0fee7c3f61` changes documentation/manifest files only; no Android source or test code changed. The previously inspected implementation report for #381 remains the direct test-count evidence: JVM 38/38 and API 36 instrumentation 41/41, zero failures/errors/skips.
 - GitHub Actions produced Android and Desktop CycloneDX SBOM artifacts on this exact HEAD; artifact records are present and unexpired. Artifact contents were not independently inspected in this verification.
 - LAB-04 remains PARTIAL. Open gaps: real low-storage/full-filesystem behavior, abrupt process-kill validation during import, physical SAF/provider/device validation, broader hostile-media corpus, user-visible import progress/cancellation, and Desktop media lifecycle. Local Gradle remains NOT_RUN.
+
+
+## LAB-04 — Android media import progress and cancellation — 2026-12-18
+
+Implemented on `work/cinebeat-foundation` in commits `bca391b504394419c38262e3ffd3ec3f363af261` and follow-up rollback-scope fix `ed97875de02d3fc37d332852eff0e74409e6c7c5` (with deterministic tests in `ddc29e0f0d121db084594af31936005ddb5c3f7c`). The import path now reports structured stage/byte progress, supports cooperative cancellation during bounded copying and decoder validation, exposes Cancel import in Compose, and performs rollback/cleanup without inheriting coroutine cancellation. The READY/media-link transaction and project metadata finalization are treated as a non-cancellable commit boundary.
+
+Tests added: JVM actual-byte progress for unknown provider size and copier cancellation at a chunk boundary; API 36 instrumentation for cancellation during copy and decoder-validation entry, asserting project reference restoration, file cleanup, and registry cleanup. These tests are IMPLEMENTED_NOT_VERIFIED until exact-HEAD CI completes. A provider read already blocked inside `InputStream.read()` cannot be interrupted until the call returns.
+
+Remaining LAB-04 gaps: physical SAF/provider/device validation, actual low-storage/full-filesystem behavior, abrupt process-kill recovery, broader hostile-media corpus, and Desktop media lifecycle. Local Gradle remains NOT_RUN.

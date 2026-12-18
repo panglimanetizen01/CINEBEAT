@@ -522,3 +522,17 @@ This verifies exception cleanup after an injected partial destination write; it 
 - The latest commit range after implementation commit `68115d5600a4c2508b61ebff30598d0fee7c3f61` changes documentation/manifest files only; no Android source or test code changed. The previously inspected implementation report for #381 remains the direct test-count evidence: JVM 38/38 and API 36 instrumentation 41/41, zero failures/errors/skips.
 - GitHub Actions produced Android and Desktop CycloneDX SBOM artifacts on this exact HEAD; artifact records are present and unexpired. Artifact contents were not independently inspected in this verification.
 - LAB-04 remains PARTIAL. Open gaps: real low-storage/full-filesystem behavior, abrupt process-kill validation during import, physical SAF/provider/device validation, broader hostile-media corpus, user-visible import progress/cancellation, and Desktop media lifecycle. Local Gradle remains NOT_RUN.
+
+
+## Android media import progress and cancellation — implementation checkpoint 2026-12-18
+
+Implementation commit range: `bca391b504394419c38262e3ffd3ec3f363af261` through `ed97875de02d3fc37d332852eff0e74409e6c7c5` on `work/cinebeat-foundation`.
+
+- Added `MediaImportControl`, `MediaImportProgress`, and stage values PREPARING/COPYING/VALIDATING/COMPLETED.
+- Bounded copy reports actual bytes and checks cooperative cancellation at chunk boundaries. Unknown provider size remains unknown; no percentage is fabricated.
+- Android SAF importer passes the control and provider size into private storage. Decoder validation checks cancellation while discovering tracks and during decode iterations.
+- Room import cleanup and coordinator project-reference rollback execute under `NonCancellable`; IMPORTING row insertion and staged project save are inside their rollback scopes. READY/link persistence and the matching portable-project metadata update are protected as a commit boundary.
+- Compose UI displays progress and offers Cancel import.
+- Added JVM tests for byte progress/unknown size and chunk-boundary cancellation; instrumentation tests for cancellation during copy and decoder-validation entry, including project-reference rollback and file/registry cleanup.
+- Important limitation: cooperative cancellation cannot interrupt a provider's individual blocking `InputStream.read()`; cancellation is observed when that call returns.
+- Exact-HEAD CI for this implementation and documentation checkpoint: PENDING. No test/build result is claimed yet. Local Gradle: NOT_RUN.
