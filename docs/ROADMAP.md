@@ -293,3 +293,8 @@ Exact branch HEAD `5a771bfbac9903ef367136578eef51424e2d9ac1` (GitHub Actions run
 - CircleCI commit status contexts: 6/6 SUCCESS on the same SHA; CircleCI raw logs were not independently inspected.
 - Android build/unit/interchange: completed successfully; Room/media API 36 instrumentation: IN_PROGRESS at latest observation, report not yet inspected.
 - LAB-04 remains PARTIAL because physical Android SAF/provider/device validation is still open and exact-HEAD Android instrumentation evidence is pending. Firefox/Safari and browser storage quota/eviction checks are NOT_RUN. Phase 1 remains ACTIVE/BLOCKED; later phases remain LOCKED.
+
+
+## Android SAF DocumentsProvider instrumentation compile failure — 2026-12-18
+
+GitHub Actions run [#474](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50343327992) on commit `3820c80e5c2fcb314d6dc8f8bd256c331aab17e3` completed FAILURE in `:app:compileDebugAndroidTestKotlin` before instrumentation assertions ran. The compiler reported `TestAudioDocumentsProvider.kt:42:35 Unresolved reference 'toTypedArray'`. The unsupported conversion was removed; commit `eb22cb2d69ae372afb5b6ac5b7faeb7d47a8de0c` now copies the nullable projection into an `Array<String>` with an indexed array constructor, matching the other DocumentsProvider query methods. This is a test-source compilation defect, not a product runtime or emulator assertion failure. Exact-HEAD validation of this correction is pending GitHub Actions run #478 and its Android JUnit/report artifact. Do not mark the SAF provider tests VERIFIED until that artifact is inspected.
