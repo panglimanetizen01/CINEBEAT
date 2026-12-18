@@ -11,7 +11,7 @@ This roadmap is a sequence of verifiable deliverables, not a claim that the feat
 - [x] Add CI workflow configuration for Android, Desktop, and native DSP.
 - [x] Validate Android, Desktop, Native DSP, Publishing Contract, and Test Lab Catalog in CircleCI and GitHub Actions on commit `e7e69e966955101e8a747527c1ec7c37de04bc5e` (5/5 jobs passed in each system; subsequent commits require fresh verification).
 - [x] Generate and commit the official Gradle 9.6.0 Wrapper scripts/JAR and npm lockfile (`9431fb156038ec7e657d2ead93929062f6dfb1e4`).
-- [ ] Verify `./gradlew` and `npm ci` on the exact final commit in both GitHub Actions and CircleCI; complete clean-room reproducibility and dependency provenance checks.
+- [ ] Verify `./gradlew` and `npm ci` on the exact final commit in both GitHub Actions and CircleCI; complete clean-room reproducibility and dependency provenance checks. Initial LAB-01 patch now pins GitHub Actions to full commit SHAs, configures the official Gradle distribution checksum, runs Desktop `npm audit --audit-level=high`, and retains a Desktop CycloneDX SBOM; exact-commit CI and artifact verification remain pending. CircleCI image immutability, Android/Gradle SBOM, and provenance/attestation remain open.
 
 ## Phase 1 — Android application foundation
 
