@@ -22,8 +22,7 @@
         "GitHub Actions and CircleCI; see workflow files for exact job mapping"
       ],
       "knownGaps": [
-        "GitHub Actions and CircleCI both passed on exact HEAD 698fdcc5fdf535e8da5811099bee325265afc61a (GitHub Actions 5/5 jobs; CircleCI 6/6 contexts). Clean-room reproducibility, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation remain incomplete.",
-        "Clean-room reproducibility, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation remain incomplete."
+        "GitHub Actions run #50204601738 on exact HEAD 5c68b6e34b36a92ff7e7eed244f46137457f0a73 passed 5/5 jobs; CircleCI passed all 6/6 contexts. Clean-room reproducibility, dependency provenance/SBOM, vulnerability audit policy, immutable CI action/image references, and supply-chain attestation remain incomplete."
       ]
     },
     {
@@ -82,6 +81,7 @@
         "GitHub Actions Android job: connectedDebugAndroidTest on API 36 Google APIs emulator"
       ],
       "knownGaps": [
+        "Latest exact-HEAD validation: GitHub Actions run #50204601738 on 5c68b6e34b36a92ff7e7eed244f46137457f0a73 passed 38/38 JVM unit tests and 35/35 API 36 connected instrumentation tests (zero failures/errors/skips); CircleCI passed 6/6 contexts. Room persistence, migration, lifecycle and media-registry instrumentation in this run passed. Database backup/export and restore, real-device process-death, low-storage, long-duration and corruption-recovery validation remain open.",
         "Room v1-to-v2 migration instrumentation and generated schema v2 were verified on exact HEAD 698fdcc5fdf535e8da5811099bee325265afc61a by GitHub Actions run #242; generated schema is byte-identical to the committed file.",
         "Database backup/export and restore are not implemented.",
         "Real-device process-death, low-storage, long-duration, database-corruption recovery validation, and database backup/export/restore remain open; Room media cleanup recovery is wired at application startup.",
@@ -119,6 +119,7 @@
         "GitHub Actions Android job: :app:testDebugUnitTest and connectedDebugAndroidTest on API 36 Google APIs emulator"
       ],
       "knownGaps": [
+        "VERIFIED: GitHub Actions run #50204601738 on exact HEAD 5c68b6e34b36a92ff7e7eed244f46137457f0a73 passed 35/35 API 36 connected instrumentation tests and 38/38 JVM tests; the artifact explicitly confirms recoveryRetainsCleanupPendingRowWhenFileDeletionFails and recoveryIsIdempotentWhenCleanupFileIsAlreadyMissing both passed. The tested HEAD is four commits after test commit d48aa5db0885fc2b08737f884ad3f0ee32e8adda and contains no intervening Android source/test changes. LAB-04 remains PARTIAL for hostile-media corpus, manual SAF/provider/device validation, low-storage/process-death recovery, and Desktop media lifecycle.",
         "GitHub Actions run #50189420420 on exact SHA a0ae35d9613464feb57f976e0da0b5d35d8b92cd passed: 38/38 JVM unit tests and 33/33 API 36 connected instrumentation tests; all five GitHub Actions jobs and six observed CircleCI contexts succeeded. This verifies the run #258 corrective patches b9b8dabd4f34832092dbd1ef71a8527586d585a6 and 129fa7fb87606f17c44e935a101e5d966ddf0e0d. Follow-up recovery retry and idempotency tests were added in d48aa5db0885fc2b08737f884ad3f0ee32e8adda and are IMPLEMENTED_NOT_VERIFIED pending exact-commit CI.",
         "Decoder validation now drains the selected audio track through output EOS with a five-minute deadline; valid/truncated stream and timeout instrumentation cases are implemented but exact-commit execution is NOT_VERIFIED; malformed/hostile media corpus remains NOT_IMPLEMENTED. Run #249 exposed a JUnit test-method return-type defect; corrected in commit f60e89f and awaiting exact-commit CI.",
         "Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED. Provider-reported size may be unknown; actual copied bytes are bounded by an explicit caller-supplied maximum.",
