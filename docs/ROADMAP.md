@@ -234,3 +234,15 @@ LAB-04 now has passing full-track decode fixtures for all declared Android MIME 
 - This exact-HEAD run verifies the new 12-variant deterministic corruption test. It does not complete broad adversarial fuzzing, physical Android SAF/provider/device validation, or Desktop media lifecycle.
 
 Phase 1 remains ACTIVE / BLOCKED; LAB-04 remains PARTIAL. Remaining blockers: (1) physical Android SAF import on a supported device and representative document providers; (2) broader adversarial cross-format corpus/fuzzing and cleanup/resource-boundary coverage beyond the current deterministic cases; (3) Desktop media lifecycle implementation and tests, or an explicitly approved and documented platform boundary. Phases 2–5 remain LOCKED.
+
+
+## Exact-HEAD verification — LAB-04 and Phase 1 gate checkpoint — 2026-12-18
+
+- Verified branch: `work/cinebeat-foundation`; exact HEAD: `1f12470d6501296fbbeb61c6bb968e5015207d56`.
+- GitHub Actions run [#50336987972](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50336987972) completed SUCCESS, 5/5 jobs: Android debug build/unit tests, test-lab inventory, Desktop typecheck/production build, Publishing Contract v1, and Native DSP.
+- CircleCI status contexts reported through GitHub: 6/6 SUCCESS on the same exact SHA (publishing-contract, test-lab-catalog, desktop, native-audio, android, project-interchange-verify). CircleCI job logs were not independently inspected.
+- Downloaded and inspected Android JUnit artifact 17245347282: JVM unit tests 42/42 and API 36 connected instrumentation tests 54/54; zero failures, errors, or skipped tests. Instrumentation includes Room project/media lifecycle, full-track decoder fixtures, six-format malformed/truncated/zeroed media checks, bounded storage, cleanup, cancellation, and actual worker-process-kill recovery cases.
+- The Android and Desktop build/test jobs passed on this SHA. This checkpoint does not add evidence of physical Android hardware/SAF-provider behavior. The inspected JUnit archive is the Android report artifact; no claim is made here that the latest SBOM artifact contents were re-inspected.
+- Local Gradle remains NOT_RUN. No PR, merge, release, force-push, or default-branch modification.
+
+Phase 1 remains ACTIVE / BLOCKED; LAB-04 remains PARTIAL. The remaining mandatory blockers are physical Android SAF/provider/device validation and broader adversarial cross-format fuzzing plus cleanup/resource-boundary coverage. Desktop media import/decoding is not part of the currently implemented Desktop companion scope described by the architecture; do not silently treat the current file-picker shell as a completed media lifecycle or start Phase 2. Phases 2–5 remain LOCKED.
