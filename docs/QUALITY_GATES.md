@@ -340,3 +340,12 @@ Observed branch: `work/cinebeat-foundation`. Exact HEAD at observation: `d1efaf5
 - This independently establishes byte-for-byte identity with the official Gradle v9.6.0 source tag. The manifest's previously recorded SHA-256 `497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7` remains the checksum evidence; this comparison does not replace checksum enforcement at runtime.
 - No wrapper binary or build configuration was changed. No local Gradle execution was performed; runtime validation remains based on prior CI evidence, not this source comparison.
 - LAB-01 supply-chain status remains PARTIAL: exact CircleCI Docker image digests, Android/Gradle SBOM, reproducibility/provenance coverage, and accessible CircleCI Android failure logs remain open.
+
+
+## Android/Gradle SBOM metadata checkpoint — 2026-12-18
+
+- The Android root build applies CycloneDX Gradle plugin `org.cyclonedx.bom` version `3.6.1`; GitHub Actions invokes `./gradlew --no-daemon cyclonedxBom` and uploads `android/build/reports/cyclonedx/bom.json`.
+- On exact commit `f5c5725f1fc4b23f591da3dcc7155ba4b81891d8`, GitHub Actions run [#340](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50221206251) completed Android assemble/JVM tests/interchange, SBOM generation, and SBOM upload successfully. Artifact ID `17194325690` was downloaded and inspected: CycloneDX 1.6 JSON, 272 components, 273 dependency records; inner JSON SHA-256 `1a3479003bf596f934b828f9c8d862461ac383653d02a580a5c46ffd8e6fb67d`.
+- Inspection found the root and app project versions as `unspecified`. The Android root Gradle build now sets all project versions to `0.1.0`, matching the current app `versionName`. This correction is implemented but remains NOT_VERIFIED until a new exact-commit SBOM artifact is generated and inspected.
+- Android SBOM generation currently runs in GitHub Actions only. CircleCI does not yet generate an Android SBOM. CircleCI Android status for the inspected commit remains PENDING and its first failing step is NOT_VERIFIED because the CircleCI job logs are inaccessible through the connected tools in this session.
+- This does not close LAB-01. Clean-room reproducibility, complete dependency provenance/attestation, advisory exception lifecycle, verified Docker executor image digests, and CircleCI Android diagnosis remain open.
