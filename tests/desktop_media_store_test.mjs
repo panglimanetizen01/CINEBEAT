@@ -2,6 +2,164 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { inspectAudioFile, DesktopMediaStoreError } from "../desktop/src/media/desktop-media-store.js";
 
+class FakeRequest {}
+
+class FakeTransaction {
+  constructor(database, names, mode) {
+    this.database = database;
+    this.names = Array.isArray(names) ? names : [names];
+    this.mode = mode;
+    this.pending = 0;
+    this.aborted = false;
+    this.completed = false;
+  }
+  objectStore(name) {
+    if (!this.names.includes(name)) throw new Error(`Store not in transaction: ${name}`);
+    const store = this.database.stores.get(name);
+    if (!store) throw new Error(`Missing store: ${name}`);
+    return new FakeObjectStore(this, store);
+  }
+  abort() {
+    if (this.aborted || this.completed) return;
+    this.aborted = true;
+    queueMicrotask(() => this.onabort?.({ target: this }));
+  }
+  schedule(operation) {
+    const request = new FakeRequest();
+    this.pending += 1;
+    queueMicrotask(() => {
+      if (this.aborted) return;
+      try {
+        request.result = operation();
+        request.onsuccess?.({ target: request });
+      } catch (error) {
+        request.error = error;
+        request.onerror?.({ target: request });
+        this.abort(error);
+      } finally {
+        this.pending -= 1;
+        if (this.pending === 0 && !this.aborted && !this.completed) {
+          queueMicrotask(() => {
+            if (this.pending === 0 && !this.aborted && !this.completed) {
+              this.completed = true;
+              this.oncomplete?.({ target: this });
+            }
+          });
+        }
+      }
+    });
+    return request;
+  }
+}
+
+class FakeObjectStore {
+  constructor(transaction, store) {
+    this.transaction = transaction;
+    this.store = store;
+  }
+  add(value) {
+    return this.transaction.schedule(() => {
+      const key = value[this.store.keyPath];
+      if (this.store.values.has(key)) {
+        const error = new Error("ConstraintError");
+        error.name = "ConstraintError";
+        throw error;
+      }
+      this.store.values.set(key, structuredClone(value));
+      return key;
+    });
+  }
+  put(value) {
+    return this.transaction.schedule(() => {
+      const key = value[this.store.keyPath];
+      this.store.values.set(key, structuredClone(value));
+      return key;
+    });
+  }
+  get(key) {
+    return this.transaction.schedule(() => {
+      const value = this.store.values.get(key);
+      return value === undefined ? undefined : structuredClone(value);
+    });
+  }
+  getAll() {
+    return this.transaction.schedule(() => [...this.store.values.values()].map(value => structuredClone(value)));
+  }
+  delete(key) {
+    return this.transaction.schedule(() => this.store.values.delete(key));
+  }
+  createIndex(name, keyPath) {
+    this.store.indexes.set(name, keyPath);
+  }
+  index(name) {
+    const keyPath = this.store.indexes.get(name);
+    if (!keyPath) throw new Error(`Missing index: ${name}`);
+    return {
+      getAll: key => this.transaction.schedule(() =>
+        [...this.store.values.values()]
+          .filter(value => key === undefined || value[keyPath] === key)
+          .map(value => structuredClone(value))),
+    };
+  }
+}
+
+class FakeDatabase {
+  constructor() {
+    this.stores = new Map();
+    this.objectStoreNames = { contains: name => this.stores.has(name) };
+  }
+  createObjectStore(name, options) {
+    const store = { keyPath: options.keyPath, values: new Map(), indexes: new Map() };
+    this.stores.set(name, store);
+    return new FakeObjectStore({ schedule: operation => {
+      const request = new FakeRequest();
+      request.result = operation();
+      return request;
+    } }, store);
+  }
+  transaction(names, mode) {
+    return new FakeTransaction(this, names, mode);
+  }
+  close() {}
+}
+
+class FakeIndexedDB {
+  constructor() {
+    this.databases = new Map();
+  }
+  open(name) {
+    const request = new FakeRequest();
+    queueMicrotask(() => {
+      let database = this.databases.get(name);
+      const upgrade = !database;
+      if (!database) {
+        database = new FakeDatabase();
+        this.databases.set(name, database);
+      }
+      request.result = database;
+      if (upgrade) request.onupgradeneeded?.({ target: request });
+      request.onsuccess?.({ target: request });
+    });
+    return request;
+  }
+}
+
+function fakeCrypto() {
+  let next = 0;
+  return { randomUUID: () => `test-id-${++next}` };
+}
+
+function fakeAudioContext() {
+  return {
+    state: "running",
+    async decodeAudioData() {
+      return { duration: 12, sampleRate: 48_000, numberOfChannels: 2, length: 576_000 };
+    },
+    async close() { this.state = "closed"; },
+  };
+}
+
+
 function fakeFile({ name = "track.wav", type = "audio/wav", size = 16, bytes = new ArrayBuffer(16) } = {}) {
   return { name, type, size, async arrayBuffer() { return bytes; } };
 }
@@ -87,4 +245,54 @@ test("Desktop audio inspection sanitizes imported display names", async () => {
   const result = await inspectAudioFile(fakeFile({ name: "../folder\u0000track.wav" }), { createAudioContext: () => context });
   assert.equal(result.displayName.includes("/"), false);
   assert.equal(result.displayName.includes("\u0000"), false);
+});
+
+test("Desktop media store persists projects and imports audio atomically", async () => {
+  const { createDesktopMediaStore } = await import("../desktop/src/media/desktop-media-store.js");
+  const store = createDesktopMediaStore({
+    indexedDB: new FakeIndexedDB(),
+    crypto: fakeCrypto(),
+    createAudioContext: fakeAudioContext,
+  });
+  const project = await store.createProject("Local test project");
+  assert.equal(project.name, "Local test project");
+  const imported = await store.importAudioForProject(project.projectId, fakeFile());
+  assert.equal(imported.audio.displayName, "track.wav");
+  assert.equal(imported.timeline.tracks[0].clips[0].assetId, imported.audio.assetId);
+  const restored = await store.listProjects();
+  assert.equal(restored.length, 1);
+  assert.equal(restored[0].projectId, project.projectId);
+  const blob = await store.getAudioBlob(project.projectId, imported.audio.assetId);
+  assert.equal(blob.size, 16);
+});
+
+test("Desktop media store removes the replaced project-scoped asset", async () => {
+  const { createDesktopMediaStore } = await import("../desktop/src/media/desktop-media-store.js");
+  const store = createDesktopMediaStore({
+    indexedDB: new FakeIndexedDB(),
+    crypto: fakeCrypto(),
+    createAudioContext: fakeAudioContext,
+  });
+  const project = await store.createProject("Replacement test");
+  const first = await store.importAudioForProject(project.projectId, fakeFile({ name: "first.wav" }));
+  const second = await store.importAudioForProject(project.projectId, fakeFile({ name: "second.wav" }));
+  assert.notEqual(first.audio.assetId, second.audio.assetId);
+  await assert.rejects(
+    store.getAudioBlob(project.projectId, first.audio.assetId),
+    error => error instanceof DesktopMediaStoreError && error.code === "ASSET_NOT_FOUND",
+  );
+  assert.equal((await store.getAudioBlob(project.projectId, second.audio.assetId)).size, 16);
+});
+
+test("Desktop media store fails closed when importing into a missing project", async () => {
+  const { createDesktopMediaStore } = await import("../desktop/src/media/desktop-media-store.js");
+  const store = createDesktopMediaStore({
+    indexedDB: new FakeIndexedDB(),
+    crypto: fakeCrypto(),
+    createAudioContext: fakeAudioContext,
+  });
+  await assert.rejects(
+    store.importAudioForProject("missing-project", fakeFile()),
+    error => error instanceof DesktopMediaStoreError,
+  );
 });
