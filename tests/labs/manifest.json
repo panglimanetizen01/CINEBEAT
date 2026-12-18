@@ -28,7 +28,9 @@
         "Desktop npm audit --audit-level=high passed in GitHub Actions on exact HEAD 5395459cd2c533313b9f8c49a7bb9845d729886b. The policy fails CI for high/critical advisories; low/moderate findings remain report-only and require review. No automatic npm audit fix is run.",
         "Desktop CycloneDX SBOM artifact 17186626174 was generated, retained, downloaded, and inspected: valid CycloneDX 1.5 with 27 components and 28 dependency records. Coverage remains Desktop/npm only; Android/Gradle and repository-wide SBOM are not covered.",
         "GitHub Actions passed 5/5 jobs and CircleCI reported 6/6 contexts SUCCESS on exact HEAD 5395459cd2c533313b9f8c49a7bb9845d729886b. CircleCI logs and artifacts were not independently inspected in this session.",
-        "CircleCI Docker image immutability, documented exception for android:default machine image, clean-room reproducibility, full dependency provenance, advisory exception lifecycle, independent Wrapper JAR checksum comparison, and verifiable supply-chain attestation remain incomplete."
+        "Reviewed exception documented: CircleCI Android uses managed Gen1 machine image android:default, which is not a Docker image and cannot be digest-pinned as a Docker registry reference. CircleCI updates the stable Gen1 default tag quarterly. Keep it for compatibility; review image release notes quarterly and on security advisories.",
+        "CircleCI Docker executor images remain unpinned by digest: cimg/python:3.12, cimg/node:22.12.0, and cimg/base:current. Exact full digests must be read from the corresponding CircleCI Spin up environment logs; public listings for other versions are not sufficient. Pin only after exact digest verification and job validation.",
+        "CircleCI Android job on docs checkpoint 74393f4 reports FAILURE. Root cause is NOT_VERIFIED because the failing job log is inaccessible in the current session; do not attribute it to Android source without first failing command evidence."
       ]
     },
     {
