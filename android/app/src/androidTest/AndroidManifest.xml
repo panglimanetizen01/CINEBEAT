@@ -9,8 +9,8 @@
                 <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
             </intent-filter>
             <meta-data
-                android:name="android.provider.DOCUMENTS_PROVIDER"
-                android:resource="@xml/test_audio_documents_roots" />
+                android:name="android.content.DOCUMENT_PROVIDER"
+                android:value="true" />
         </provider>
     </application>
 </manifest>
