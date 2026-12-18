@@ -201,6 +201,38 @@ class AndroidAudioDecoderValidatorTest {
     }
 
     @Test
+    fun rejectsTruncatedAndZeroedFixturesAcrossSupportedFormats() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val instrumentationContext = InstrumentationRegistry.getInstrumentation().context
+        val file = File.createTempFile("cinebeat-corrupt-format-", ".bin", context.cacheDir)
+        var fixtureCount = 0
+        try {
+            ZipInputStream(instrumentationContext.assets.open("supported-audio-fixtures.zip")).use { archive ->
+                var entry = archive.nextEntry
+                while (entry != null) {
+                    val original = archive.readBytes()
+                    val corruptions = listOf(
+                        original.copyOfRange(0, minOf(7, original.size)),
+                        ByteArray(original.size),
+                    )
+                    corruptions.forEach { payload ->
+                        file.writeBytes(payload)
+                        assertThrows(AudioMediaValidationException::class.java) {
+                            AndroidAudioDecoderValidator(validationTimeoutMs = 3_000L).validate(file)
+                        }
+                    }
+                    fixtureCount += 1
+                    archive.closeEntry()
+                    entry = archive.nextEntry
+                }
+            }
+            assertEquals(6, fixtureCount)
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
     fun failsClosedWhenDecodeDeadlineIsExceeded() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = createAacFixture(context)
