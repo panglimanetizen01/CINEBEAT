@@ -27,6 +27,8 @@ jobs:
           python-version: "3.12"
       - name: Validate all twelve test labs and executable entrypoints
         run: python3 tests/labs/validate_manifest.py
+      - name: Enforce immutable GitHub Actions references
+        run: python3 scripts/ci/validate_action_pins.py
 
   publishing-contract:
     name: Publishing contract v1 tests
