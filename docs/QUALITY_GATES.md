@@ -27,7 +27,7 @@ python3 tests/labs/validate_manifest.py
 ## Current twelve testing labs
 
 - Partial executable coverage: repository/build, contracts/schema, database persistence/recovery, and native DSP.
-- Historical Room v1-to-v2 migration and media-import instrumentation evidence is GitHub Actions run #242; it is not evidence for later commits. The current source adds full-stream decoder draining, but exact-commit CI and the wider LAB-03/LAB-04 recovery and device gates remain pending.
+- Historical Room v1-to-v2 migration evidence from run #242 is not evidence for later commits. Exact source HEAD `312fe024728712dbe10ce72e078aa72f44cf483a` subsequently passed GitHub Actions 5/5 jobs, including Android JVM 40/40 and API 36 connected instrumentation 44/44; CircleCI passed 6/6 contexts. The current docs-only HEAD `741b3759031eb0890b0e6844e0402999c464395a` has a separate CI run still in progress at the latest observation. Wider LAB-03/LAB-04 recovery and physical-device/provider gates remain pending; see the exact-HEAD checkpoint below.
 - Scaffolded product coverage: playback lifecycle, timeline editing, lyrics timing, visual effects, render output, offline/resource recovery, and security/accessibility/performance/platform compatibility.
 
 A scaffolded lab is an explicit gap, not a successful test.
@@ -614,3 +614,10 @@ Run #50278718681 failed because JUnit4 requires test methods to return void; the
 - LAB-04 remains PARTIAL: real ENOSPC/full-filesystem and low-storage behavior, abrupt process-kill recovery, physical SAF/provider/device validation, broader hostile-media corpus, and Desktop media lifecycle remain open. Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED. Local Gradle remains NOT_RUN.
 - No merge, release, force-push, or default-branch modification.
 
+
+
+## Verified CI and dependency inventory checkpoint — 2026-12-18
+
+Source HEAD `312fe024728712dbe10ce72e078aa72f44cf483a` completed GitHub Actions run [#50287345269](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50287345269) with 5/5 jobs SUCCESS. The Android JUnit artifact confirms 40/40 JVM tests and 44/44 API 36 connected instrumentation tests passed, with zero failures, errors, or skipped tests. CircleCI reported 6/6 contexts SUCCESS on that exact SHA. Android SBOM CycloneDX 1.6 contains 272 components; Desktop SBOM CycloneDX 1.5 contains 27 components; both have root version 0.1.0 and no missing/unspecified component versions. This verifies Android and Desktop SBOMs, not a repository-wide SBOM. The later documentation-only HEAD `741b3759031eb0890b0e6844e0402999c464395a` triggered a separate pipeline; its Android emulator instrumentation was still IN_PROGRESS at the latest poll. Do not transfer the 312fe result to 741b until its own CI and report artifacts finish.
+
+CircleCI Android failures recorded at earlier SHAs remain valid historical failures, but they are not the current result for 312fe. LAB-03/LAB-04 recovery, actual process-kill, low-storage/full-filesystem, physical SAF/provider/device, and Desktop media lifecycle gates remain open. Local Gradle remains `NOT_RUN`.
