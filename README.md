@@ -154,3 +154,6 @@ GitHub Actions generates an Android/Gradle CycloneDX SBOM with `./gradlew --no-d
 ## Latest CI status — documentation HEAD e2e1add (2026-12-18)
 
 GitHub Actions run [#352](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50238410337) remains IN_PROGRESS: four jobs passed and Android is still running. CircleCI workflow [2c28a0f3](https://app.circleci.com/workflow/2c28a0f3-83a5-4693-a92a-8d5001516b3e) has four successful contexts and Android FAILURE at [job 37b2c0d6](https://app.circleci.com/workflow/2c28a0f3-83a5-4693-a92a-8d5001516b3e/job/37b2c0d6-1b12-4be3-af44-f2a7a5b9d9df). The first failed command and root cause remain NOT_VERIFIED because authenticated CircleCI job logs are unavailable. Do not interpret GitHub Actions progress as a full pass or apply speculative Android SDK changes. See [Quality Gates](docs/QUALITY_GATES.md).
+
+
+Supply-chain status and evidence requirements are maintained in [Supply-Chain Controls](docs/SUPPLY_CHAIN.md). Clean-room reproducibility, release provenance attestations, and formal advisory-exception automation are not yet verified.

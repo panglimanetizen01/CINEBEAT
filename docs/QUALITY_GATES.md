@@ -392,3 +392,6 @@ Latest observed documentation HEAD `216370c3510cb08f65e939d838262e76db4c71a6`: G
 - CircleCI Docker image digest capture remains BLOCKED on exact `Spin up environment` job logs. Existing references are `cimg/python:3.12`, `cimg/node:22.12.0`, and `cimg/base:current`; `android:default` is a machine executor image and not a Docker digest target.
 - No source, SDK, build, or CI configuration patch was made. Local tests/build NOT_RUN. No retry, merge, PR, release, or default-branch change.
 - Next: obtain CircleCI Android logs and Docker executor pull digests through authenticated CircleCI access; diagnose first failing command; then validate all six CircleCI jobs on one exact final commit. LAB-01 remains PARTIAL.
+
+
+See [Supply-Chain Controls](SUPPLY_CHAIN.md) for the current digest-pinning, clean-room reproducibility, provenance/attestation, and advisory-exception acceptance criteria. These controls are policy requirements, not claims of completed validation.
