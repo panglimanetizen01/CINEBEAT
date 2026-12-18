@@ -67,6 +67,40 @@ class AndroidAudioDecoderValidatorTest {
     }
 
     @Test
+    fun rejectsMp4WithOversizedFirstBoxLength() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val file = createAacFixture(context)
+        try {
+            java.io.RandomAccessFile(file, "rw").use {
+                it.seek(0L)
+                it.writeInt(Int.MAX_VALUE)
+            }
+            assertThrows(AudioMediaValidationException::class.java) {
+                AndroidAudioDecoderValidator().validate(file)
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
+    fun rejectsMp4WithUndersizedFirstBoxLength() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val file = createAacFixture(context)
+        try {
+            java.io.RandomAccessFile(file, "rw").use {
+                it.seek(0L)
+                it.writeInt(1)
+            }
+            assertThrows(AudioMediaValidationException::class.java) {
+                AndroidAudioDecoderValidator().validate(file)
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
     fun failsClosedWhenDecodeDeadlineIsExceeded() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = createAacFixture(context)

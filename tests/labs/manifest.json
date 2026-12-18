@@ -152,7 +152,8 @@
         "Desktop media import/decoding and cross-platform asset lifecycle are NOT_IMPLEMENTED. Provider-reported size may be unknown; actual copied bytes are bounded by an explicit caller-supplied maximum.",
         "Initial Android SAF audio picker and ProjectAudioImportCoordinator are implemented; exact-commit CI and manual provider/device validation remain pending.",
         "Import UI has no progress percentage or cancellation control; valid/truncated full-stream fixtures, malformed-media fixtures, low-storage/process-death recovery, and Desktop media lifecycle remain open.",
-        "Malformed/hostile media corpus, SAF provider/device validation, low-storage/process-death recovery, and Desktop media lifecycle remain open."
+        "Malformed/hostile media corpus, SAF provider/device validation, low-storage/process-death recovery, and Desktop media lifecycle remain open.",
+        "2026-12-18: Added two Android instrumentation hostile-container fixtures that corrupt the generated MP4 first top-level box length (oversized Int.MAX_VALUE and undersized 1 byte) and require AudioMediaValidationException. Exact-commit emulator execution is pending. This is initial malformed-container coverage, not a complete hostile-media corpus; SAF/provider/device, low-storage/process-death, and Desktop media lifecycle gaps remain."
       ]
     },
     {
