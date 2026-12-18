@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-USES_PATTERN = re.compile(r"^\\s*uses:\\s*([^\\s#]+)")
+USES_PATTERN = re.compile(r"^\s*uses:\s*([^\s#]+)")
 FULL_SHA_PATTERN = re.compile(r"^.+@([0-9a-f]{40})$")
 
 
@@ -41,7 +41,7 @@ def main() -> int:
     workflow_dir = Path(__file__).resolve().parents[2] / ".github" / "workflows"
     errors = validate_workflows(workflow_dir)
     if errors:
-        print("\\n".join(errors), file=sys.stderr)
+        print("\n".join(errors), file=sys.stderr)
         return 1
 
     print(f"Validated immutable action references in {workflow_dir}")
