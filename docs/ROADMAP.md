@@ -325,3 +325,8 @@ Implemented on `work/cinebeat-foundation` in commits `bca391b504394419c38262e3ff
 Tests added: JVM actual-byte progress for unknown provider size and copier cancellation at a chunk boundary; API 36 instrumentation for cancellation during copy and decoder-validation entry, asserting project reference restoration, file cleanup, and registry cleanup. These tests are IMPLEMENTED_NOT_VERIFIED until exact-HEAD CI completes. A provider read already blocked inside `InputStream.read()` cannot be interrupted until the call returns.
 
 Remaining LAB-04 gaps: physical SAF/provider/device validation, actual low-storage/full-filesystem behavior, abrupt process-kill recovery, broader hostile-media corpus, and Desktop media lifecycle. Local Gradle remains NOT_RUN.
+
+
+## LAB-04 cancellation commit-boundary refinement — 2026-12-18
+
+User cancellation is represented by a thread-safe token and does not cancel the UI coroutine itself. This permits cleanup to complete and prevents the UI job from being marked cancelled when cancellation is handled normally. The progress state now includes COMMITTING. The READY/link transaction and matching portable project metadata finalization are treated as a single non-cancellable commit boundary. Lifecycle cancellation racing with commit return is handled without reverting only the portable project reference. The JVM cancellation regression now exercises the same token used by Compose. Exact-HEAD validation remains pending.

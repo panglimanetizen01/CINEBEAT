@@ -536,3 +536,11 @@ Implementation commit range: `bca391b504394419c38262e3ffd3ec3f363af261` through 
 - Added JVM tests for byte progress/unknown size and chunk-boundary cancellation; instrumentation tests for cancellation during copy and decoder-validation entry, including project-reference rollback and file/registry cleanup.
 - Important limitation: cooperative cancellation cannot interrupt a provider's individual blocking `InputStream.read()`; cancellation is observed when that call returns.
 - Exact-HEAD CI for this implementation and documentation checkpoint: PENDING. No test/build result is claimed yet. Local Gradle: NOT_RUN.
+
+
+## Cancellation signal and commit-boundary refinement — 2026-12-18
+
+- User-triggered cancellation now uses a thread-safe `MediaImportCancellation` token rather than cancelling the owning Compose coroutine job. The token is checked alongside lifecycle coroutine cancellation and thread interruption.
+- Added a `COMMITTING` progress stage. Cancellation is accepted before the READY/link transaction; once that atomic transaction begins, it and the corresponding project metadata save complete together. This prevents lifecycle cancellation racing with `NonCancellable` context return from restoring only the portable project reference while leaving a committed Room link.
+- Updated the JVM cancellation test to exercise the same token used by the UI. Progress observer exceptions are isolated from import correctness without swallowing fatal JVM errors.
+- Exact-HEAD CI for this refinement and synchronized documentation remains pending. Local Gradle remains NOT_RUN.
