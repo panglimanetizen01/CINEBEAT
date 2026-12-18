@@ -17,10 +17,13 @@ class AppPrivateMediaStore(context: Context) {
     private val mediaDirectory = File(context.filesDir, MEDIA_DIRECTORY_NAME)
 
     init {
-        check(mediaDirectory.exists() || mediaDirectory.mkdirs()) {
-            "Unable to create app-private media directory"
+        // mkdirs() may return false when another caller creates the directory
+        // after our exists() check. Verify the resulting state instead of
+        // treating that benign initialization race as a failure.
+        if (!mediaDirectory.exists()) {
+            mediaDirectory.mkdirs()
         }
-        check(mediaDirectory.isDirectory) { "App-private media path is not a directory" }
+        check(mediaDirectory.isDirectory) { "App-private media directory is unavailable" }
     }
 
     fun copy(
