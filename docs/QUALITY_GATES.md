@@ -746,3 +746,18 @@ Exact-HEAD verification — 55d0634547aebb2e4bcf4f1b317f8a1b884a85c8 (GitHub Act
 - LAB-06 Phase 1 acceptance: VERIFIED. GitHub Actions Native DSP and CircleCI Native Audio jobs passed on this exact SHA. BPM/beat/section algorithm corpus, fuzzing, and ARM performance/tolerance are later-phase scope.
 
 Phase 1 remains ACTIVE; Phases 2–5 remain LOCKED. Do not repeat the ENOSPC or process-kill tests merely to re-prove the same exact-commit result. Run them again only after relevant implementation changes or a new acceptance requirement. Physical-device validation is BLOCKED until a supported Android physical device and representative SAF document provider are available. No Phase 2 transition is authorized.
+
+## Gate enforcement and latest exact-HEAD evidence — 2026-12-18
+
+Exact-HEAD verification — 2c134121dc46d8b183178a5b61480f73f87a9e2b (GitHub Actions run #50329151539, 2026-12-18):
+- GitHub Actions completed SUCCESS 5/5 jobs.
+- CircleCI commit statuses: 6/6 SUCCESS on the same SHA. CircleCI logs were not independently inspected; its Android job is assembleDebug + JVM unit tests, not emulator instrumentation.
+- Inspected Android JUnit artifact 17241613772: JVM 42/42; API 36 instrumentation 52/52; zero failures, errors, or skipped tests. Suites: Room 27, decoder 7, private media store 7, process-kill recovery 1, import coordinator 5, project lifecycle 5.
+- New rejectsDeterministicMalformedMediaCorpus passed, covering ten deterministic malformed inputs.
+- Actual bounded-filesystem ENOSPC and abrupt separate-worker-process-kill recovery tests also passed.
+- Android SBOM 17241607959: CycloneDX 1.6, 272 components, root 0.1.0, no missing versions. Desktop SBOM 17240709060: CycloneDX 1.5, 27 components, root 0.1.0, no missing versions. Android/Desktop only, not repository-wide SBOM.
+- Local Gradle remains NOT_RUN. No PR, merge, release, force-push, or default-branch modification.
+
+The lab manifest now records phase1AcceptanceStatus independently from each lab's broader maturity status. The inventory validator enforces explicit acceptance status for every Phase 1 required lab, prevents TUNTAS unless all are VERIFIED, and keeps Phases 2–5 LOCKED until Phase 1 passes.
+
+Current decision: Phase 1 ACTIVE / BLOCKED by LAB-04. Real ENOSPC, abrupt worker-process-kill recovery, and the initial malformed MP4 corpus are VERIFIED. Physical SAF/provider/device validation, broader cross-format hostile-media corpus, and the Desktop media lifecycle decision/implementation remain open. No Phase 2 work is authorized.

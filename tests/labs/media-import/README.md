@@ -344,3 +344,23 @@ Exact-HEAD verification — 55d0634547aebb2e4bcf4f1b317f8a1b884a85c8 (GitHub Act
 The real ENOSPC and abrupt worker-process-kill recovery items are complete and must not be reported as open. The test MediaProcessKillRecoveryTest.recoveryRemovesImportInterruptedByActualWorkerProcessKill terminates a separate debug worker process after a durable IMPORTING row and partial .part file exist, then runs recovery from the surviving instrumentation process. The exact-HEAD JUnit XML records this test and the real ENOSPC test as PASS. Physical provider/device validation remains BLOCKED on hardware/provider availability; it is not replaced by an emulator result.
 
 **LAB-04 status: PARTIAL. Phase 1 gate: BLOCKED. Phase 2 remains LOCKED.**
+
+## Exact-HEAD verification — malformed-media corpus extension — 2026-12-18
+
+Exact-HEAD verification — 2c134121dc46d8b183178a5b61480f73f87a9e2b (GitHub Actions run #50329151539, 2026-12-18):
+- GitHub Actions completed SUCCESS 5/5 jobs.
+- CircleCI commit statuses: 6/6 SUCCESS on the same SHA. CircleCI logs were not independently inspected; its Android job is assembleDebug + JVM unit tests, not emulator instrumentation.
+- Inspected Android JUnit artifact 17241613772: JVM 42/42; API 36 instrumentation 52/52; zero failures, errors, or skipped tests. Suites: Room 27, decoder 7, private media store 7, process-kill recovery 1, import coordinator 5, project lifecycle 5.
+- New rejectsDeterministicMalformedMediaCorpus passed, covering ten deterministic malformed inputs.
+- Actual bounded-filesystem ENOSPC and abrupt separate-worker-process-kill recovery tests also passed.
+- Android SBOM 17241607959: CycloneDX 1.6, 272 components, root 0.1.0, no missing versions. Desktop SBOM 17240709060: CycloneDX 1.5, 27 components, root 0.1.0, no missing versions. Android/Desktop only, not repository-wide SBOM.
+- Local Gradle remains NOT_RUN. No PR, merge, release, force-push, or default-branch modification.
+
+The initial deterministic malformed-media corpus is VERIFIED on this exact SHA. It supplements valid AAC full-track decode, non-media rejection, truncated-container, oversized/undersized box-length, and deadline tests. It is not a broad cross-format fuzz corpus or physical SAF provider validation.
+
+Remaining LAB-04 blockers:
+- [ ] Physical Android device SAF import across representative document providers.
+- [ ] Broader cross-format hostile-media corpus for declared supported formats, with bounded resource use and cleanup verified.
+- [ ] Desktop media lifecycle implementation and tests, or an explicitly approved and documented platform boundary.
+
+Real ENOSPC and abrupt separate-worker-process-kill recovery remain VERIFIED and are not open tasks. LAB-04 remains PARTIAL; Phase 1 remains BLOCKED; Phase 2 remains LOCKED.

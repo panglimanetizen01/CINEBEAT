@@ -195,18 +195,15 @@ Exit gate:
 
 Do not calculate progress from commit count. Report completion only from verified acceptance criteria. The next authorized work remains Phase 1 only.
 
-## Current execution snapshot — 2026-12-18 (supersedes earlier snapshots)
+## Exact-HEAD status update — 2026-12-18
 
-Phase 1 remains ACTIVE. Phases 2–5 remain LOCKED.
+Exact-HEAD verification — 2c134121dc46d8b183178a5b61480f73f87a9e2b (GitHub Actions run #50329151539, 2026-12-18):
+- GitHub Actions completed SUCCESS 5/5 jobs.
+- CircleCI commit statuses: 6/6 SUCCESS on the same SHA. CircleCI logs were not independently inspected; its Android job is assembleDebug + JVM unit tests, not emulator instrumentation.
+- Inspected Android JUnit artifact 17241613772: JVM 42/42; API 36 instrumentation 52/52; zero failures, errors, or skipped tests. Suites: Room 27, decoder 7, private media store 7, process-kill recovery 1, import coordinator 5, project lifecycle 5.
+- New rejectsDeterministicMalformedMediaCorpus passed, covering ten deterministic malformed inputs.
+- Actual bounded-filesystem ENOSPC and abrupt separate-worker-process-kill recovery tests also passed.
+- Android SBOM 17241607959: CycloneDX 1.6, 272 components, root 0.1.0, no missing versions. Desktop SBOM 17240709060: CycloneDX 1.5, 27 components, root 0.1.0, no missing versions. Android/Desktop only, not repository-wide SBOM.
+- Local Gradle remains NOT_RUN. No PR, merge, release, force-push, or default-branch modification.
 
-| Lab | Phase 1 acceptance | Broader lab status |
-|---|---|---|
-| LAB-01 Repository/build/dependency integrity | VERIFIED | PARTIAL — repository-wide SBOM/provenance and CircleCI Docker digest hardening remain later-phase work |
-| LAB-02 Project format/interchange | VERIFIED | PARTIAL — future legacy policy and physical handoff remain outside v1 Phase 1 acceptance |
-| LAB-03 Database/persistence | VERIFIED | PARTIAL — backup/restore and physical long-duration/corruption recovery remain open |
-| LAB-04 Media import | PARTIAL / BLOCKER | PARTIAL — physical SAF/provider/device, expanded hostile-media corpus, Desktop lifecycle boundary |
-| LAB-06 Native DSP foundation | VERIFIED | PARTIAL — BPM/beat/section algorithms, fuzzing and ARM performance belong to later phases |
-
-Exact evidence commit: 55d0634547aebb2e4bcf4f1b317f8a1b884a85c8. GitHub Actions run #50318538543 SUCCESS 5/5 and CircleCI 6/6 contexts SUCCESS on the same SHA. Inspected Android JUnit artifact 17236013610: 42/42 JVM and 51/51 API 36 instrumentation tests passed, zero failures/errors/skips. The actual bounded-filesystem ENOSPC test and abrupt separate-worker-process termination/recovery test both passed. Android SBOM artifact 17236236963: CycloneDX 1.6, 272 components, no missing versions. Desktop SBOM artifact 17237115611: CycloneDX 1.5, 27 components, no missing versions.
-
-**Gate decision: NOT PASSED / BLOCKED.** The only currently identified Phase 1 lab blocker is LAB-04's physical Android SAF/provider/device validation, expanded malformed/hostile-media corpus, and Desktop media lifecycle implementation or explicit approved/documented platform boundary. ENOSPC and abrupt worker process-kill recovery are now VERIFIED and must not be repeated without a regression reason. Local Gradle is NOT_RUN. No Phase 2 work is authorized.
+LAB-01, LAB-02, LAB-03, and LAB-06 Phase 1 acceptance are VERIFIED; their broader lab maturity remains PARTIAL for later-phase scope. LAB-04 remains PARTIAL: real ENOSPC, abrupt worker-process-kill recovery, and the initial deterministic malformed-media corpus are VERIFIED. Remaining blockers are physical Android SAF/provider/device validation, broader cross-format hostile-media corpus, and the Desktop media lifecycle decision/implementation. Phase 1 remains ACTIVE; Phases 2–5 remain LOCKED.
