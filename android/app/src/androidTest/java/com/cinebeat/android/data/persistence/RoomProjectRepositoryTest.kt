@@ -550,6 +550,61 @@ class RoomProjectRepositoryTest {
     }
 
     @Test
+    fun recoveryRemovesAbandonedPartialImportAfterDatabaseCloseAndReopen() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val databaseName = "cinebeat-media-recovery-restart-test.db"
+        context.deleteDatabase(databaseName)
+
+        val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
+        val assetId = java.util.UUID.randomUUID().toString()
+        val temporaryFile = java.io.File(
+            context.filesDir,
+            "${com.cinebeat.android.media.AppPrivateMediaStore.MEDIA_DIRECTORY_NAME}/.$assetId.part",
+        )
+        val finalFileName = "$assetId.media"
+        val finalFile = store.resolve(finalFileName)
+        temporaryFile.writeBytes(byteArrayOf(1, 2, 3, 4))
+
+        val firstDatabase = Room.databaseBuilder(
+            context,
+            CinebeatDatabase::class.java,
+            databaseName,
+        ).build()
+        try {
+            firstDatabase.mediaAssetDao().insertAsset(
+                importingAsset(assetId, finalFileName, 10L),
+            )
+        } finally {
+            firstDatabase.close()
+        }
+
+        val reopenedDatabase = Room.databaseBuilder(
+            context,
+            CinebeatDatabase::class.java,
+            databaseName,
+        ).build()
+        try {
+            assertNotNull(reopenedDatabase.mediaAssetDao().findAsset(assetId))
+
+            val report = com.cinebeat.android.media.MediaAssetRecovery(
+                reopenedDatabase,
+                store,
+            ).recover(abandonedImportBeforeEpochMs = 20L)
+
+            assertEquals(1, report.removedAssets)
+            assertEquals(0, report.retainedForRetry)
+            assertFalse(temporaryFile.exists())
+            assertFalse(finalFile.exists())
+            assertNull(reopenedDatabase.mediaAssetDao().findAsset(assetId))
+        } finally {
+            reopenedDatabase.close()
+            context.deleteDatabase(databaseName)
+            temporaryFile.delete()
+            finalFile.delete()
+        }
+    }
+
+    @Test
     fun recoverySkipsImportCreatedAfterCurrentStartupBoundary() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
