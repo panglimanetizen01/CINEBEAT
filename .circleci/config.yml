@@ -33,6 +33,14 @@ jobs:
       - run:
           name: Install desktop dependencies
           command: npm ci --prefix desktop --no-audit --no-fund
+      - run:
+          name: Generate Desktop dependency SBOM
+          command: |
+            mkdir -p build/sbom
+            npm --prefix desktop sbom --sbom-format=cyclonedx > build/sbom/desktop.cdx.json
+      - run:
+          name: Audit Desktop dependencies
+          command: npm --prefix desktop audit --audit-level=high
       - save_cache:
           key: npm-v2-{{ checksum "desktop/package-lock.json" }}
           paths:
@@ -50,6 +58,12 @@ jobs:
           root: .
           paths:
             - build/interchange/desktop-generated-v1.json
+      - when:
+          condition: always
+          steps:
+            - store_artifacts:
+                path: build/sbom/desktop.cdx.json
+                destination: sbom/desktop.cdx.json
 
   android:
     machine:
