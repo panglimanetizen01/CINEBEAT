@@ -50,12 +50,28 @@ jobs:
       - name: Install dependencies
         working-directory: desktop
         run: npm ci --no-audit --no-fund
+      - name: Generate Desktop dependency SBOM
+        working-directory: desktop
+        run: |
+          mkdir -p ../build/sbom
+          npm sbom --sbom-format=cyclonedx > ../build/sbom/desktop.cdx.json
+      - name: Audit Desktop dependencies
+        working-directory: desktop
+        run: npm audit --audit-level=high
       - name: Test publishing preflight engine
         working-directory: desktop
         run: npm test
       - name: Build
         working-directory: desktop
         run: npm run build
+      - name: Upload Desktop dependency SBOM
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: desktop-dependency-sbom-${{ github.sha }}
+          path: build/sbom/desktop.cdx.json
+          if-no-files-found: warn
+          retention-days: 30
 
   android:
     name: Android debug build and unit tests
