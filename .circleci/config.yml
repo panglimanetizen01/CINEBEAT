@@ -118,7 +118,9 @@ jobs:
           command: |
             set -euo pipefail
             SDKMANAGER="$ANDROID_HOME/cmdline-tools/22.0/bin/sdkmanager"
+            set +o pipefail
             yes | "$SDKMANAGER" --licenses
+            set -o pipefail
             "$SDKMANAGER" --verbose --install "platforms;android-37.2" "platform-tools"
       - restore_cache:
           keys:
