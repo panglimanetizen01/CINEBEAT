@@ -361,3 +361,12 @@ Observed branch: `work/cinebeat-foundation`. Exact HEAD at observation: `d1efaf5
 - CircleCI combined status on this same SHA: all six contexts SUCCESS — publishing-contract, test-lab-catalog, desktop, native-audio, android, and project-interchange-verify. This confirms current pipeline success, but does not retroactively reveal the first failing command from earlier CircleCI failures; historical root-cause analysis remains NOT_VERIFIED.
 - Android SBOM metadata correction is now VERIFIED on this exact HEAD. LAB-01 remains PARTIAL: CircleCI Docker image digest verification, clean-room reproducibility, complete dependency provenance/attestation, advisory exception lifecycle, and historical CircleCI Android root-cause evidence remain open. Android SBOM generation remains configured in GitHub Actions only, not CircleCI.
 - No source/configuration changes were made in this verification checkpoint. No merge, release, or default-branch change.
+
+
+## Current LAB-01 status correction — 2026-12-18
+
+The later exact-HEAD verification section above supersedes earlier checkpoint summaries that listed Android/Gradle SBOM generation or component-version metadata as unverified. Android SBOM generation and component-version metadata correction are VERIFIED on source SHA `6d142f54b5519042058a197827096adc41cf7650` (GitHub Actions run [#345](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50222027201)); the artifact inspection is recorded above. This coverage is GitHub Actions only; CircleCI does not generate the Android SBOM.
+
+LAB-01 remains PARTIAL. Outstanding controls are: (1) capture exact full digests for `cimg/python:3.12`, `cimg/node:22.12.0`, and `cimg/base:current` from the corresponding CircleCI job environment logs, then pin and validate; (2) document and validate a clean-room reproducible build; (3) complete dependency provenance/attestation; (4) define and exercise the advisory exception lifecycle; and (5) obtain historical CircleCI Android first-failure command output to establish root cause. CircleCI Android machine image `android:default` remains a reviewed machine-image exception, not a Docker digest candidate.
+
+Latest observed documentation HEAD `216370c3510cb08f65e939d838262e76db4c71a6`: GitHub Actions run #348 has four of five jobs SUCCESS with Android still IN_PROGRESS; CircleCI has four SUCCESS contexts and Android PENDING. Do not mark this HEAD fully green until both providers report final results.

@@ -111,3 +111,12 @@ References: [CircleCI Android image update policy](https://circleci.com/docs/gui
 - CircleCI combined status on this same SHA: all six contexts SUCCESS — publishing-contract, test-lab-catalog, desktop, native-audio, android, and project-interchange-verify. This confirms current pipeline success, but does not retroactively reveal the first failing command from earlier CircleCI failures; historical root-cause analysis remains NOT_VERIFIED.
 - Android SBOM metadata correction is now VERIFIED on this exact HEAD. LAB-01 remains PARTIAL: CircleCI Docker image digest verification, clean-room reproducibility, complete dependency provenance/attestation, advisory exception lifecycle, and historical CircleCI Android root-cause evidence remain open. Android SBOM generation remains configured in GitHub Actions only, not CircleCI.
 - No source/configuration changes were made in this verification checkpoint. No merge, release, or default-branch change.
+
+
+## Current LAB-01 status correction — 2026-12-18
+
+The exact-HEAD checkpoint above supersedes earlier summary bullets that listed Android/Gradle SBOM generation or version metadata as unverified. Android SBOM generation and component-version metadata correction are VERIFIED on source SHA `6d142f54b5519042058a197827096adc41cf7650` (GitHub Actions run [#345](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50222027201)). Android SBOM generation is currently GitHub Actions only; CircleCI SBOM coverage remains open.
+
+Remaining LAB-01 controls: exact CircleCI Docker image digests for the configured tags, clean-room reproducibility, full dependency provenance/attestation, advisory exception lifecycle, and historical CircleCI Android first-failure diagnosis. The CircleCI Android `android:default` machine image is tracked as a reviewed machine-image exception. Keep LAB-01 PARTIAL until all controls are evidenced and both CI providers pass the final checkpoint.
+
+Latest observed HEAD `216370c3510cb08f65e939d838262e76db4c71a6`: GitHub Actions run #348 is IN_PROGRESS (4/5 jobs SUCCESS; Android active); CircleCI has four SUCCESS contexts and Android PENDING. This status is a snapshot, not a final pass.

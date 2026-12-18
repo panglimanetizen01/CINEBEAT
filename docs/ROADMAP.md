@@ -187,5 +187,5 @@ This checkpoint verifies CI on the stated commit only. It does not close LAB-04:
 
 - [x] Compare the committed `android/gradle/wrapper/gradle-wrapper.jar` byte-for-byte with `gradle/wrapper/gradle-wrapper.jar` at the official Gradle `v9.6.0` source tag. Both retrieved base64 payloads and Git blob IDs match (`b1b8ef56b44f16b14dc800fa8103a6d89abb526f`).
 - [x] Retain the previously verified official Wrapper JAR SHA-256 evidence in the LAB-01 manifest: `497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7`.
-- [ ] Complete remaining LAB-01 controls: exact CircleCI Docker image digests, Android/Gradle SBOM, reproducibility/provenance verification, and CircleCI Android first-failure diagnosis.
+- [ ] Complete remaining LAB-01 controls: exact CircleCI Docker image digests, clean-room reproducibility, complete dependency provenance/attestation, advisory exception lifecycle, CircleCI Android SBOM coverage, and historical CircleCI Android first-failure diagnosis. Android/Gradle SBOM generation and component-version metadata are already VERIFIED on source SHA `6d142f54b5519042058a197827096adc41cf7650` (GitHub Actions run #345).
 - Note: upstream byte identity is a source-integrity check; it does not execute Gradle or replace runtime checksum verification.
