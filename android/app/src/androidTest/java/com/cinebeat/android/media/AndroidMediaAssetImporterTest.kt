@@ -78,6 +78,7 @@ class AndroidMediaAssetImporterTest {
             TestAudioDocumentsProvider.AUTHORITY,
             TestAudioDocumentsProvider.AUDIO_DOCUMENT_ID,
         )
+        grantReadPermission(uri)
         val assetId = UUID.randomUUID().toString()
         val imported = AndroidMediaAssetImporter(context.contentResolver, mediaStore).import(
             uri = uri,
