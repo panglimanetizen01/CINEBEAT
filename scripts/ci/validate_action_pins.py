@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-USES_PATTERN = re.compile(r"^\s*uses:\s*([^\s#]+)")
+USES_PATTERN = re.compile(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)")
 FULL_SHA_PATTERN = re.compile(r"^.+@([0-9a-f]{40})$")
 
 
