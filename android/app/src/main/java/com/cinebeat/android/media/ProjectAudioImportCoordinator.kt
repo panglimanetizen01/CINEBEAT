@@ -85,7 +85,7 @@ class ProjectAudioImportCoordinator(
                 // Preserve the committed state instead of rolling back only the JSON side.
                 finalizedProject ?: throw cancelled
             }
-            finalized
+            return finalized
         } catch (error: Exception) {
             // Before media commit, restore the old project reference. After media commit,
             // retain the staged ID because the Room link now points to the new asset; rolling
