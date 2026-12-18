@@ -52,7 +52,7 @@ class AndroidMediaAssetImporterTest {
         isolatedFilesDir.deleteRecursively()
     }
 
-    @Test
+    @Test(timeout = 15_000)
     fun copiesAudioFromDocumentsProviderIntoPrivateStorage() {
         val payload = ByteArray(16_384) { index -> (index % 251).toByte() }
         val source = File(context.cacheDir, "cinebeat-documents-provider-fixture.wav").apply { writeBytes(payload) }
@@ -105,12 +105,9 @@ class AndroidMediaAssetImporterTest {
         val payload = ByteArray(16_384) { index -> (index % 223).toByte() }
         val source = File(context.cacheDir, "cinebeat-documents-provider-over-limit.wav").apply { writeBytes(payload) }
         sourceFile = source
-        TestAudioDocumentsProvider.documentFile = source
-        TestAudioDocumentsProvider.declaredSize = null
-
         val uri = DocumentsContract.buildDocumentUri(
             TestAudioDocumentsProvider.AUTHORITY,
-            TestAudioDocumentsProvider.AUDIO_DOCUMENT_ID,
+            source.name,
         )
         grantReadPermission(uri)
         val assetId = UUID.randomUUID().toString()

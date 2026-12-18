@@ -39,8 +39,7 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
     override fun queryChildDocuments(parentDocumentId: String, projection: Array<out String>?, sortOrder: String?): Cursor {
         require(parentDocumentId == ROOT_DOCUMENT_ID) { "Unknown test root: $parentDocumentId" }
         val columns = projection?.let { requested -> Array(requested.size) { index -> requested[index] } } ?: DOCUMENT_COLUMNS
-        val documentId = parentDocumentId
-        return MatrixCursor(columns).apply { addRow(documentRow(documentId, columns)) }
+        return MatrixCursor(columns)
     }
 
     override fun openDocument(documentId: String, mode: String, signal: CancellationSignal?): ParcelFileDescriptor {
@@ -50,7 +49,11 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
     private fun documentRow(documentId: String, columns: Array<String>): Array<Any?> {
         val file = documentFile(documentId)
         val isUnknownSize = documentId.contains("unknown-size") || documentId.contains("over-limit")
-        val displayName = if (isUnknownSize) documentId.substringAfterLast('-') + ".wav" else "provider-fixture.wav"
+        val displayName = when {
+            documentId.contains("unknown-size") -> "unknown-size.wav"
+            documentId.contains("over-limit") -> "over-limit.wav"
+            else -> "provider-fixture.wav"
+        }
         return Array<Any?>(columns.size) { index ->
             when (columns[index]) {
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID -> documentId
