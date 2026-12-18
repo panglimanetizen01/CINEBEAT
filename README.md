@@ -59,7 +59,7 @@ Still not implemented or not fully validated:
 - FFmpeg integration and MP4 rendering.
 - Physical Android-device/Desktop file handoff and full Desktop media lifecycle.
 - Hostile-media corpus, manual SAF/provider/device validation, low-storage/process-death recovery, and real-device compatibility matrix.
-- Release license selection, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation.
+- Release license selection, Android/Gradle and repository-wide SBOM coverage, CircleCI image immutability, clean-room reproducibility, dependency provenance, and supply-chain attestation.
 
 The repository is not release-ready. Feature completion requires implementation, automated tests, relevant manual validation, error-state coverage, and current documentation.
 
@@ -106,7 +106,7 @@ cd android
 
 Latest verified implementation/test checkpoint: [GitHub Actions run #50204601738](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50204601738) on commit `5c68b6e34b36a92ff7e7eed244f46137457f0a73`. All five GitHub Actions jobs passed; CircleCI reported all six contexts SUCCESS on the same commit. The inspected Android JUnit artifact confirms 38/38 JVM unit tests and 35/35 API 36 connected instrumentation tests passed, with zero failures, errors, or skips. Both LAB-04 cleanup retry/idempotency regression tests passed in that artifact. This evidence applies to that exact tested tree; later commits require fresh verification.
 
-LAB-01 remains partial. The Gradle Wrapper and npm lockfile are committed at [`9431fb156038ec7e657d2ead93929062f6dfb1e4`](https://github.com/panglimanetizen01/CINEBEAT/commit/9431fb156038ec7e657d2ead93929062f6dfb1e4), and both CI configurations consume them (`./gradlew` and `npm ci`). Clean-room reproducibility, immutable CI action/image references, dependency provenance/SBOM, vulnerability audit policy, and supply-chain attestation remain open.
+LAB-01 remains partial. Both GitHub Actions workflows now pin actions to full commit SHAs, and the Gradle 9.6.0 binary distribution checksum is configured from the official Gradle release listing. Desktop CI now runs `npm audit --audit-level=high` and generates/retains a CycloneDX SBOM in both GitHub Actions and CircleCI. These controls are implemented but their execution on the exact current HEAD is pending. CircleCI image immutability, Android/Gradle SBOM, clean-room reproducibility, full dependency provenance, and supply-chain attestation remain open.
 
 ## Non-negotiable product cost policy
 
