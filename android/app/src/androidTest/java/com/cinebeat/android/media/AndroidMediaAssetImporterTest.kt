@@ -49,8 +49,6 @@ class AndroidMediaAssetImporterTest {
         importedFileName?.let(mediaStore::delete)
         sourceFile?.delete()
         grantedUri?.let { context.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-        TestAudioDocumentsProvider.documentFile = null
-        TestAudioDocumentsProvider.declaredSize = null
         isolatedFilesDir.deleteRecursively()
     }
 
@@ -59,14 +57,9 @@ class AndroidMediaAssetImporterTest {
         val payload = ByteArray(16_384) { index -> (index % 251).toByte() }
         val source = File(context.cacheDir, "cinebeat-documents-provider-fixture.wav").apply { writeBytes(payload) }
         sourceFile = source
-        TestAudioDocumentsProvider.documentFile = source
-        TestAudioDocumentsProvider.displayName = "provider-fixture.wav"
-        TestAudioDocumentsProvider.mimeType = "audio/wav"
-        TestAudioDocumentsProvider.declaredSize = source.length()
-
         val uri = DocumentsContract.buildDocumentUri(
             TestAudioDocumentsProvider.AUTHORITY,
-            TestAudioDocumentsProvider.AUDIO_DOCUMENT_ID,
+            source.name,
         )
         grantReadPermission(uri)
         val assetId = UUID.randomUUID().toString()
@@ -89,12 +82,9 @@ class AndroidMediaAssetImporterTest {
         val payload = ByteArray(8_192) { index -> (index % 239).toByte() }
         val source = File(context.cacheDir, "cinebeat-documents-provider-unknown-size.wav").apply { writeBytes(payload) }
         sourceFile = source
-        TestAudioDocumentsProvider.documentFile = source
-        TestAudioDocumentsProvider.declaredSize = null
-
         val uri = DocumentsContract.buildDocumentUri(
             TestAudioDocumentsProvider.AUTHORITY,
-            TestAudioDocumentsProvider.AUDIO_DOCUMENT_ID,
+            source.name,
         )
         grantReadPermission(uri)
         val assetId = UUID.randomUUID().toString()

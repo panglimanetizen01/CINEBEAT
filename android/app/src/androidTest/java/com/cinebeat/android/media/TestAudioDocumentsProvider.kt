@@ -32,30 +32,31 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
     }
 
     override fun queryDocument(documentId: String, projection: Array<out String>?): Cursor {
-        require(documentId == AUDIO_DOCUMENT_ID) { "Unknown test document: $documentId" }
         val columns = projection?.let { requested -> Array(requested.size) { index -> requested[index] } } ?: DOCUMENT_COLUMNS
-        return MatrixCursor(columns).apply { addRow(documentRow(columns)) }
+        return MatrixCursor(columns).apply { addRow(documentRow(documentId, columns)) }
     }
 
     override fun queryChildDocuments(parentDocumentId: String, projection: Array<out String>?, sortOrder: String?): Cursor {
         require(parentDocumentId == ROOT_DOCUMENT_ID) { "Unknown test root: $parentDocumentId" }
         val columns = projection?.let { requested -> Array(requested.size) { index -> requested[index] } } ?: DOCUMENT_COLUMNS
-        return MatrixCursor(columns).apply { addRow(documentRow(columns)) }
+        val documentId = parentDocumentId
+        return MatrixCursor(columns).apply { addRow(documentRow(documentId, columns)) }
     }
 
     override fun openDocument(documentId: String, mode: String, signal: CancellationSignal?): ParcelFileDescriptor {
-        require(documentId == AUDIO_DOCUMENT_ID) { "Unknown test document: $documentId" }
-        return ParcelFileDescriptor.open(requireNotNull(documentFile), ParcelFileDescriptor.MODE_READ_ONLY)
+        return ParcelFileDescriptor.open(documentFile(documentId), ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
-    private fun documentRow(columns: Array<String>): Array<Any?> {
-        val file = requireNotNull(documentFile)
+    private fun documentRow(documentId: String, columns: Array<String>): Array<Any?> {
+        val file = documentFile(documentId)
+        val isUnknownSize = documentId.contains("unknown-size") || documentId.contains("over-limit")
+        val displayName = if (isUnknownSize) documentId.substringAfterLast('-') + ".wav" else "provider-fixture.wav"
         return Array<Any?>(columns.size) { index ->
             when (columns[index]) {
-                DocumentsContract.Document.COLUMN_DOCUMENT_ID -> AUDIO_DOCUMENT_ID
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID -> documentId
                 DocumentsContract.Document.COLUMN_DISPLAY_NAME -> displayName
-                DocumentsContract.Document.COLUMN_MIME_TYPE -> mimeType
-                DocumentsContract.Document.COLUMN_SIZE -> declaredSize
+                DocumentsContract.Document.COLUMN_MIME_TYPE -> "audio/wav"
+                DocumentsContract.Document.COLUMN_SIZE -> if (isUnknownSize) null else file.length()
                 DocumentsContract.Document.COLUMN_FLAGS -> 0
                 DocumentsContract.Document.COLUMN_LAST_MODIFIED -> file.lastModified()
                 else -> null
@@ -63,11 +64,20 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
         }
     }
 
+    private fun documentFile(documentId: String): File {
+        require(documentId.matches(Regex("[A-Za-z0-9._-]{1,160}"))) { "Invalid test document ID" }
+        val directory = requireNotNull(context).cacheDir
+        val file = File(directory, documentId)
+        check(file.canonicalFile.parentFile == directory.canonicalFile && file.isFile) {
+            "Test document is not present in the provider cache directory"
+        }
+        return file
+    }
+
     companion object {
         const val AUTHORITY = "com.cinebeat.android.test.audio.documents"
         const val ROOT_ID = "test-root"
         const val ROOT_DOCUMENT_ID = "root"
-        const val AUDIO_DOCUMENT_ID = "track-1"
         private val ROOT_COLUMNS = arrayOf(
             DocumentsContract.Root.COLUMN_ROOT_ID,
             DocumentsContract.Root.COLUMN_FLAGS,
@@ -86,9 +96,5 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
             DocumentsContract.Document.COLUMN_FLAGS,
             DocumentsContract.Document.COLUMN_LAST_MODIFIED,
         )
-        @Volatile var documentFile: File? = null
-        @Volatile var displayName: String = "fixture.wav"
-        @Volatile var mimeType: String = "audio/wav"
-        @Volatile var declaredSize: Long? = null
     }
 }
