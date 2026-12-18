@@ -586,3 +586,18 @@ The injected failure fixture installs both SQLite BEFORE INSERT and BEFORE UPDAT
 ### Regression test signature failure and correction — 2026-12-18
 
 Run #50278718681 failed because JUnit4 requires test methods to return void; the newly added expression-body Kotlin test inferred Boolean from its final `mediaStore.delete(...)` cleanup expression. Artifact 17219017629 confirms JVM 40/40 passed and the instrumentation suite had a single initialization error. Commit `4b9f1731dd15e1e67bead45c96d5ce67db1ef3ff` adds an explicit trailing `Unit` to make the method's JVM return type void. Exact-HEAD verification remains pending.
+
+
+## Exact-HEAD regression verification — 2026-12-18
+
+- Branch: `work/cinebeat-foundation`; verified HEAD before this documentation-only sync: `48fd872678d68dd445e2e2f444b1d4e98726ac1e`.
+- GitHub Actions run [#50285351381](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50285351381) completed SUCCESS (5/5 jobs): Desktop typecheck/production build, Publishing Contract v1, Test Lab Catalog, Native DSP, and Android build/unit/interchange/emulator instrumentation.
+- Android report artifact [17221876360](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50285351381/artifacts/17221876360) was downloaded and its JUnit XML inspected: JVM unit tests 40/40 passed; API 36 connected instrumentation tests 44/44 passed; zero failures, errors, or skipped tests.
+- Instrumentation breakdown: RoomProjectRepositoryTest 23/23; AndroidAudioDecoderValidatorTest 6/6; AppPrivateMediaStoreTest 5/5; ProjectAudioImportCoordinatorTest 5/5; ProjectLifecycleTest 5/5. The regression `postCommitMetadataFailureRetainsProjectReferenceAndCommittedRoomLink` is explicitly present in JUnit XML and passed.
+- CircleCI latest commit statuses on this exact SHA: all six contexts SUCCESS (Publishing Contract, Test Lab Catalog, Desktop, Native Audio, Android, Project Interchange Verify). Older PENDING status records are superseded by later SUCCESS records for the same contexts.
+- Android SBOM artifact [17222305868](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50285351381/artifacts/17222305868): CycloneDX 1.6, 272 components, root version 0.1.0, zero components with missing/unspecified versions. Desktop SBOM artifact [17222075747](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50285351381/artifacts/17222075747): CycloneDX 1.5, 27 components, root version 0.1.0, zero components with missing/unspecified versions.
+- The prior JUnit signature failure is resolved and verified by the passing regression test above. Historical failed runs remain historical failures; they are not reclassified. Latest exact-HEAD pipeline is green.
+- LAB-04 remains PARTIAL, not complete: real full-filesystem/ENOSPC and low-storage behavior, abrupt process-kill validation, physical SAF/provider/device validation, expanded hostile-media corpus, and Desktop media lifecycle remain unverified/out of scope for this CI run. Desktop media import/lifecycle remains NOT_IMPLEMENTED.
+- Local Gradle remains `NOT_RUN`; evidence is remote GitHub Actions and CircleCI. No PR, merge, release, force-push, or default-branch modification was performed.
+- Non-blocking toolchain warnings remain in logs: deprecated Android test API usage and upstream GitHub Actions Node runtime/deprecation notices. They did not fail this run and require a separate version-compatibility maintenance change before action pins are upgraded.
+
