@@ -18,7 +18,9 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
             addRow(columns.map { column ->
                 when (column) {
                     DocumentsContract.Root.COLUMN_ROOT_ID -> ROOT_ID
-                    DocumentsContract.Root.COLUMN_FLAGS -> 0
+                    DocumentsContract.Root.COLUMN_FLAGS -> DocumentsContract.Root.FLAG_LOCAL_ONLY
+                    DocumentsContract.Root.COLUMN_ICON -> 0
+                    DocumentsContract.Root.COLUMN_SUMMARY -> "Local test fixture"
                     DocumentsContract.Root.COLUMN_TITLE -> "CINEBEAT Test Audio Provider"
                     DocumentsContract.Root.COLUMN_DOCUMENT_ID -> ROOT_DOCUMENT_ID
                     DocumentsContract.Root.COLUMN_MIME_TYPES -> "audio/*"
@@ -69,7 +71,9 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
         private val ROOT_COLUMNS = arrayOf(
             DocumentsContract.Root.COLUMN_ROOT_ID,
             DocumentsContract.Root.COLUMN_FLAGS,
+            DocumentsContract.Root.COLUMN_ICON,
             DocumentsContract.Root.COLUMN_TITLE,
+            DocumentsContract.Root.COLUMN_SUMMARY,
             DocumentsContract.Root.COLUMN_DOCUMENT_ID,
             DocumentsContract.Root.COLUMN_MIME_TYPES,
             DocumentsContract.Root.COLUMN_AVAILABLE_BYTES,
