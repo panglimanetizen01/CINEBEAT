@@ -187,3 +187,6 @@ This exact-HEAD run verifies the progress/cancellation implementation and its de
 ## Post-commit metadata failure regression — 2026-12-18
 
 Added `ProjectAudioImportCoordinatorTest.postCommitMetadataFailureRetainsProjectReferenceAndCommittedRoomLink`. The test injects a SQLite trigger that rejects the portable project metadata update only after the Room media asset/link import transaction has committed. It asserts the failure is surfaced while the staged project asset reference remains aligned with the committed Room link, the asset remains READY, and the app-private media file remains present. This protects against split-brain state if the second persistence step fails. The regression test is implemented; exact-HEAD CI verification is pending. LAB-04 remains PARTIAL.
+
+
+The injected failure regression uses both SQLite BEFORE INSERT and BEFORE UPDATE triggers so the test exercises the metadata write regardless of whether the Room upsert resolves through insert-conflict or update behavior.

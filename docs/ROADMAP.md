@@ -357,3 +357,5 @@ Progress/cancellation is VERIFIED. LAB-04 remains PARTIAL for real low-storage/f
 ## LAB-04 post-commit metadata failure regression — 2026-12-18
 
 Added `ProjectAudioImportCoordinatorTest.postCommitMetadataFailureRetainsProjectReferenceAndCommittedRoomLink` in commit `d78ba0d1a8e6505f600a5c7aafc5bf07c48dc8b7`. The test forces the final project metadata persistence step to fail after Room has committed the READY asset and project link, then asserts the project keeps the staged asset reference matching that link and the stored file remains present. This specifically guards against reverting only the project JSON after the media commit. Exact-HEAD CI/JUnit verification is pending; LAB-04 remains PARTIAL.
+
+The failure fixture uses both SQLite BEFORE INSERT and BEFORE UPDATE triggers to make the injected metadata failure independent of the exact upsert SQL strategy.
