@@ -9,6 +9,7 @@ import android.media.MediaMuxer
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
+import java.util.zip.ZipInputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
@@ -141,6 +142,61 @@ class AndroidAudioDecoderValidatorTest {
             file.delete()
             validFixture.delete()
         }
+    }
+
+    @Test
+    fun decodesAllDeclaredAudioMimeFixturesThroughEndOfStream() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val instrumentationContext = InstrumentationRegistry.getInstrumentation().context
+        val mimeTypesByFixture = mapOf(
+            "sample.aac" to listOf("audio/aac"),
+            "sample.flac" to listOf("audio/flac"),
+            "sample.m4a" to listOf("audio/mp4"),
+            "sample.mp3" to listOf("audio/mpeg"),
+            "sample.ogg" to listOf("audio/ogg"),
+            "sample.wav" to listOf("audio/wav", "audio/x-wav"),
+        )
+        var decodedCount = 0
+
+        ZipInputStream(instrumentationContext.assets.open("supported-audio-fixtures.zip")).use { archive ->
+            var entry = archive.nextEntry
+            while (entry != null) {
+                val declaredMimeTypes = requireNotNull(mimeTypesByFixture[entry.name]) {
+                    "Unexpected media fixture: ${entry.name}"
+                }
+                val extension = entry.name.substringAfterLast('.', "bin")
+                val file = File.createTempFile("cinebeat-supported-", ".$extension", context.cacheDir)
+                try {
+                    file.outputStream().use { archive.copyTo(it) }
+                    assertTrue("Fixture must not be empty: ${entry.name}", file.length() > 0L)
+                    declaredMimeTypes.forEach { mimeType ->
+                        val policy = MediaImportPolicy.validate(
+                            contentUri = "content://test.provider/${entry.name}",
+                            displayName = entry.name,
+                            mimeType = mimeType,
+                            sizeBytes = file.length(),
+                            maximumSizeBytes = 1_048_576L,
+                        )
+                        assertTrue(
+                            "Declared MIME $mimeType should be accepted for ${entry.name}",
+                            policy is MediaImportPolicy.ValidationResult.Accepted,
+                        )
+                    }
+
+                    val metadata = AndroidAudioDecoderValidator(validationTimeoutMs = 10_000L).validate(file)
+                    assertTrue("Decoder MIME must be audio: ${metadata.mimeType}", metadata.mimeType.startsWith("audio/"))
+                    assertEquals(22_050, metadata.sampleRateHz)
+                    assertEquals(1, metadata.channelCount)
+                    decodedCount += 1
+                } finally {
+                    file.delete()
+                }
+                archive.closeEntry()
+                entry = archive.nextEntry
+            }
+        }
+
+        assertEquals(mimeTypesByFixture.size, decodedCount)
     }
 
     @Test

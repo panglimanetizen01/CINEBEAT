@@ -153,7 +153,8 @@
         "android/app/src/androidTest/java/com/cinebeat/android/media/AndroidAudioDecoderValidatorTest.kt",
         "android/app/src/main/java/com/cinebeat/android/media/ProjectAudioImportCoordinator.kt",
         "android/app/src/androidTest/java/com/cinebeat/android/media/ProjectAudioImportCoordinatorTest.kt",
-        "android/app/src/main/java/com/cinebeat/android/media/MediaImportControl.kt"
+        "android/app/src/main/java/com/cinebeat/android/media/MediaImportControl.kt",
+        "android/app/src/androidTest/assets/supported-audio-fixtures.zip"
       ],
       "ciJobs": [
         "GitHub Actions Android job: :app:testDebugUnitTest and connectedDebugAndroidTest on API 36 Google APIs emulator"
