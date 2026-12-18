@@ -138,6 +138,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          disk-size: 2048M
           disable-animations: true
           emulator-boot-timeout: 900
           script: cd android && ./gradlew --no-daemon :app:connectedDebugAndroidTest

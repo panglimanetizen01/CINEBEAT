@@ -3,14 +3,40 @@ package com.cinebeat.android.media
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import android.content.Context
+import android.os.Build
+import android.os.StatFs
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import java.io.ByteArrayInputStream
+import java.io.InputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+
+private class ZeroFilledInputStream(
+    private var remainingBytes: Long,
+) : InputStream() {
+    override fun read(): Int {
+        if (remainingBytes <= 0L) return -1
+        remainingBytes--
+        return 0
+    }
+
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+        if (length == 0) return 0
+        if (remainingBytes <= 0L) return -1
+        val count = minOf(length.toLong(), remainingBytes).toInt()
+        java.util.Arrays.fill(buffer, offset, offset + count, 0.toByte())
+        remainingBytes -= count
+        return count
+    }
+}
 
 @RunWith(AndroidJUnit4::class)
 class AppPrivateMediaStoreTest {
@@ -127,30 +153,60 @@ class AppPrivateMediaStoreTest {
     }
 
     @Test
-    fun kernelEnospcFailureRemovesTemporaryAndFinalFiles() {
+    fun realFilesystemEnospcRemovesTemporaryAndFinalFiles() {
+        assumeTrue("Filesystem exhaustion is restricted to the CI emulator", Build.FINGERPRINT.contains("generic"))
+
         val context = ApplicationProvider.getApplicationContext<Context>()
         val store = AppPrivateMediaStore(context)
         val assetId = java.util.UUID.randomUUID().toString()
         val directory = java.io.File(context.filesDir, AppPrivateMediaStore.MEDIA_DIRECTORY_NAME)
         val temporary = java.io.File(directory, ".$assetId.part")
         val finalFile = store.resolve("$assetId.media")
-        store.outputStreamFactory = {
-            java.io.FileOutputStream("/dev/full")
-        }
+        val reservation = java.io.File(context.filesDir, ".enospc-reservation-$assetId.bin")
+        val reserveBytes = 128L * 1024L * 1024L
+        val availableBytes = StatFs(context.filesDir.absolutePath).availableBytes
+        assertTrue("CI emulator must have at least 192 MiB available before reservation", availableBytes > reserveBytes + 64L * 1024L * 1024L)
 
-        val failure = assertThrows(java.io.IOException::class.java) {
-            store.copy(
-                ByteArrayInputStream(ByteArray(32) { it.toByte() }),
-                maximumBytes = 32,
-                mediaAssetId = assetId,
+        var reservationFd: java.io.FileDescriptor? = null
+        try {
+            reservationFd = Os.open(
+                reservation.absolutePath,
+                OsConstants.O_CREAT or OsConstants.O_RDWR or OsConstants.O_TRUNC,
+                0x180,
             )
+            val bytesToReserve = availableBytes - reserveBytes
+            try {
+                Os.posix_fallocate(reservationFd, 0L, bytesToReserve)
+            } catch (error: ErrnoException) {
+                if (error.errno != OsConstants.ENOSPC) throw error
+            }
+            Os.fsync(reservationFd)
+            Os.close(reservationFd)
+            reservationFd = null
+
+            val remainingBytes = StatFs(context.filesDir.absolutePath).availableBytes
+            assertTrue(
+                "Filesystem reservation must leave only the configured safety margin",
+                remainingBytes <= reserveBytes + 32L * 1024L * 1024L,
+            )
+
+            val failure = assertThrows(java.io.IOException::class.java) {
+                store.copy(
+                    ZeroFilledInputStream(512L * 1024L * 1024L),
+                    maximumBytes = 512L * 1024L * 1024L,
+                    mediaAssetId = assetId,
+                )
+            }
+            assertTrue(
+                failure.message.orEmpty().contains("ENOSPC", ignoreCase = true) ||
+                    failure.message.orEmpty().contains("No space left on device", ignoreCase = true),
+            )
+            assertFalse(temporary.exists())
+            assertFalse(finalFile.exists())
+        } finally {
+            reservationFd?.let { descriptor -> runCatching { Os.close(descriptor) } }
+            reservation.delete()
         }
-        assertTrue(
-            failure.message.orEmpty().contains("ENOSPC", ignoreCase = true) ||
-                failure.message.orEmpty().contains("No space left on device", ignoreCase = true),
-        )
-        assertFalse(temporary.exists())
-        assertFalse(finalFile.exists())
     }
 
     @Test
