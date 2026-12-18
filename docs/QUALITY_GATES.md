@@ -567,3 +567,10 @@ The first cancellation implementation CI runs found two source compile errors:
 2. Runs [#50276117326](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50276117326) and [#50276357488](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50276357488): `ProjectAudioImportCoordinator.kt:97` missing explicit return from a block-bodied suspend function; fixed with `return finalized` in `a5525cab29d5ee18000e22701173266eaa084aaf`.
 
 Both failures were root-caused from GitHub Actions logs and corrected. They remain FAIL on their historical SHAs. Latest corrected HEAD CI is pending. Local Gradle remains NOT_RUN.
+
+
+## Exact-HEAD verification — Android media import progress/cancellation — 2026-12-18
+
+GitHub Actions run [#50276955695](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50276955695) completed all 5/5 jobs SUCCESS on exact HEAD `5f8e912886cf0b7457c424895e1c52ef0a93fce7`. The Android report artifact [17217774674](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50276955695/artifacts/17217774674) was downloaded and inspected: 40/40 JVM unit tests and 43/43 API 36 connected instrumentation tests passed, zero failures/errors/skips. Instrumentation includes ProjectAudioImportCoordinator cancellation during copy and decoder validation, Room persistence/recovery, decoder validation, and private media-store cleanup. CircleCI reported 6/6 contexts SUCCESS on the same SHA.
+
+Progress/cancellation is therefore VERIFIED on this exact HEAD, not an open implementation gap. LAB-04 remains PARTIAL: real low-storage/full-filesystem behavior, abrupt process-kill recovery, physical SAF/provider/device validation, broader hostile-media corpus, and Desktop media lifecycle remain open. Local Gradle remains `NOT_RUN`.
