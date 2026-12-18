@@ -85,3 +85,10 @@ Strategy B is approved. The implementation provides bounded streaming, SAF metad
 - Local Gradle remains NOT_RUN. No PR, merge, release, force-push, or default-branch modification.
 
 Phase 1 remains ACTIVE / BLOCKED; LAB-04 remains PARTIAL. The remaining mandatory blockers are physical Android SAF/provider/device validation and broader adversarial cross-format fuzzing plus cleanup/resource-boundary coverage. Desktop media import/decoding is not part of the currently implemented Desktop companion scope described by the architecture; do not silently treat the current file-picker shell as a completed media lifecycle or start Phase 2. Phases 2–5 remain LOCKED.
+
+
+## Desktop companion implementation
+
+The Desktop companion now persists Project Format v1 documents and project-scoped media Blobs in IndexedDB. The browser Web Audio decoder validates the selected file before persistence. The Blob and project document update commit in one IndexedDB read-write transaction; replaced unreferenced assets are deleted in the same transaction. The UI restores the latest project after reload and creates/revokes an object URL for audio preview.
+
+Desktop resource policy is explicit and separate from Android: 50 MiB maximum encoded file size, 10-minute maximum decoded duration, and 40 million decoded channel-samples. The browser decoder must successfully decode the file; MIME and file-name declarations alone are not accepted as proof. This is not a guarantee of codec parity across browsers. Browser runtime matrix, IndexedDB quota/eviction behavior, and physical Android SAF/provider/device validation remain open. The Desktop tests include decoder-policy cases and an IndexedDB lifecycle test double; exact-HEAD CI evidence is pending.

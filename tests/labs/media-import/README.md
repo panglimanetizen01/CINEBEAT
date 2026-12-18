@@ -413,3 +413,15 @@ Phase 1 remains ACTIVE / BLOCKED; LAB-04 remains PARTIAL. The remaining mandator
 ## Desktop media lifecycle — gate clarification
 
 The Desktop product boundary is described as a companion for project review and editing where browser capabilities permit. The current Desktop shell only selects a local audio file; it does not import, decode, or persist that media. This architecture description is not an approval to defer the Desktop media lifecycle. For Phase 1 LAB-04, the requirement remains open until the lifecycle is implemented and tested, or the user explicitly approves a documented platform boundary.
+
+
+## Desktop project/media lifecycle implementation
+
+- Project Format v1 documents persist in IndexedDB under stable project IDs.
+- Audio bytes persist as project-scoped Blob records, separate from the portable project JSON.
+- Import validates declared MIME against an allowlist, compares actual bytes read with the File byte count, and validates the actual encoded content through `AudioContext.decodeAudioData`.
+- Desktop resource policy: 50 MiB encoded input, decoded duration no longer than 10 minutes, and at most 40 million decoded channel-samples. This is a Desktop-specific memory-safety policy; Android's SAF streaming policy remains separate.
+- The asset Blob and updated project document are written in one IndexedDB read-write transaction. Replaced project-scoped assets no longer referenced by the new document are removed in the same transaction.
+- The UI restores the latest local project on reload, retrieves the persisted Blob, and provides local audio preview with object-URL cleanup.
+- Node tests cover decoder success/failure, MIME and byte budgets, decoded duration/sample limits, sanitized display names, project persistence, media replacement cleanup, and missing-project failure using an in-memory IndexedDB test double.
+- Exact-HEAD CI is pending for this implementation. Real-browser codec/quota/eviction matrix and physical Android SAF/provider/device validation remain open.
