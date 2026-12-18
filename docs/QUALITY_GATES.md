@@ -284,3 +284,13 @@ Observed branch: `work/cinebeat-foundation`. Exact HEAD: `3638c8ce001c69723fe113
 - Android Gradle configuration was inspected without modification: compile SDK 37.2, Java/JVM target 17, Gradle wrapper 9.6.0; Android app uses AGP 9.5.3, Kotlin Compose plugin 2.4.10, KSP 2.3.15, and Room plugin/dependencies 2.8.5. These versions are recorded as configuration facts, not as a diagnosed incompatibility.
 - No application source or CI configuration patch was made. Local build/test NOT_RUN. No root cause is inferred from job-level CircleCI FAILURE.
 - Next required evidence: CircleCI Android first failing command and relevant step output; independently poll GitHub Actions run #323 to completion and inspect Android test reports/artifacts. Do not make speculative SDK, executor, dependency, Gradle, or source changes.
+
+
+## Android CI progress checkpoint — 2026-12-18
+
+Observed while branch HEAD was `ff5212068375192a2fc87def970ee909c7294e5d` (branch `work/cinebeat-foundation`):
+
+- GitHub Actions run [#323](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50216790289), SHA `3638c8ce001c69723fe113a641af6d8cdd9a84c3`: Android setup, desktop interchange fixture preparation, and the combined Android assemble + JVM unit tests + Android/Desktop interchange step all SUCCESS. KVM enablement SUCCESS. Room persistence instrumentation remains IN_PROGRESS; Android job/run not complete. Job logs still return BlobNotFound, so instrumentation result details are unavailable.
+- GitHub Actions run [#325](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50217148042), exact current branch SHA `ff5212068375192a2fc87def970ee909c7294e5d`: Test Lab Catalog, Publishing Contract, Desktop, and Native DSP SUCCESS; Android job IN_PROGRESS at assemble/unit/interchange; Room instrumentation and report upload pending.
+- CircleCI statuses on SHA `3638c8ce001c69723fe113af6d8cdd9a84c3` remain four SUCCESS and Android FAILURE. On current SHA `ff5212068375192a2fc87def970ee909c7294e5d`, CircleCI Android is PENDING while the new workflow starts; other four gates SUCCESS. The prior failure's first failing command/root cause remains NOT_VERIFIED.
+- No application source or CI configuration patch. Local build/test NOT_RUN. Do not treat the still-running Room instrumentation or newer Android job as pass/fail until completion.
