@@ -196,3 +196,25 @@ References: [CircleCI Android image update policy](https://circleci.com/docs/gui
 The committed Android Wrapper configuration selects Gradle 9.6.0 binary distribution and records SHA-256 `bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01`. This value was independently compared with Gradle's official release checksum listing and matches the published 9.6.0 binary-only ZIP checksum. The distribution checksum is VERIFIED. This does not independently verify the committed `android/gradle/wrapper/gradle-wrapper.jar` bytes: manual JAR SHA-256 comparison remains NOT_RUN. The Gradle setup action's Wrapper validation passed on exact CI checkpoint `5395459cd2c533313b9f8c49a7bb9845d729886b`; the wrapper files were unchanged on subsequent documentation-only commits through the currently audited branch checkpoint. Do not mark the manual JAR checksum task complete until the actual JAR digest is compared with Gradle's official published Wrapper JAR checksum.
 
 References: [Gradle release checksums](https://gradle.org/release-checksums/); [Gradle build-tool security guidance](https://docs.gradle.org/current/userguide/securing_build_tool.html).
+
+
+## Latest exact-commit CI and artifact inspection — 2026-12-18
+
+Branch checkpoint: `1a69a392f83c52a8649783c620089241d1457639` on `work/cinebeat-foundation`.
+
+GitHub Actions run [#50212143995](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50212143995) completed SUCCESS, all five jobs passed:
+- Android debug build, JVM unit tests, and connected Room instrumentation tests.
+- Desktop typecheck/build, npm audit, and CycloneDX SBOM generation.
+- Native DSP tests.
+- Test Lab Catalog, including immutable action-reference validation.
+- Publishing Contract.
+
+The Android report artifact (ID `17189107240`) was downloaded and parsed. JVM unit tests: 38/38 passed; API 36 connected instrumentation: 35/35 passed; zero failures, errors, or skips in both suites. The Android job log records `gradle/actions/setup-gradle` with `validate-wrappers: true`, followed by `All Gradle Wrapper jars are valid`. It identifies `android/gradle/wrapper/gradle-wrapper.jar` with SHA-256 `497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7`, matching the official Gradle 9.6.0 Wrapper JAR checksum. Therefore the committed Wrapper JAR is VERIFIED by both the exact-run setup-gradle validation and comparison to Gradle's official release checksum listing. The configured Gradle 9.6.0 binary ZIP checksum also matches the official value `bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01`.
+
+The Desktop SBOM artifact (ID `17190220308`) was downloaded and inspected. Inner file `desktop.cdx.json`: CycloneDX 1.5 JSON, 27 components, 28 dependency records, all dependency references resolve to declared components/metadata. Inner file SHA-256: `64767eba6e0b143548b66eab2729ad43114515a74a81535134999925add60c75`. This confirms the Desktop/npm SBOM only; Android/Gradle and repository-wide SBOM coverage remain open.
+
+CircleCI on the same commit reports SUCCESS for publishing-contract, test-lab-catalog, desktop, and native-audio; Android reports FAILURE at [job 90dc1989](https://app.circleci.com/workflow/738f2690-c70e-4702-a9cb-d8bfc701963d/job/90dc1989-aec5-4c6f-af3b-7783470043fe). No Project Interchange status was returned. The CircleCI first failing command and root cause remain NOT_VERIFIED because its job log is not available through the connected tools. The GitHub Actions pass does not override or explain the CircleCI failure.
+
+The GitHub Actions Android log also emits a Node.js 20 deprecation warning for several pinned actions, which the runner currently forces to Node.js 24. This is a maintenance risk to track: review upstream action releases and update pins in a separate tested change; do not weaken full-SHA pinning.
+
+LAB-01 remains PARTIAL: Android/Gradle SBOM, clean-room reproducibility, explicit advisory exception lifecycle, full dependency provenance, verifiable provenance/attestation, and CircleCI Docker digest pinning remain open. CircleCI managed `android:default` remains a reviewed machine-image exception, not a Docker digest candidate. LAB-04 also remains PARTIAL despite the two recovery regression tests passing; hostile-media corpus and manual/device lifecycle validation remain open.
