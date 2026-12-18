@@ -276,5 +276,68 @@
         "Automated security, accessibility, performance baselines and Android/Desktop project interchange suites are NOT_IMPLEMENTED."
       ]
     }
-  ]
+  ],
+  "masterExecutionPlan": {
+    "version": 1,
+    "policy": "STRICT_SEQUENTIAL",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Engineering Foundation",
+        "status": "ACTIVE",
+        "requiredLabs": [
+          "LAB-01",
+          "LAB-02",
+          "LAB-03",
+          "LAB-04",
+          "LAB-06"
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Core Engine & Playback",
+        "status": "LOCKED",
+        "requiredLabs": [
+          "LAB-05"
+        ]
+      },
+      {
+        "id": 3,
+        "name": "Creative Editing",
+        "status": "LOCKED",
+        "requiredLabs": [
+          "LAB-07",
+          "LAB-08"
+        ]
+      },
+      {
+        "id": 4,
+        "name": "Visual Effects & Rendering",
+        "status": "LOCKED",
+        "requiredLabs": [
+          "LAB-09",
+          "LAB-10"
+        ]
+      },
+      {
+        "id": 5,
+        "name": "Stabilization & Release Readiness",
+        "status": "LOCKED",
+        "requiredLabs": [
+          "LAB-11",
+          "LAB-12"
+        ]
+      }
+    ],
+    "phaseTransitionRule": "A phase is TUNTAS only when every mandatory acceptance criterion and required lab is VERIFIED with exact-commit evidence. No work in a later phase may start before that gate passes.",
+    "statusRules": {
+      "NOT_STARTED": "Work has not begun",
+      "IMPLEMENTED_NOT_VERIFIED": "Implementation exists but validation is incomplete",
+      "NOT_RUN": "Check has not been executed",
+      "BLOCKED": "External dependency/environment prevents validation; evidence and unblock condition required",
+      "PARTIAL": "Some scope is verified but mandatory scope remains open",
+      "VERIFIED": "Acceptance criteria passed with reproducible evidence"
+    },
+    "currentBlocker": "LAB-04 remains PARTIAL; real ENOSPC/full-filesystem, abrupt OS process-kill recovery, physical SAF/provider/device validation, expanded hostile-media coverage, and Desktop media lifecycle remain open or unverified."
+  }
 }
