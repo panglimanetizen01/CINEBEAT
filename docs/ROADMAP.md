@@ -195,18 +195,18 @@ Exit gate:
 
 Do not calculate progress from commit count. Report completion only from verified acceptance criteria. The next authorized work remains Phase 1 only.
 
-## Current execution snapshot — 2026-12-18
+## Current execution snapshot — 2026-12-18 (supersedes earlier snapshots)
 
 Phase 1 remains ACTIVE. Phases 2–5 remain LOCKED.
 
 | Lab | Phase 1 acceptance | Broader lab status |
 |---|---|---|
-| LAB-01 Repository/build/dependency integrity | VERIFIED | PARTIAL — residual supply-chain hardening is Phase 5 |
-| LAB-02 Project format/interchange | VERIFIED | PARTIAL — future legacy policy and physical handoff |
-| LAB-03 Database/persistence | VERIFIED | PARTIAL — backup/restore and physical recovery |
-| LAB-04 Media import | PARTIAL | PARTIAL — real ENOSPC revalidation, OS process kill, physical SAF/device |
-| LAB-06 Native DSP foundation | VERIFIED | PARTIAL — Phase 2 algorithms and Phase 5 device hardening |
+| LAB-01 Repository/build/dependency integrity | VERIFIED | PARTIAL — repository-wide SBOM/provenance and CircleCI Docker digest hardening remain later-phase work |
+| LAB-02 Project format/interchange | VERIFIED | PARTIAL — future legacy policy and physical handoff remain outside v1 Phase 1 acceptance |
+| LAB-03 Database/persistence | VERIFIED | PARTIAL — backup/restore and physical long-duration/corruption recovery remain open |
+| LAB-04 Media import | PARTIAL / BLOCKER | PARTIAL — physical SAF/provider/device, expanded hostile-media corpus, Desktop lifecycle boundary |
+| LAB-06 Native DSP foundation | VERIFIED | PARTIAL — BPM/beat/section algorithms, fuzzing and ARM performance belong to later phases |
 
-Evidence commit `e0f73d2b99b6a456ad9f55dc2c814f1f2aa0edcb`: GitHub Actions #439 SUCCESS 5/5 and CircleCI 6/6 SUCCESS on the same SHA. Android JUnit: 42/42 JVM tests and 50/50 API 36 instrumentation tests, 92/92 total, zero failures/errors/skips. The real filesystem ENOSPC test executed and passed on the bounded 2 GiB emulator filesystem.
+Exact evidence commit: 55d0634547aebb2e4bcf4f1b317f8a1b884a85c8. GitHub Actions run #50318538543 SUCCESS 5/5 and CircleCI 6/6 contexts SUCCESS on the same SHA. Inspected Android JUnit artifact 17236013610: 42/42 JVM and 51/51 API 36 instrumentation tests passed, zero failures/errors/skips. The actual bounded-filesystem ENOSPC test and abrupt separate-worker-process termination/recovery test both passed. Android SBOM artifact 17236236963: CycloneDX 1.6, 272 components, no missing versions. Desktop SBOM artifact 17237115611: CycloneDX 1.5, 27 components, no missing versions.
 
-**Gate decision: NOT PASSED.** LAB-04 remains PARTIAL because abrupt OS process-kill recovery and physical SAF/provider/device validation remain open. No Phase 2 work is authorized.
+**Gate decision: NOT PASSED / BLOCKED.** The only currently identified Phase 1 lab blocker is LAB-04's physical Android SAF/provider/device validation, expanded malformed/hostile-media corpus, and Desktop media lifecycle implementation or explicit approved/documented platform boundary. ENOSPC and abrupt worker process-kill recovery are now VERIFIED and must not be repeated without a regression reason. Local Gradle is NOT_RUN. No Phase 2 work is authorized.

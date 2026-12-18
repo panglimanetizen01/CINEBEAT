@@ -725,3 +725,24 @@ A phase gate may be marked TUNTAS only with a checklist/evidence record showing 
 - Android JUnit: 42/42 JVM tests and 50/50 API 36 instrumentation tests; 92/92 total, zero failures/errors/skips.
 - `AppPrivateMediaStoreTest.realFilesystemEnospcRemovesTemporaryAndFinalFiles` executed and passed on the bounded 2 GiB emulator filesystem.
 - Phase 1 lab statuses are tracked separately from broader lab status in `tests/labs/manifest.json`. LAB-04 remains the Phase 1 blocker for abrupt OS process-kill recovery and physical SAF/provider/device validation. No Phase 2 transition is authorized.
+
+
+## Exact-HEAD evidence reconciliation — 55d0634547aebb2e4bcf4f1b317f8a1b884a85c8 — 2026-12-18
+
+Exact-HEAD verification — 55d0634547aebb2e4bcf4f1b317f8a1b884a85c8 (GitHub Actions run #50318538543, 2026-12-18):
+- GitHub Actions completed SUCCESS 5/5 jobs: Test Lab Catalog, Android debug build/unit tests plus API 36 instrumentation, Desktop typecheck/production build, Publishing Contract, and Native DSP.
+- CircleCI commit statuses: 6/6 SUCCESS on the same SHA (test-lab-catalog, publishing-contract, desktop, native-audio, android, project-interchange-verify). CircleCI job logs were not independently inspected; its Android scope is assembleDebug + testDebugUnitTest and does not replace emulator instrumentation.
+- Inspected Android JUnit artifact 17236013610: JVM 42/42; API 36 connected instrumentation 51/51; zero failures, errors, or skipped tests. Instrumentation suites: RoomProjectRepositoryTest 27, AndroidAudioDecoderValidatorTest 6, AppPrivateMediaStoreTest 7, MediaProcessKillRecoveryTest 1, ProjectAudioImportCoordinatorTest 5, ProjectLifecycleTest 5.
+- Explicit passing media-import cases: realFilesystemEnospcRemovesTemporaryAndFinalFiles and recoveryRemovesImportInterruptedByActualWorkerProcessKill. The former exercises actual filesystem exhaustion on the bounded 2 GiB emulator data partition. The latter starts a debug-only worker in a separate Android process, persists an IMPORTING row and partial .part file, terminates that worker process, then verifies recovery from the surviving instrumentation process.
+- Inspected Android SBOM artifact 17236236963: CycloneDX 1.6, 272 components, root CINEBEAT-Android 0.1.0, zero missing/unspecified component versions. Inspected Desktop SBOM artifact 17237115611: CycloneDX 1.5, 27 components, root desktop 0.1.0, zero missing/unspecified component versions. This verifies Android/Desktop SBOMs only, not repository-wide SBOM coverage.
+- Exact evidence is bound to this SHA only. Local Gradle remains NOT_RUN. No PR, merge, release, force-push, or default-branch modification.
+
+### Phase 1 gate decision
+
+- LAB-01 Phase 1 acceptance: VERIFIED. Broader repository-wide SBOM/provenance and CircleCI Docker digest hardening remain separate later-phase supply-chain work.
+- LAB-02 Phase 1 acceptance: VERIFIED. Shared Project Format v1 golden fixtures and Android/Desktop interchange CI passed on the exact SHA.
+- LAB-03 Phase 1 acceptance: VERIFIED. Room migration, CRUD/persistence, transactional media links, restart/recovery coverage, and concurrent replacement protections are included in the 27 passing Room instrumentation cases.
+- LAB-04: PARTIAL / BLOCKER. Real filesystem ENOSPC and abrupt OS worker-process-kill recovery are now VERIFIED on this exact SHA. Still required: physical Android SAF/provider/device validation; expanded malformed/hostile-media corpus and cleanup; Desktop media lifecycle implementation or an explicitly approved and documented platform boundary.
+- LAB-06 Phase 1 acceptance: VERIFIED. GitHub Actions Native DSP and CircleCI Native Audio jobs passed on this exact SHA. BPM/beat/section algorithm corpus, fuzzing, and ARM performance/tolerance are later-phase scope.
+
+Phase 1 remains ACTIVE; Phases 2–5 remain LOCKED. Do not repeat the ENOSPC or process-kill tests merely to re-prove the same exact-commit result. Run them again only after relevant implementation changes or a new acceptance requirement. Physical-device validation is BLOCKED until a supported Android physical device and representative SAF document provider are available. No Phase 2 transition is authorized.
