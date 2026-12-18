@@ -238,3 +238,10 @@ This checkpoint verifies CI on the stated commit only. It does not close LAB-04:
 - Corrected the output declaration to use `tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach { if (name == "testDebugUnitTest") { ... } }`, which configures the task when AGP lazily registers it while keeping the declared cacheable output.
 - Corrective commit: `91880c40e121dff6970f602b6f348b788ec5aedf`.
 - The original cache-output diagnosis remains a strong explanation for the missing workspace file, but the corrected task configuration and cache restore behavior require a fresh exact-HEAD CI run. Do not mark the fix verified until CircleCI Android, Project Interchange Verify, and GitHub Actions Android all complete successfully.
+
+
+## Android/Desktop interchange path correction — 2026-12-18
+
+- GitHub Actions run [#370](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50241733761) exposed a path mismatch after the cache-output change: the Android JVM test searched for the Desktop-generated input under `android/app/build/interchange`, while `tests/project_interchange.mjs prepare` writes it under repository-root `build/interchange`. The exact failure is retained in Android report artifact [17202910000](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50241733761/artifacts/17202910000).
+- The test now receives separate Desktop input and Android output directories. Gradle declares the Desktop JSON as a task input and `android/app/build/interchange/android-generated-v1.json` as a task output, preserving correct cache semantics and the CircleCI workspace contract.
+- Status: corrective patch and documentation committed; exact-HEAD CI revalidation pending. LAB-02 interchange automation remains unverified until GitHub Actions Android, CircleCI Android, and Project Interchange Verify pass on the same commit.

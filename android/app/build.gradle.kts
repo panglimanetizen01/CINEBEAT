@@ -6,6 +6,7 @@ plugins {
 }
 
 val interchangeOutputDir = layout.buildDirectory.dir("interchange")
+val desktopInterchangeDir = rootProject.file("../build/interchange")
 
 android {
     namespace = "com.cinebeat.android"
@@ -42,6 +43,10 @@ android {
         unitTests.all {
             it.systemProperty(
                 "cinebeat.interchange.dir",
+                desktopInterchangeDir.absolutePath,
+            )
+            it.systemProperty(
+                "cinebeat.android.interchange.output.dir",
                 interchangeOutputDir.get().asFile.absolutePath,
             )
         }
@@ -60,8 +65,10 @@ android {
 
 tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     if (name == "testDebugUnitTest") {
-        // The JVM test writes this file as a side effect. Declare it so Gradle
-        // restores it when the test task is loaded from the build cache.
+        // The JVM test consumes Desktop's generated project and writes the Android
+        // result. Declare both sides so cache keys include the input and cache restore
+        // recreates the output consumed by the next CI job.
+        inputs.file(desktopInterchangeDir.resolve("desktop-generated-v1.json"))
         outputs.file(interchangeOutputDir.map { it.file("android-generated-v1.json") })
     }
 }

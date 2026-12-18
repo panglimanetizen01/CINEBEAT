@@ -86,9 +86,10 @@ class ProjectFormatV1GoldenTest {
     }
 
     @Test fun desktopGeneratedProjectIsDecodedAndSerializedByAndroid() {
-        val interchangeDir = Path.of(System.getProperty("cinebeat.interchange.dir"))
-        val desktopFile = interchangeDir.resolve("desktop-generated-v1.json")
-        val androidFile = interchangeDir.resolve("android-generated-v1.json")
+        val desktopInterchangeDir = Path.of(System.getProperty("cinebeat.interchange.dir"))
+        val androidInterchangeDir = Path.of(System.getProperty("cinebeat.android.interchange.output.dir"))
+        val desktopFile = desktopInterchangeDir.resolve("desktop-generated-v1.json")
+        val androidFile = androidInterchangeDir.resolve("android-generated-v1.json")
         assertTrue("Desktop-generated interchange file is missing: $desktopFile", Files.isRegularFile(desktopFile))
 
         val desktopJson = Files.readString(desktopFile)
@@ -97,7 +98,7 @@ class ProjectFormatV1GoldenTest {
         val decodedAgain = ProjectFormatV1Json.decode(androidJson)
         assertEquals("Android must preserve the Desktop-generated project model", androidProject, decodedAgain)
 
-        Files.createDirectories(interchangeDir)
+        Files.createDirectories(androidInterchangeDir)
         Files.writeString(androidFile, androidJson)
     }
 }

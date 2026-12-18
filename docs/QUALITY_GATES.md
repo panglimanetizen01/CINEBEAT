@@ -430,3 +430,11 @@ See [Supply-Chain Controls](SUPPLY_CHAIN.md) for the current digest-pinning, cle
 - Corrected the output declaration to use `tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach { if (name == "testDebugUnitTest") { ... } }`, which configures the task when AGP lazily registers it while keeping the declared cacheable output.
 - Corrective commit: `91880c40e121dff6970f602b6f348b788ec5aedf`.
 - The original cache-output diagnosis remains a strong explanation for the missing workspace file, but the corrected task configuration and cache restore behavior require a fresh exact-HEAD CI run. Do not mark the fix verified until CircleCI Android, Project Interchange Verify, and GitHub Actions Android all complete successfully.
+
+
+## Android/Desktop interchange path correction — 2026-12-18
+
+- GitHub Actions run [#370](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50241733761) on exact HEAD `21b848135a510a559e4d197ff1f3814fd201d665` failed in `:app:testDebugUnitTest`: `ProjectFormatV1GoldenTest.desktopGeneratedProjectIsDecodedAndSerializedByAndroid`.
+- The uploaded test report artifact [17202910000](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50241733761/artifacts/17202910000) establishes the exact assertion: the test looked for `desktop-generated-v1.json` under `android/app/build/interchange`, but the prepare step creates it under repository-root `build/interchange`. This is a path-contract regression introduced when the single `cinebeat.interchange.dir` property was changed to the Android app build directory. It is not evidence of a Gradle cache miss.
+- Corrective patch separates the test input directory (`rootProject.file("../build/interchange")`) from the Android output directory (`android/app/build/interchange`). The Gradle test task now declares the Desktop JSON as an input and the Android JSON as an output, so cache keys include the consumed fixture and cache restoration recreates the artifact at the exact path persisted by CircleCI and consumed by the Desktop verifier.
+- Source/test correction is committed in the same change as this documentation update. Exact-HEAD GitHub Actions, CircleCI Android, and downstream Project Interchange Verify must pass before declaring the interchange pipeline repaired. Local Gradle execution remains `NOT_RUN`.
