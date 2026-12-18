@@ -137,3 +137,12 @@ CircleCI reported all six contexts SUCCESS for the pre-patch SHA; its Android jo
 GitHub Actions run [#50189420420](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50189420420) on `a0ae35d9613464feb57f976e0da0b5d35d8b92cd` completed SUCCESS: all five jobs passed. The downloaded Android JUnit artifact confirms 38/38 JVM unit tests and 33/33 API 36 connected instrumentation tests passed (zero failures, errors, or skips). All six observed CircleCI contexts also reported SUCCESS on that SHA. This verifies the run #258 fixes (`b9b8dab` and `129fa7f`) on that exact commit.
 
 Commit `d48aa5db0885fc2b08737f884ad3f0ee32e8adda` adds two further LAB-04 recovery regression tests: failed file deletion retains the cleanup-pending row for retry, and recovery is idempotent when the file is already absent. These tests are IMPLEMENTED_NOT_VERIFIED pending CI on the new commit. Local test execution remains NOT_RUN. Keep LAB-04 PARTIAL; hostile-media corpus, SAF provider/device validation, low-storage/process-death recovery, and Desktop media lifecycle remain open.
+
+
+## Exact-HEAD CI verification checkpoint — 2026-12-18
+
+GitHub Actions run [#50204601738](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50204601738) completed SUCCESS on exact HEAD `5c68b6e34b36a92ff7e7eed244f46137457f0a73` (five of five jobs passed). CircleCI reported all six contexts SUCCESS on the same commit, including Android and Project Interchange Verify.
+
+The Android artifact `android-unit-test-reports` (artifact ID `17185903014`) was downloaded and inspected. JVM unit tests: 38/38 passed, zero failures/errors/skips. API 36 connected instrumentation: 35/35 passed, zero failures/errors/skips. The report explicitly contains and passes `recoveryRetainsCleanupPendingRowWhenFileDeletionFails` and `recoveryIsIdempotentWhenCleanupFileIsAlreadyMissing`. This exact HEAD is four commits ahead of LAB-04 test commit `d48aa5db0885fc2b08737f884ad3f0ee32e8adda`, with no intervening changes to the tested Android source/test files; the comparison shows only documentation and manifest files changed. Therefore both LAB-04 recovery regression tests are VERIFIED on this tested tree. Artifact SHA-256: `454604ca5d016844e53512fbdaba445b47cf078e53037418fad6eae5faa11fd8`.
+
+This checkpoint verifies CI on the stated commit only. It does not close LAB-04: malformed/hostile media corpus, manual SAF/provider/device validation, low-storage/process-death recovery, and Desktop media lifecycle remain open.
