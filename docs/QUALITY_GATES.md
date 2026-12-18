@@ -319,3 +319,14 @@ Observed branch: `work/cinebeat-foundation`. Exact HEAD at observation: `d1efaf5
 - The exact-SHA GitHub Actions success does not override or explain the independent CircleCI Android failure. Keep the CircleCI diagnosis BLOCKED until command-level logs are available.
 - No application source, Android build configuration, or CI configuration was changed. Local build/test NOT_RUN. No merge or release; `main` remains untouched.
 - Next action: obtain the CircleCI Android job's first failed step and full relevant output, then compare its executor/environment/command with the passing GitHub Actions Android path before proposing a minimal patch.
+
+
+## CircleCI Android recurrence — exact HEAD a54856b (2026-12-18)
+
+- Branch `work/cinebeat-foundation`, exact SHA `a54856b6f3ae36607988fa201bcd870db0186dd0`.
+- CircleCI workflow `d6fdf0bd-8e3c-4399-b5d9-de1290d5dfd5`: test-lab-catalog, publishing-contract, desktop, and native-audio SUCCESS; Android FAILURE at job `8b85ee0a-54a1-40b3-a258-f4a248603d8e`. Project Interchange Verify did not report a status because it depends on Android.
+- CircleCI job URL: https://app.circleci.com/workflow/d6fdf0bd-8e3c-4399-b5d9-de1290d5dfd5/job/8b85ee0a-54a1-40b3-a258-f4a248603d8e . The page is not accessible through available web/connector tools. First failing step, command output, and root cause remain NOT_VERIFIED.
+- GitHub Actions run [#331](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50218548081) is IN_PROGRESS on the same exact SHA. Non-Android jobs (Native DSP, Desktop, Test Lab Catalog, Publishing Contract) SUCCESS. Android assemble + JVM unit tests + Android/Desktop interchange SUCCESS; KVM setup SUCCESS; Room persistence instrumentation IN_PROGRESS at latest poll; report upload pending. No final result or JUnit artifact is available yet.
+- Workflow comparison: CircleCI installs SDK via `sdkmanager --verbose --install "platforms;android-37.2" "platform-tools"` after a machine-image SDK diagnostic; GitHub Actions uses `android-actions/setup-android` to provision the same platform/tools. This is a configuration difference worth checking against the first failed CircleCI step, not proof of cause.
+- No source or CI patch is justified without CircleCI step-level evidence. No application source or workflow change made. Local build/test NOT_RUN. No merge/release; `main` untouched.
+- Next: obtain the CircleCI Android job's first failed step and compare SDK installation/runtime diagnostics against the passing GitHub Actions path. Keep the CircleCI root cause BLOCKED / NOT_VERIFIED until logs are available.
