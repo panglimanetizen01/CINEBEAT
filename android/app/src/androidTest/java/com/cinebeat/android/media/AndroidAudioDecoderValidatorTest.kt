@@ -233,6 +233,58 @@ class AndroidAudioDecoderValidatorTest {
     }
 
     @Test
+    fun exercisesBoundedDeterministicMutationsAcrossSupportedFormats() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val instrumentationContext = InstrumentationRegistry.getInstrumentation().context
+        val file = File.createTempFile("cinebeat-mutated-corpus-", ".bin", context.cacheDir)
+        var fixtureCount = 0
+        try {
+            ZipInputStream(instrumentationContext.assets.open("supported-audio-fixtures.zip")).use { archive ->
+                var entry = archive.nextEntry
+                while (entry != null) {
+                    val original = archive.readBytes()
+                    assertTrue("Fixture exceeds the 1 MiB mutation budget: ${entry.name}", original.size in 1..1_048_576)
+                    val prefixLength = minOf(32, original.size)
+                    val signatureMutation = original.copyOf().apply {
+                        for (index in 0 until minOf(8, size)) {
+                            this[index] = (this[index].toInt() xor (1 shl (index % 7))).toByte()
+                        }
+                    }
+                    val corpus = listOf(
+                        "half-truncated" to original.copyOf(maxOf(1, original.size / 2)),
+                        "zeroed-prefix" to original.copyOf().apply {
+                            java.util.Arrays.fill(this, 0, prefixLength, 0.toByte())
+                        },
+                        "mutated-container-header" to signatureMutation,
+                    )
+
+                    corpus.forEach { (mutation, payload) ->
+                        file.writeBytes(payload)
+                        assertTrue("Mutated payload exceeds the 1 MiB budget: ${entry.name}/$mutation", file.length() <= 1_048_576L)
+                        val startedAt = SystemClock.elapsedRealtime()
+                        try {
+                            val decoded = AndroidAudioDecoderValidator(validationTimeoutMs = 2_000L).validate(file)
+                            assertTrue("Unexpected non-audio decoder result for ${entry.name}/$mutation", decoded.mimeType.startsWith("audio/"))
+                        } catch (_: AudioMediaValidationException) {
+                            // Rejection is expected for malformed variants; valid decodes are also acceptable
+                            // because a bounded byte mutation does not guarantee semantic corruption.
+                        }
+                        val elapsedMs = SystemClock.elapsedRealtime() - startedAt
+                        assertTrue("Decoder exceeded the 5-second per-case budget for ${entry.name}/$mutation: ${elapsedMs}ms", elapsedMs <= 5_000L)
+                    }
+
+                    fixtureCount += 1
+                    archive.closeEntry()
+                    entry = archive.nextEntry
+                }
+            }
+            assertEquals(6, fixtureCount)
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
     fun failsClosedWhenDecodeDeadlineIsExceeded() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = createAacFixture(context)
