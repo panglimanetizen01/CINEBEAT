@@ -552,3 +552,8 @@ Implementation commit range: `bca391b504394419c38262e3ffd3ec3f363af261` through 
 - `MediaAssetRecovery` now retries sibling temporary-file removal for both `IMPORTING` and `CLEANUP_PENDING` rows. This closes the orphan-temporary-file path where a first cleanup attempt fails and transitions the registry row to `CLEANUP_PENDING`.
 - Extended API 36 Room recovery instrumentation to create a stale `.part` file next to an unreferenced `CLEANUP_PENDING` asset and assert both media files and the registry row are removed.
 - Exact-HEAD CI pending. Local Gradle remains NOT_RUN.
+
+
+## Post-media-commit project reference consistency — 2026-12-18
+
+The coordinator now distinguishes pre-commit failure from post-media-commit failure. Before the Room READY/link transaction commits, failure/cancellation restores the previous project audio reference. After the Room link commits, a failure in the subsequent portable project metadata save leaves the staged asset ID in the project document rather than reverting JSON to the old asset ID and creating a dangling Room link. The failure remains surfaced to the caller; optional display/decoder metadata may need repair. This is a consistency guard, not a claim that cross-repository persistence is a single SQLite transaction. Exact-HEAD CI pending.

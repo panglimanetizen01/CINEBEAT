@@ -165,3 +165,6 @@ A separate `COMMITTING` progress stage identifies the short READY/link persisten
 
 
 Cleanup retry refinement: import failure cleanup now attempts both the final `.media` file and sibling `.part` file before deleting the IMPORTING registry row. If either remains, the row is retained as CLEANUP_PENDING. Startup recovery retries sibling temporary-file deletion for both IMPORTING and CLEANUP_PENDING rows, so a transient failure in the initial cancellation cleanup does not orphan a .part file without a registry record. The API 36 recovery test now creates a stale .part file beside a CLEANUP_PENDING asset and asserts both files and the registry row are removed.
+
+
+Post-commit project-reference protection: the coordinator records when the Room media asset/link transaction has committed. Before that point, failures restore the previous project audio reference. After that point, a failure while persisting optional project audio metadata does not roll the JSON reference back to the old asset, because doing so would leave the committed Room link pointing at an asset no longer referenced by the project document. The staged asset ID is retained so project and Room link identity remain consistent; metadata persistence failure is surfaced to the caller for follow-up repair.
