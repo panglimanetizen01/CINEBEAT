@@ -131,3 +131,9 @@ GitHub Actions run [#258](https://github.com/panglimanetizen01/CINEBEAT/actions/
 - `AndroidAudioDecoderValidatorTest.rejectsTruncatedAudioContainer` failed because truncating the generated MP4/AAC fixture to half its length still left a decodable container on the API 36 emulator. The test now truncates to one byte, ensuring the fixture cannot retain a valid container/sample table. Patch commit: `129fa7fb87606f17c44e935a101e5d966ddf0e0d`.
 
 CircleCI reported all six contexts SUCCESS for the pre-patch SHA; its Android job does not run emulator instrumentation, so it does not override the GitHub Actions result. The two corrective commits are implemented but their exact-commit validation is pending. Do not mark LAB-04 instrumentation as passing until the next GitHub Actions JUnit artifact is inspected. Manual SAF/provider validation, hostile-media corpus, and low-storage/process-death recovery remain open.
+
+## Exact-HEAD media recovery validation — 2026-12-18
+
+GitHub Actions run [#50189420420](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50189420420) on `a0ae35d9613464feb57f976e0da0b5d35d8b92cd` completed SUCCESS: all five jobs passed. The downloaded Android JUnit artifact confirms 38/38 JVM unit tests and 33/33 API 36 connected instrumentation tests passed (zero failures, errors, or skips). All six observed CircleCI contexts also reported SUCCESS on that SHA. This verifies the run #258 fixes (`b9b8dab` and `129fa7f`) on that exact commit.
+
+Commit `d48aa5db0885fc2b08737f884ad3f0ee32e8adda` adds two further LAB-04 recovery regression tests: failed file deletion retains the cleanup-pending row for retry, and recovery is idempotent when the file is already absent. These tests are IMPLEMENTED_NOT_VERIFIED pending CI on the new commit. Local test execution remains NOT_RUN. Keep LAB-04 PARTIAL; hostile-media corpus, SAF provider/device validation, low-storage/process-death recovery, and Desktop media lifecycle remain open.
