@@ -13,11 +13,13 @@ import java.time.Instant
 import java.util.UUID
 
 /**
- * Coordinates the portable project reference with the device-local media import state machine.
+ * Coordinates a validated device-local media asset with the portable project document.
  *
- * The project reference is written first so RoomMediaAssetImporter can enforce its existing
- * project-scoped reference precondition. If import fails, the previous audio reference is
- * restored only when this operation still owns the current reference.
+ * The existing project document is never staged with an uncommitted audio reference.
+ * The imported asset first becomes READY but remains unreferenced; the final Room transaction
+ * then writes the project document and attaches the asset mapping atomically. If the process
+ * dies before that transaction, startup recovery removes the unreferenced READY asset and the
+ * original project audio remains intact.
  */
 class ProjectAudioImportCoordinator(
     private val projects: RoomProjectRepository,
@@ -44,81 +46,55 @@ class ProjectAudioImportCoordinator(
         val projectAssetId = referenceIdGenerator()
         require(projectAssetId.isNotBlank()) { "Generated project asset reference must not be blank" }
 
-        val staged = original.copy(
-            audio = ProjectAudioV1(assetId = projectAssetId),
-            audioWasPresent = true,
-            updatedAt = clock().toString(),
-        )
-        var mediaCommitted = false
+        var imported: ImportedMediaFile? = null
         try {
-            projects.save(ProjectFormatV1Json.encode(staged))
-            val imported = importer.import(projectId, projectAssetId, uri, maximumBytes, control)
-            mediaCommitted = true
-            // The Room media link is now committed. Complete the matching portable project
-            // metadata write as one non-cancellable finalization step to avoid split-brain state.
+            imported = importer.import(projectId, projectAssetId, uri, maximumBytes, control)
+            control.ensureActive()
+
+            val latest = projects.findById(projectId) ?: throw ProjectAudioProjectNotFoundException(projectId)
+            if (latest.audio != original.audio || latest.audioWasPresent != original.audioWasPresent) {
+                throw ProjectAudioReferenceChangedException(projectId, projectAssetId)
+            }
+
+            val updated = latest.copy(
+                audio = ProjectAudioV1(
+                    assetId = projectAssetId,
+                    displayName = imported.displayName,
+                    durationMs = imported.durationMs,
+                    sampleRateHz = imported.sampleRateHz?.toLong(),
+                    channels = imported.channelCount,
+                ),
+                audioWasPresent = true,
+                updatedAt = clock().toString(),
+            )
+
+            // This is the single commit boundary for both the portable project reference
+            // and its device-local media mapping. Cancellation is honored before this point.
             var finalizedProject: ProjectV1? = null
             val finalized = try {
                 withContext(NonCancellable) {
-                    val latest = projects.findById(projectId) ?: throw ProjectAudioProjectNotFoundException(projectId)
-                    if (latest.audio?.assetId != projectAssetId) {
-                        throw ProjectAudioReferenceChangedException(projectId, projectAssetId)
-                    }
-
                     projects.save(
-                        ProjectFormatV1Json.encode(
-                            latest.copy(
-                                audio = ProjectAudioV1(
-                                    assetId = projectAssetId,
-                                    displayName = imported.displayName,
-                                    durationMs = imported.durationMs,
-                                    sampleRateHz = imported.sampleRateHz?.toLong(),
-                                    channels = imported.channelCount,
-                                ),
-                                audioWasPresent = true,
-                                updatedAt = clock().toString(),
-                            ),
-                        ),
+                        ProjectFormatV1Json.encode(updated),
+                        mediaAssetAssignments = mapOf(projectAssetId to imported.mediaAssetId),
                     ).also { finalizedProject = it }
                 }
             } catch (cancelled: java.util.concurrent.CancellationException) {
-                // If the save completed, cancellation arrived after the commit boundary.
-                // Preserve the committed state instead of rolling back only the JSON side.
+                // If the transaction committed, preserve the committed document and link.
                 finalizedProject ?: throw cancelled
             }
             return finalized
         } catch (error: Exception) {
-            // Before media commit, restore the old project reference. After media commit,
-            // retain the staged ID because the Room link now points to the new asset; rolling
-            // back only the JSON would create a dangling database link.
-            if (!mediaCommitted) {
+            imported?.let { committedAsset ->
                 try {
                     withContext(NonCancellable) {
-                        restorePreviousAudioReference(projectId, projectAssetId, original)
+                        importer.discardUnreferenced(committedAsset.mediaAssetId)
                     }
-                } catch (rollbackError: Exception) {
-                    error.addSuppressed(rollbackError)
+                } catch (cleanupError: Exception) {
+                    error.addSuppressed(cleanupError)
                 }
             }
             throw error
         }
-    }
-
-    private suspend fun restorePreviousAudioReference(
-        projectId: String,
-        stagedReferenceId: String,
-        original: ProjectV1,
-    ) {
-        val latest = projects.findById(projectId) ?: return
-        if (latest.audio?.assetId != stagedReferenceId) return
-        projects.save(
-            ProjectFormatV1Json.encode(
-                latest.copy(
-                    audio = original.audio,
-                    audioWasPresent = original.audioWasPresent,
-                    updatedAt = clock().toString(),
-                ),
-            ),
-        )
     }
 }
 
@@ -126,4 +102,4 @@ class ProjectAudioProjectNotFoundException(projectId: String) :
     IllegalArgumentException("Project '$projectId' no longer exists.")
 
 class ProjectAudioReferenceChangedException(projectId: String, projectAssetId: String) :
-    IllegalStateException("Project '$projectId' audio reference '$projectAssetId' changed during import.")
+    IllegalStateException("Project '$projectId' audio reference changed during import.")

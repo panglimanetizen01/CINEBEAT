@@ -151,7 +151,7 @@ class ProjectAudioImportCoordinatorTest {
 
 
     @Test
-    fun postCommitMetadataFailureRetainsProjectReferenceAndCommittedRoomLink() = runBlocking {
+    fun finalProjectCommitFailurePreservesPreviousAudioAndDiscardsUnlinkedMedia() = runBlocking {
         projects.save(ProjectFormatV1Json.encode(project("post-commit-metadata-failure")))
         database.openHelper.writableDatabase.execSQL(
             """
@@ -212,17 +212,12 @@ class ProjectAudioImportCoordinatorTest {
         }
 
         val persisted = projects.findById("post-commit-metadata-failure")
-        assertEquals("committed-audio-reference", persisted?.audio?.assetId)
-        assertNull(persisted?.audio?.displayName)
-        val link = database.mediaAssetDao().findProjectAssetLink(
+        assertNull(persisted?.audio)
+        assertNull(database.mediaAssetDao().findProjectAssetLink(
             "post-commit-metadata-failure",
             "committed-audio-reference",
-        )
-        assertNotNull(link?.mediaAssetId)
-        val asset = database.mediaAssetDao().findAsset(link!!.mediaAssetId!!)!!
-        assertEquals(MediaAssetEntity.STATE_READY, asset.state)
-        assertTrue(mediaStore.resolve(asset.fileName).isFile)
-        mediaStore.delete(asset.fileName)
+        ))
+        assertTrue(database.mediaAssetDao().listAssets().isEmpty())
         Unit
     }
 

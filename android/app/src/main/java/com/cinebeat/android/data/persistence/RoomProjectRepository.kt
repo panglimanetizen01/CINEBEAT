@@ -10,7 +10,10 @@ import java.time.Instant
 class RoomProjectRepository(
     private val database: CinebeatDatabase,
 ) {
-    suspend fun save(documentJson: String): ProjectV1 {
+    suspend fun save(
+        documentJson: String,
+        mediaAssetAssignments: Map<String, String> = emptyMap(),
+    ): ProjectV1 {
         val project = ProjectFormatV1Json.decode(documentJson)
         val canonicalJson = ProjectFormatV1Json.encode(project)
         val createdAt = toEpochMillis(project.createdAt, "createdAt")
@@ -33,6 +36,9 @@ class RoomProjectRepository(
                 project.audio?.assetId?.let(::add)
                 project.tracks.flatMap { it.clips }.forEach { add(it.assetId) }
             }.distinct()
+            require(mediaAssetAssignments.keys.all { it in referencedIds }) {
+                "Media asset assignments must target references present in the saved project"
+            }
             if (referencedIds.isNotEmpty()) {
                 val previousById = previousLinks.associateBy { it.projectAssetId }
                 assetDao.insertProjectAssetLinks(
@@ -40,6 +46,16 @@ class RoomProjectRepository(
                         ProjectAssetLinkEntity(project.projectId, id, previousById[id]?.mediaAssetId)
                     },
                 )
+                mediaAssetAssignments.forEach { (projectAssetId, mediaAssetId) ->
+                    val attachedRows = assetDao.attachAssetToProjectReference(
+                        project.projectId,
+                        projectAssetId,
+                        mediaAssetId,
+                    )
+                    check(attachedRows == 1) {
+                        "Media asset '$mediaAssetId' is missing or not READY for project reference '$projectAssetId'"
+                    }
+                }
             }
             val oldMediaIds = previousLinks.mapNotNull { it.mediaAssetId }.distinct()
             if (oldMediaIds.isNotEmpty()) assetDao.markUnreferencedForCleanup(oldMediaIds)

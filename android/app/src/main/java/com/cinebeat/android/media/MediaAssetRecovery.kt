@@ -15,12 +15,10 @@ class MediaAssetRecovery(
         var removed = 0
         var retainedForRetry = 0
         for (asset in dao.listAssetsNeedingRecovery()) {
-            // Startup recovery runs asynchronously. Skip rows created after the
-            // process-start boundary so a new import cannot lose its active .part file.
-            if (
-                asset.state == com.cinebeat.android.data.persistence.MediaAssetEntity.STATE_IMPORTING &&
-                asset.createdAtEpochMs >= abandonedImportBeforeEpochMs
-            ) {
+            // Startup recovery runs asynchronously. Skip every asset created after the
+            // process-start boundary: a new import may be IMPORTING, or may have reached
+            // READY but not yet atomically attached to its project document.
+            if (asset.createdAtEpochMs >= abandonedImportBeforeEpochMs) {
                 retainedForRetry += 1
                 continue
             }

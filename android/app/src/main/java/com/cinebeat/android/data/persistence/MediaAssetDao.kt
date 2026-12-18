@@ -97,6 +97,16 @@ interface MediaAssetDao {
     )
     suspend fun deleteIfUnreferenced(mediaAssetId: String): Int
 
-    @Query("SELECT * FROM media_assets WHERE state != 'READY' ORDER BY createdAtEpochMs ASC")
+    @Query(
+        """
+        SELECT * FROM media_assets
+        WHERE state != 'READY'
+           OR NOT EXISTS (
+               SELECT 1 FROM project_asset_links
+               WHERE project_asset_links.mediaAssetId = media_assets.mediaAssetId
+           )
+        ORDER BY createdAtEpochMs ASC, mediaAssetId ASC
+        """,
+    )
     suspend fun listAssetsNeedingRecovery(): List<MediaAssetEntity>
 }

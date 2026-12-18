@@ -31,8 +31,8 @@ class RoomMediaAssetImporter(
         require(maximumBytes > 0L) { "maximumBytes must be positive" }
         control.ensureActive()
         val dao = database.mediaAssetDao()
-        if (dao.findProjectAssetLink(projectId, projectAssetId) == null) {
-            throw ProjectAssetReferenceNotFoundException(projectId, projectAssetId)
+        if (database.projectDao().findById(projectId) == null) {
+            throw ProjectNotFoundForMediaImportException(projectId)
         }
 
         val mediaAssetId = UUID.randomUUID().toString()
@@ -71,9 +71,10 @@ class RoomMediaAssetImporter(
             control.ensureActive()
 
             control.report(MediaImportProgress(MediaImportStage.COMMITTING, imported.copiedSizeBytes, imported.providerSizeBytes))
-            var previousAssetId: String? = null
-            // Once the durable READY/link transaction begins, finish its commit atomically.
-            // Cancellation is honored immediately before this boundary and during copy/decode.
+            // Once the durable READY transaction begins, finish its commit atomically.
+            // The project document and project-scoped media link are committed together later
+            // by RoomProjectRepository.save; until then this READY asset is intentionally orphaned
+            // and startup recovery can safely remove it after a process death.
             val readyAsset = MediaAssetEntity(
                 mediaAssetId = mediaAssetId,
                 fileName = imported.fileName,
@@ -91,11 +92,6 @@ class RoomMediaAssetImporter(
             val result = try {
                 withContext(NonCancellable) {
                     database.withTransaction {
-                        control.ensureActive()
-                        val currentLink = dao.findProjectAssetLink(projectId, projectAssetId)
-                            ?: throw ProjectAssetReferenceNotFoundException(projectId, projectAssetId)
-                        previousAssetId = currentLink.mediaAssetId
-
                         val readyRows = dao.markAssetReady(
                             mediaAssetId = mediaAssetId,
                             displayName = imported.displayName,
@@ -107,20 +103,13 @@ class RoomMediaAssetImporter(
                             channelCount = decoded.channelCount,
                         )
                         check(readyRows == 1) { "Import registry row was not in IMPORTING state" }
-
-                        val linkedRows = dao.attachAssetToProjectReference(projectId, projectAssetId, mediaAssetId)
-                        check(linkedRows == 1) { "Project asset reference changed during import" }
-
-                        previousAssetId?.takeIf { it != mediaAssetId }?.let {
-                            dao.markUnreferencedForCleanup(listOf(it))
-                        }
                     }
                     committed = true
                     readyAsset.also { committedResult = it }
                 }
             } catch (cancelled: java.util.concurrent.CancellationException) {
                 // withContext may report cancellation while returning to the caller even
-                // though the non-cancellable transaction committed successfully.
+                // though the non-cancellable READY transaction committed successfully.
                 committedResult ?: throw cancelled
             }
 
@@ -150,7 +139,24 @@ class RoomMediaAssetImporter(
             throw error
         }
     }
+
+    /**
+     * Marks a validated but not yet project-linked asset for cleanup when the
+     * coordinator cannot atomically commit its project document and media link.
+     * Referenced assets are protected by the DAO's NOT EXISTS predicate.
+     */
+    suspend fun discardUnreferenced(mediaAssetId: String) {
+        val marked = database.withTransaction {
+            daoMarkUnreferencedForCleanup(mediaAssetId)
+        }
+        if (marked > 0) {
+            MediaAssetRecovery(database, mediaStore).recover()
+        }
+    }
+
+    private suspend fun daoMarkUnreferencedForCleanup(mediaAssetId: String): Int =
+        database.mediaAssetDao().markUnreferencedForCleanup(listOf(mediaAssetId))
 }
 
-class ProjectAssetReferenceNotFoundException(projectId: String, projectAssetId: String) :
-    IllegalArgumentException("Project '$projectId' does not reference asset '$projectAssetId'")
+class ProjectNotFoundForMediaImportException(projectId: String) :
+    IllegalArgumentException("Project '$projectId' does not exist.")

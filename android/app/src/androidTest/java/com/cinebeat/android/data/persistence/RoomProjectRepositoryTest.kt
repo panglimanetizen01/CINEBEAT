@@ -303,9 +303,15 @@ class RoomProjectRepositoryTest {
 
         assertEquals(MediaAssetEntity.STATE_READY, imported.state)
         assertEquals(4L, imported.sizeBytes)
+        assertNull(database.mediaAssetDao().findProjectAssetLink("import-project", "asset")?.mediaAssetId)
+        assertEquals(MediaAssetEntity.STATE_READY, database.mediaAssetDao().findAsset(imported.mediaAssetId)?.state)
+
+        repository.save(
+            projectJsonWithAssetReferences("import-project", "Import project", null, "asset"),
+            mediaAssetAssignments = mapOf("asset" to imported.mediaAssetId),
+        )
         val link = database.mediaAssetDao().findProjectAssetLink("import-project", "asset")
         assertEquals(imported.mediaAssetId, link?.mediaAssetId)
-        assertEquals(MediaAssetEntity.STATE_READY, database.mediaAssetDao().findAsset(imported.mediaAssetId)?.state)
         store.delete(imported.fileName)
         Unit
     }
@@ -371,7 +377,7 @@ class RoomProjectRepositoryTest {
     }
 
     @Test
-    fun importWithoutProjectAssetReferenceDoesNotCreateRegistryRow() = runBlocking {
+    fun importForMissingProjectDoesNotCreateRegistryRow() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
         val importer = com.cinebeat.android.media.RoomMediaAssetImporter(
@@ -380,7 +386,7 @@ class RoomProjectRepositoryTest {
             store,
         )
 
-        assertThrows(com.cinebeat.android.media.ProjectAssetReferenceNotFoundException::class.java) {
+        assertThrows(com.cinebeat.android.media.ProjectNotFoundForMediaImportException::class.java) {
             runBlocking {
                 importer.import(
                     projectId = "missing-project",
@@ -636,6 +642,69 @@ class RoomProjectRepositoryTest {
         assertTrue(temporaryFile.isFile)
         assertNotNull(database.mediaAssetDao().findAsset(assetId))
         assertTrue(temporaryFile.delete())
+    }
+
+    @Test
+    fun recoveryRemovesReadyUnreferencedAssetAfterProcessRestartWithoutChangingProjectAudio() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val databaseName = "cinebeat-ready-orphan-recovery-test.db"
+        context.deleteDatabase(databaseName)
+        val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
+        val assetId = java.util.UUID.randomUUID().toString()
+        val stored = store.copy(ByteArrayInputStream(byteArrayOf(4, 3, 2, 1)), maximumBytes = 16, mediaAssetId = assetId)
+
+        val firstDatabase = Room.databaseBuilder(context, CinebeatDatabase::class.java, databaseName).build()
+        try {
+            val firstRepository = RoomProjectRepository(firstDatabase)
+            firstRepository.save(
+                projectJsonWithAssetReferences(
+                    "process-kill-project",
+                    "Process kill project",
+                    "previous-audio",
+                    "previous-clip",
+                ),
+            )
+            firstDatabase.mediaAssetDao().insertAsset(readyAsset(assetId, stored.fileName))
+        } finally {
+            firstDatabase.close()
+        }
+
+        val reopenedDatabase = Room.databaseBuilder(context, CinebeatDatabase::class.java, databaseName).build()
+        try {
+            val report = com.cinebeat.android.media.MediaAssetRecovery(reopenedDatabase, store)
+                .recover(abandonedImportBeforeEpochMs = Long.MAX_VALUE)
+
+            assertEquals(1, report.removedAssets)
+            assertEquals(0, report.retainedForRetry)
+            assertFalse(store.resolve(stored.fileName).exists())
+            assertNull(reopenedDatabase.mediaAssetDao().findAsset(assetId))
+            assertEquals(
+                "previous-audio",
+                RoomProjectRepository(reopenedDatabase).findById("process-kill-project")?.audio?.assetId,
+            )
+        } finally {
+            reopenedDatabase.close()
+            context.deleteDatabase(databaseName)
+        }
+    }
+
+    @Test
+    fun recoverySkipsReadyUnreferencedAssetCreatedAfterStartupBoundary() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = com.cinebeat.android.media.AppPrivateMediaStore(context)
+        val assetId = java.util.UUID.randomUUID().toString()
+        val stored = store.copy(ByteArrayInputStream(byteArrayOf(1, 2, 3)), maximumBytes = 16, mediaAssetId = assetId)
+        database.mediaAssetDao().insertAsset(readyAsset(assetId, stored.fileName).copy(createdAtEpochMs = 20L))
+
+        val report = com.cinebeat.android.media.MediaAssetRecovery(database, store)
+            .recover(abandonedImportBeforeEpochMs = 20L)
+
+        assertEquals(0, report.removedAssets)
+        assertEquals(1, report.retainedForRetry)
+        assertTrue(store.resolve(stored.fileName).isFile)
+        assertNotNull(database.mediaAssetDao().findAsset(assetId))
+        store.delete(stored.fileName)
+        database.mediaAssetDao().deleteIfUnreferenced(assetId)
     }
 
     private fun importingAsset(id: String, fileName: String, createdAtEpochMs: Long) =
