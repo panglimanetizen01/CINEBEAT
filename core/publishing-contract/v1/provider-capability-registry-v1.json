@@ -1,0 +1,84 @@
+{
+  "registryVersion": 1,
+  "generatedAt": "2026-12-17T11:00:00Z",
+  "entries": [
+    {
+      "platform": "youtube",
+      "deliveryType": "social_video",
+      "implementationStatus": "not_implemented",
+      "freeCostStatus": "unknown",
+      "requiresUserSecret": false,
+      "prerequisites": [
+        "internet_connection",
+        "authorized_platform_account",
+        "user_confirmation"
+      ],
+      "evidence": []
+    },
+    {
+      "platform": "tiktok",
+      "deliveryType": "social_video",
+      "implementationStatus": "not_implemented",
+      "freeCostStatus": "unknown",
+      "requiresUserSecret": false,
+      "prerequisites": [
+        "internet_connection",
+        "authorized_platform_account",
+        "user_confirmation"
+      ],
+      "evidence": []
+    },
+    {
+      "platform": "instagram",
+      "deliveryType": "social_video",
+      "implementationStatus": "not_implemented",
+      "freeCostStatus": "unknown",
+      "requiresUserSecret": false,
+      "prerequisites": [
+        "internet_connection",
+        "authorized_platform_account",
+        "user_confirmation"
+      ],
+      "evidence": []
+    },
+    {
+      "platform": "facebook",
+      "deliveryType": "social_video",
+      "implementationStatus": "not_implemented",
+      "freeCostStatus": "unknown",
+      "requiresUserSecret": false,
+      "prerequisites": [
+        "internet_connection",
+        "authorized_platform_account",
+        "user_confirmation"
+      ],
+      "evidence": []
+    },
+    {
+      "platform": "spotify",
+      "deliveryType": "spotify_audio_release",
+      "implementationStatus": "not_implemented",
+      "freeCostStatus": "unknown",
+      "requiresUserSecret": false,
+      "prerequisites": [
+        "internet_connection",
+        "authorized_platform_account",
+        "user_confirmation"
+      ],
+      "evidence": []
+    },
+    {
+      "platform": "spotify",
+      "deliveryType": "spotify_music_video",
+      "implementationStatus": "not_implemented",
+      "freeCostStatus": "unknown",
+      "requiresUserSecret": false,
+      "prerequisites": [
+        "internet_connection",
+        "authorized_platform_account",
+        "user_confirmation"
+      ],
+      "evidence": []
+    }
+  ]
+}

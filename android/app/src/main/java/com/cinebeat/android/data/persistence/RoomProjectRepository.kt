@@ -1,0 +1,94 @@
+package com.cinebeat.android.data.persistence
+
+import androidx.room.withTransaction
+import com.cinebeat.android.project.ProjectFormatException
+import com.cinebeat.android.project.ProjectFormatV1Json
+import com.cinebeat.android.project.ProjectV1
+import java.time.Instant
+
+/** Persists canonical Project Format v1 and reconciles project-scoped asset references atomically. */
+class RoomProjectRepository(
+    private val database: CinebeatDatabase,
+) {
+    suspend fun save(documentJson: String): ProjectV1 {
+        val project = ProjectFormatV1Json.decode(documentJson)
+        val canonicalJson = ProjectFormatV1Json.encode(project)
+        val createdAt = toEpochMillis(project.createdAt, "createdAt")
+        val updatedAt = toEpochMillis(project.updatedAt ?: project.createdAt, "updatedAt")
+        val entity = ProjectEntity(
+            projectId = project.projectId,
+            name = project.name,
+            schemaVersion = project.schemaVersion,
+            createdAtEpochMs = createdAt,
+            updatedAtEpochMs = updatedAt,
+            documentJson = canonicalJson,
+        )
+
+        database.withTransaction {
+            val assetDao = database.mediaAssetDao()
+            val previousLinks = assetDao.listProjectAssetLinks(project.projectId)
+            database.projectDao().upsert(entity)
+            assetDao.deleteProjectAssetLinks(project.projectId)
+            val referencedIds = buildList {
+                project.audio?.assetId?.let(::add)
+                project.tracks.flatMap { it.clips }.forEach { add(it.assetId) }
+            }.distinct()
+            if (referencedIds.isNotEmpty()) {
+                val previousById = previousLinks.associateBy { it.projectAssetId }
+                assetDao.insertProjectAssetLinks(
+                    referencedIds.map { id ->
+                        ProjectAssetLinkEntity(project.projectId, id, previousById[id]?.mediaAssetId)
+                    },
+                )
+            }
+            val oldMediaIds = previousLinks.mapNotNull { it.mediaAssetId }.distinct()
+            if (oldMediaIds.isNotEmpty()) assetDao.markUnreferencedForCleanup(oldMediaIds)
+        }
+        return ProjectFormatV1Json.decode(canonicalJson)
+    }
+
+    suspend fun findById(projectId: String): ProjectV1? =
+        database.projectDao().findById(projectId)?.decodeDocument()
+
+    suspend fun listAll(): List<ProjectV1> =
+        database.projectDao().listAll().map { it.decodeDocument() }
+
+    suspend fun deleteById(projectId: String): Boolean = database.withTransaction {
+        val assetDao = database.mediaAssetDao()
+        val linkedIds = assetDao.listProjectAssetLinks(projectId).mapNotNull { it.mediaAssetId }.distinct()
+        val deleted = database.projectDao().deleteById(projectId) > 0
+        if (deleted && linkedIds.isNotEmpty()) assetDao.markUnreferencedForCleanup(linkedIds)
+        deleted
+    }
+
+    private fun toEpochMillis(value: String, field: String): Long =
+        try {
+            Instant.parse(value).toEpochMilli()
+        } catch (error: ArithmeticException) {
+            throw ProjectFormatException("$field is outside the supported database timestamp range", error)
+        }
+
+    private fun ProjectEntity.decodeDocument(): ProjectV1 =
+        try {
+            ProjectFormatV1Json.decode(documentJson).also { project ->
+                check(project.projectId == projectId) { "Stored project identity does not match its database key" }
+                check(project.schemaVersion == schemaVersion) { "Stored project schema version does not match its database metadata" }
+                check(project.name == name) { "Stored project name does not match its database metadata" }
+                check(toEpochMillis(project.createdAt, "createdAt") == createdAtEpochMs) {
+                    "Stored project creation time does not match its database metadata"
+                }
+                check(toEpochMillis(project.updatedAt ?: project.createdAt, "updatedAt") == updatedAtEpochMs) {
+                    "Stored project update time does not match its database metadata"
+                }
+            }
+        } catch (error: ProjectFormatException) {
+            throw CorruptProjectRecordException(projectId, error)
+        } catch (error: IllegalStateException) {
+            throw CorruptProjectRecordException(projectId, error)
+        }
+}
+
+class CorruptProjectRecordException(projectId: String, cause: Throwable) : IllegalStateException(
+    "Stored CINEBEAT project '$projectId' is invalid; record was preserved for recovery",
+    cause,
+)

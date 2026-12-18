@@ -1,0 +1,64 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "5484521e9b8724993a489653aa47db5b",
+    "entities": [
+      {
+        "tableName": "projects",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`projectId` TEXT NOT NULL, `name` TEXT NOT NULL, `schemaVersion` INTEGER NOT NULL, `createdAtEpochMs` INTEGER NOT NULL, `updatedAtEpochMs` INTEGER NOT NULL, `documentJson` TEXT NOT NULL, PRIMARY KEY(`projectId`))",
+        "fields": [
+          {"fieldPath":"projectId","columnName":"projectId","affinity":"TEXT","notNull":true},
+          {"fieldPath":"name","columnName":"name","affinity":"TEXT","notNull":true},
+          {"fieldPath":"schemaVersion","columnName":"schemaVersion","affinity":"INTEGER","notNull":true},
+          {"fieldPath":"createdAtEpochMs","columnName":"createdAtEpochMs","affinity":"INTEGER","notNull":true},
+          {"fieldPath":"updatedAtEpochMs","columnName":"updatedAtEpochMs","affinity":"INTEGER","notNull":true},
+          {"fieldPath":"documentJson","columnName":"documentJson","affinity":"TEXT","notNull":true}
+        ],
+        "primaryKey":{"autoGenerate":false,"columnNames":["projectId"]},
+        "indices":[{"name":"index_projects_updatedAtEpochMs","unique":false,"columnNames":["updatedAtEpochMs"],"orders":[],"createSql":"CREATE INDEX IF NOT EXISTS `index_projects_updatedAtEpochMs` ON `${TABLE_NAME}` (`updatedAtEpochMs`)"}]
+      },
+      {
+        "tableName": "media_assets",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`mediaAssetId` TEXT NOT NULL, `fileName` TEXT NOT NULL, `displayName` TEXT, `declaredMimeType` TEXT, `detectedMimeType` TEXT, `sizeBytes` INTEGER NOT NULL, `durationMs` INTEGER, `sampleRateHz` INTEGER, `channelCount` INTEGER, `state` TEXT NOT NULL, `createdAtEpochMs` INTEGER NOT NULL, PRIMARY KEY(`mediaAssetId`))",
+        "fields": [
+          {"fieldPath":"mediaAssetId","columnName":"mediaAssetId","affinity":"TEXT","notNull":true},
+          {"fieldPath":"fileName","columnName":"fileName","affinity":"TEXT","notNull":true},
+          {"fieldPath":"displayName","columnName":"displayName","affinity":"TEXT"},
+          {"fieldPath":"declaredMimeType","columnName":"declaredMimeType","affinity":"TEXT"},
+          {"fieldPath":"detectedMimeType","columnName":"detectedMimeType","affinity":"TEXT"},
+          {"fieldPath":"sizeBytes","columnName":"sizeBytes","affinity":"INTEGER","notNull":true},
+          {"fieldPath":"durationMs","columnName":"durationMs","affinity":"INTEGER"},
+          {"fieldPath":"sampleRateHz","columnName":"sampleRateHz","affinity":"INTEGER"},
+          {"fieldPath":"channelCount","columnName":"channelCount","affinity":"INTEGER"},
+          {"fieldPath":"state","columnName":"state","affinity":"TEXT","notNull":true},
+          {"fieldPath":"createdAtEpochMs","columnName":"createdAtEpochMs","affinity":"INTEGER","notNull":true}
+        ],
+        "primaryKey":{"autoGenerate":false,"columnNames":["mediaAssetId"]},
+        "indices":[
+          {"name":"index_media_assets_fileName","unique":true,"columnNames":["fileName"],"orders":[],"createSql":"CREATE UNIQUE INDEX IF NOT EXISTS `index_media_assets_fileName` ON `${TABLE_NAME}` (`fileName`)"},
+          {"name":"index_media_assets_state","unique":false,"columnNames":["state"],"orders":[],"createSql":"CREATE INDEX IF NOT EXISTS `index_media_assets_state` ON `${TABLE_NAME}` (`state`)"}
+        ]
+      },
+      {
+        "tableName": "project_asset_links",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`projectId` TEXT NOT NULL, `projectAssetId` TEXT NOT NULL, `mediaAssetId` TEXT, PRIMARY KEY(`projectId`, `projectAssetId`), FOREIGN KEY(`projectId`) REFERENCES `projects`(`projectId`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`mediaAssetId`) REFERENCES `media_assets`(`mediaAssetId`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {"fieldPath":"projectId","columnName":"projectId","affinity":"TEXT","notNull":true},
+          {"fieldPath":"projectAssetId","columnName":"projectAssetId","affinity":"TEXT","notNull":true},
+          {"fieldPath":"mediaAssetId","columnName":"mediaAssetId","affinity":"TEXT"}
+        ],
+        "primaryKey":{"autoGenerate":false,"columnNames":["projectId","projectAssetId"]},
+        "indices":[{"name":"index_project_asset_links_mediaAssetId","unique":false,"columnNames":["mediaAssetId"],"orders":[],"createSql":"CREATE INDEX IF NOT EXISTS `index_project_asset_links_mediaAssetId` ON `${TABLE_NAME}` (`mediaAssetId`)"}],
+        "foreignKeys":[
+          {"table":"projects","onDelete":"CASCADE","onUpdate":"NO ACTION","columns":["projectId"],"referencedColumns":["projectId"]},
+          {"table":"media_assets","onDelete":"SET NULL","onUpdate":"NO ACTION","columns":["mediaAssetId"],"referencedColumns":["mediaAssetId"]}
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5484521e9b8724993a489653aa47db5b')"
+    ]
+  }
+}

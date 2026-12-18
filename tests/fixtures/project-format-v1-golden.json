@@ -1,0 +1,315 @@
+{
+  "version": 1,
+  "valid": [
+    {
+      "id": "empty-project",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "example-project",
+        "name": "Untitled project",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "timeline": {
+          "durationMs": 0,
+          "tracks": []
+        }
+      }
+    },
+    {
+      "id": "full-project",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "project-02",
+        "name": "Night Drive",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "updatedAt": "2026-12-17T01:00:00+00:00",
+        "audio": {
+          "assetId": "audio-01",
+          "displayName": "night-drive.wav",
+          "durationMs": 180000,
+          "sampleRateHz": 48000,
+          "channels": 2
+        },
+        "timeline": {
+          "durationMs": 180000,
+          "tracks": [
+            {
+              "trackId": "video-main",
+              "kind": "video",
+              "clips": [
+                {
+                  "clipId": "clip-01",
+                  "assetId": "asset-01",
+                  "startMs": 0,
+                  "durationMs": 60000,
+                  "sourceInMs": 1000,
+                  "sourceOutMs": 61000
+                }
+              ]
+            },
+            {
+              "trackId": "lyrics-main",
+              "kind": "lyrics",
+              "clips": []
+            }
+          ]
+        },
+        "analysis": {
+          "algorithmVersion": "beat-detector-v1",
+          "bpm": 120,
+          "confidence": 0.98,
+          "beatTimesMs": [
+            0,
+            500,
+            1000,
+            1500
+          ]
+        }
+      }
+    },
+    {
+      "id": "nullable-audio",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "project-null-audio",
+        "name": "No audio",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "audio": null,
+        "timeline": {
+          "durationMs": 0,
+          "tracks": []
+        }
+      }
+    },
+    {
+      "id": "sample-rate-above-32-bit",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "project-wide-sample-rate",
+        "name": "Wide integer sample rate",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "audio": {
+          "sampleRateHz": 2147483648
+        },
+        "timeline": {
+          "durationMs": 0,
+          "tracks": []
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "id": "unsupported-version",
+      "project": {
+        "schemaVersion": 2,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "timeline": {
+          "durationMs": 0,
+          "tracks": []
+        }
+      }
+    },
+    {
+      "id": "missing-timeline",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z"
+      }
+    },
+    {
+      "id": "unknown-root-property",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "timeline": {
+          "durationMs": 0,
+          "tracks": []
+        },
+        "unexpected": true
+      }
+    },
+    {
+      "id": "negative-duration",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "timeline": {
+          "durationMs": -1,
+          "tracks": []
+        }
+      }
+    },
+    {
+      "id": "invalid-track-kind",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "timeline": {
+          "durationMs": 0,
+          "tracks": [
+            {
+              "trackId": "t",
+              "kind": "subtitle",
+              "clips": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "missing-clip-asset",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "timeline": {
+          "durationMs": 1000,
+          "tracks": [
+            {
+              "trackId": "t",
+              "kind": "video",
+              "clips": [
+                {
+                  "clipId": "c",
+                  "startMs": 0,
+                  "durationMs": 1000
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "invalid-audio-channels",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "audio": {
+          "channels": 33
+        },
+        "timeline": {
+          "durationMs": 0,
+          "tracks": []
+        }
+      }
+    },
+    {
+      "id": "invalid-analysis-confidence",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "analysis": {
+          "confidence": 1.1
+        },
+        "timeline": {
+          "durationMs": 0,
+          "tracks": []
+        }
+      }
+    },
+    {
+      "id": "invalid-calendar-date",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-02-30T00:00:00Z",
+        "timeline": {
+          "durationMs": 0,
+          "tracks": []
+        }
+      }
+    },
+    {
+      "id": "unsafe-integer",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "timeline": {
+          "durationMs": 9007199254740992,
+          "tracks": []
+        }
+      }
+    },
+    {
+      "id": "negative-source-range",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "timeline": {
+          "durationMs": 1000,
+          "tracks": [
+            {
+              "trackId": "t",
+              "kind": "video",
+              "clips": [
+                {
+                  "clipId": "c",
+                  "assetId": "a",
+                  "startMs": 0,
+                  "durationMs": 1000,
+                  "sourceInMs": -1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "noncanonical-track-kind",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "timeline": {
+          "durationMs": 0,
+          "tracks": [
+            {
+              "trackId": "t",
+              "kind": "VIDEO",
+              "clips": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "invalid-audio-sample-rate",
+      "project": {
+        "schemaVersion": 1,
+        "projectId": "p",
+        "name": "x",
+        "createdAt": "2026-12-17T00:00:00Z",
+        "audio": {
+          "sampleRateHz": 0
+        },
+        "timeline": {
+          "durationMs": 0,
+          "tracks": []
+        }
+      }
+    }
+  ]
+}

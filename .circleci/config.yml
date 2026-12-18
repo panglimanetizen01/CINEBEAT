@@ -1,0 +1,221 @@
+version: 2.1
+
+jobs:
+  test-lab-catalog:
+    docker:
+      - image: cimg/python:3.12
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Validate all twelve test labs and executable entrypoints
+          command: python3 tests/labs/validate_manifest.py
+      - run:
+          name: Enforce immutable GitHub Actions references
+          command: python3 scripts/ci/validate_action_pins.py
+      - run:
+          name: Validate dependency advisory exception lifecycle records
+          command: python3 scripts/ci/validate_advisory_exceptions.py
+
+  publishing-contract:
+    docker:
+      - image: cimg/python:3.12
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Run publishing contract semantic tests
+          command: python -m unittest discover -s tests -p '*_test.py' -v
+
+  desktop:
+    docker:
+      - image: cimg/node:22.12.0
+    working_directory: ~/project
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - npm-v2-{{ checksum "desktop/package-lock.json" }}
+      - run:
+          name: Install desktop dependencies
+          command: npm ci --prefix desktop --no-audit --no-fund
+      - run:
+          name: Generate Desktop dependency SBOM
+          command: |
+            mkdir -p build/sbom
+            npm --prefix desktop sbom --sbom-format=cyclonedx > build/sbom/desktop.cdx.json
+      - store_artifacts:
+          path: build/sbom/desktop.cdx.json
+          destination: sbom/desktop.cdx.json
+      - run:
+          name: Audit Desktop dependencies
+          command: npm --prefix desktop audit --audit-level=high
+      - save_cache:
+          key: npm-v2-{{ checksum "desktop/package-lock.json" }}
+          paths:
+            - ~/.npm
+      - run:
+          name: Run publishing preflight and Project Format tests
+          command: npm --prefix desktop test
+      - run:
+          name: Prepare Desktop-generated interchange project
+          command: node tests/project_interchange.mjs prepare
+      - run:
+          name: TypeScript check and Vite production build
+          command: npm --prefix desktop run build
+      - persist_to_workspace:
+          root: .
+          paths:
+            - build/interchange/desktop-generated-v1.json
+
+  android:
+    machine:
+      image: android:default
+    resource_class: medium
+    working_directory: ~/project
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - run:
+          name: Verify Java and Android SDK tools
+          command: |
+            java -version
+            sdkmanager --version
+      - run:
+          name: Diagnose Android SDK package availability
+          command: |
+            echo "Android SDK manager version:"
+            sdkmanager --version
+            echo "Installed and available Android 37 platform packages:"
+            sdkmanager --list | grep -E 'platforms;android-37([.;]|$)|platform-tools' || true
+      - run:
+          name: Install pinned Android SDK Command-line Tools
+          command: |
+            set -euo pipefail
+            SDKMANAGER_ON_PATH="$(command -v sdkmanager)"
+            SDKMANAGER_REAL="$(readlink -f "$SDKMANAGER_ON_PATH")"
+            SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$(cd "$(dirname "$SDKMANAGER_REAL")/../../.." && pwd)}}"
+            TOOLS_BUILD=15859902
+            TOOLS_SHA256=4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583
+            TOOLS_ARCHIVE="$HOME/commandlinetools-linux-${TOOLS_BUILD}.zip"
+            TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-${TOOLS_BUILD}_latest.zip"
+            TMP_DIR="$(mktemp -d)"
+            trap 'rm -rf "$TMP_DIR" "$TOOLS_ARCHIVE"' EXIT
+
+            curl --fail --location --silent --show-error "$TOOLS_URL" --output "$TOOLS_ARCHIVE"
+            echo "$TOOLS_SHA256  $TOOLS_ARCHIVE" | sha256sum --check
+            unzip -q "$TOOLS_ARCHIVE" -d "$TMP_DIR"
+            test -f "$TMP_DIR/cmdline-tools/bin/sdkmanager"
+            mkdir -p "$SDK_ROOT/cmdline-tools/22.0"
+            cp -a "$TMP_DIR/cmdline-tools/." "$SDK_ROOT/cmdline-tools/22.0/"
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/22.0/bin/sdkmanager"
+            test -x "$SDKMANAGER"
+            echo "Pinned Android SDK Command-line Tools version:"
+            "$SDKMANAGER" --version
+            printf 'export ANDROID_HOME="%s"\n' "$SDK_ROOT" >> "$BASH_ENV"
+            printf 'export ANDROID_SDK_ROOT="%s"\n' "$SDK_ROOT" >> "$BASH_ENV"
+
+      - run:
+          name: Install Android compile SDK
+          command: |
+            set -euo pipefail
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/22.0/bin/sdkmanager"
+            set +o pipefail
+            yes | "$SDKMANAGER" --licenses
+            set -o pipefail
+            "$SDKMANAGER" --verbose --install "platforms;android-37.2" "platform-tools"
+      - restore_cache:
+          keys:
+            - gradle-v2-{{ checksum "android/build.gradle.kts" }}-{{ checksum "android/app/build.gradle.kts" }}-{{ checksum "android/gradle/wrapper/gradle-wrapper.properties" }}-{{ checksum "android/gradle/wrapper/gradle-wrapper.jar" }}
+            - gradle-v1-{{ checksum "android/build.gradle.kts" }}-{{ checksum "android/app/build.gradle.kts" }}
+            - gradle-v1-
+      - run:
+          name: Assemble Android debug APK and test bidirectional project interchange
+          command: ./android/gradlew -p android --no-daemon :app:assembleDebug :app:testDebugUnitTest
+      - run:
+          name: Verify Android-generated interchange artifact
+          command: |
+            test -s android/app/build/interchange/android-generated-v1.json
+            sha256sum android/app/build/interchange/android-generated-v1.json
+      - persist_to_workspace:
+          root: .
+          paths:
+            - android/app/build/interchange/android-generated-v1.json
+      - store_test_results:
+          path: android/app/build/test-results/testDebugUnitTest
+      - store_artifacts:
+          path: android/app/build/reports/tests/testDebugUnitTest
+          destination: android-unit-test-reports
+      - save_cache:
+          key: gradle-v2-{{ checksum "android/build.gradle.kts" }}-{{ checksum "android/app/build.gradle.kts" }}-{{ checksum "android/gradle/wrapper/gradle-wrapper.properties" }}-{{ checksum "android/gradle/wrapper/gradle-wrapper.jar" }}
+          paths:
+            - ~/.gradle/caches
+            - ~/.gradle/daemon
+            - ~/.gradle/native
+            - ~/.gradle/wrapper/dists
+
+  project-interchange-verify:
+    docker:
+      - image: cimg/node:22.12.0
+    working_directory: ~/project
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - run:
+          name: Verify Android-generated project on Desktop
+          command: node tests/project_interchange.mjs verify-android
+
+  native-audio:
+    docker:
+      - image: cimg/base:current
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Install native build tools
+          command: |
+            sudo apt-get update
+            sudo apt-get install --yes cmake g++
+      - run:
+          name: Configure native DSP
+          command: cmake -S audio-engine/native -B build/audio -DCMAKE_BUILD_TYPE=Release
+      - run:
+          name: Build native DSP
+          command: cmake --build build/audio --parallel
+      - run:
+          name: Run native DSP tests
+          command: ctest --test-dir build/audio --output-on-failure
+
+workflows:
+  cinebeat-ci:
+    jobs:
+      - test-lab-catalog:
+          filters:
+            branches:
+              only: /^work\/cinebeat-foundation$/
+      - publishing-contract:
+          filters:
+            branches:
+              only: /^work\/cinebeat-foundation$/
+      - desktop:
+          filters:
+            branches:
+              only: /^work\/cinebeat-foundation$/
+      - android:
+          requires:
+            - desktop
+          filters:
+            branches:
+              only: /^work\/cinebeat-foundation$/
+      - project-interchange-verify:
+          requires:
+            - android
+          filters:
+            branches:
+              only: /^work\/cinebeat-foundation$/
+      - native-audio:
+          filters:
+            branches:
+              only: /^work\/cinebeat-foundation$/

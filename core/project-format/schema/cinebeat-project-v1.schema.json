@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cinebeat.dev/schemas/project-v1.schema.json",
+  "title": "CINEBEAT Project",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "name", "createdAt", "timeline"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "projectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "audio": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "assetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 255 },
+        "durationMs": { "type": "integer", "minimum": 0 },
+        "sampleRateHz": { "type": "integer", "minimum": 1 },
+        "channels": { "type": "integer", "minimum": 1, "maximum": 32 }
+      }
+    },
+    "timeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["durationMs", "tracks"],
+      "properties": {
+        "durationMs": { "type": "integer", "minimum": 0 },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["trackId", "kind", "clips"],
+            "properties": {
+              "trackId": { "type": "string", "minLength": 1, "maxLength": 128 },
+              "kind": { "enum": ["video", "audio", "lyrics", "overlay"] },
+              "clips": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["clipId", "assetId", "startMs", "durationMs"],
+                  "properties": {
+                    "clipId": { "type": "string", "minLength": 1, "maxLength": 128 },
+                    "assetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+                    "startMs": { "type": "integer", "minimum": 0 },
+                    "durationMs": { "type": "integer", "minimum": 0 },
+                    "sourceInMs": { "type": "integer", "minimum": 0 },
+                    "sourceOutMs": { "type": "integer", "minimum": 0 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "algorithmVersion": { "type": "string", "maxLength": 64 },
+        "bpm": { "type": "number", "exclusiveMinimum": 0, "maximum": 400 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "beatTimesMs": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+      }
+    }
+  }
+}

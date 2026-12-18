@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cinebeat.dev/schemas/provider-capability-registry-v1.schema.json",
+  "title": "CINEBEAT Provider Capability Registry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "registryVersion",
+    "generatedAt",
+    "entries"
+  ],
+  "properties": {
+    "registryVersion": {
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "platform",
+          "deliveryType",
+          "implementationStatus",
+          "freeCostStatus",
+          "requiresUserSecret",
+          "prerequisites",
+          "evidence"
+        ],
+        "properties": {
+          "platform": {
+            "enum": [
+              "youtube",
+              "tiktok",
+              "instagram",
+              "facebook",
+              "spotify"
+            ]
+          },
+          "deliveryType": {
+            "enum": [
+              "social_video",
+              "spotify_audio_release",
+              "spotify_music_video"
+            ]
+          },
+          "implementationStatus": {
+            "enum": [
+              "not_implemented",
+              "experimental",
+              "implemented_unverified",
+              "verified"
+            ]
+          },
+          "freeCostStatus": {
+            "enum": [
+              "no_mandatory_user_cost",
+              "paid_required",
+              "unknown"
+            ]
+          },
+          "deliveryMode": {
+            "enum": [
+              "direct_free",
+              "official_handoff",
+              "local_export"
+            ]
+          },
+          "requiresUserSecret": {
+            "const": false
+          },
+          "prerequisites": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "internet_connection",
+                "authorized_platform_account",
+                "professional_or_page_account",
+                "developer_app_registration",
+                "provider_review_or_audit",
+                "partner_or_artist_eligibility",
+                "regional_availability",
+                "user_confirmation"
+              ]
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sourceType",
+                "url",
+                "checkedAt",
+                "claim"
+              ],
+              "properties": {
+                "sourceType": {
+                  "const": "official_provider_documentation"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "maxLength": 2048
+                },
+                "checkedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "claim": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "implementationStatus": {
+                  "const": "verified"
+                }
+              },
+              "required": [
+                "implementationStatus"
+              ]
+            },
+            "then": {
+              "properties": {
+                "freeCostStatus": {
+                  "const": "no_mandatory_user_cost"
+                },
+                "evidence": {
+                  "minItems": 1
+                },
+                "deliveryMode": {
+                  "enum": [
+                    "direct_free",
+                    "official_handoff",
+                    "local_export"
+                  ]
+                }
+              },
+              "required": [
+                "deliveryMode"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "freeCostStatus": {
+                  "const": "paid_required"
+                }
+              },
+              "required": [
+                "freeCostStatus"
+              ]
+            },
+            "then": {
+              "properties": {
+                "implementationStatus": {
+                  "enum": [
+                    "not_implemented",
+                    "experimental",
+                    "implemented_unverified"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
