@@ -716,3 +716,13 @@ The canonical roadmap is `docs/ROADMAP.md`. Development order is strictly Phase 
 ### Gate decision record
 
 A phase gate may be marked TUNTAS only with a checklist/evidence record showing every required lab and acceptance criterion VERIFIED. A green CI badge alone is insufficient. Any missing real-device, provider, storage-failure, recovery, or manual acceptance evidence keeps the gate closed.
+
+## Exact-commit evidence update — 2026-12-18
+
+- Verified evidence commit: `95437b49cd523ee8a825b568a9ce534916e7149d`.
+- GitHub Actions #436: SUCCESS 5/5.
+- CircleCI: SUCCESS 6/6 on the same SHA.
+- Android JUnit: 42/42 JVM tests; instrumentation: 50 tests, zero failures/errors, one skipped.
+- The skipped test was `AppPrivateMediaStoreTest.realFilesystemEnospcRemovesTemporaryAndFinalFiles`; its emulator guard only recognized a generic fingerprint. It is not counted as PASS.
+- Commit `342e7dd26700478d05b55df7d82f2dee4fd165c5` adds ranchu/goldfish/sdk_gphone emulator detection. Run #437 is pending and must show zero skips before ENOSPC is VERIFIED.
+- Phase 1 lab statuses are tracked separately from broader lab status in `tests/labs/manifest.json`. LAB-04 is the remaining Phase 1 blocker. No Phase 2 transition is authorized.

@@ -53,7 +53,9 @@
         "Controlled CircleCI command-line-tools alignment experiment did not clear Android failure: first patch 420b15e reports Android FAILURE; corrected 76f7d6 (pipefail-safe) also reports Android FAILURE; later 8608dbfa reports Android FAILURE with four other CircleCI contexts passing. Toolchain parity to GHA cmdline-tools build 15859902/22.0 is not sufficient; first failing CircleCI step/logs remain inaccessible. Do not apply further speculative SDK changes.",
         "Latest fully verified baseline (source HEAD 312fe024728712dbe10ce72e078aa72f44cf483a, 2026-12-18): GitHub Actions run #50287345269 passed 5/5 jobs; Android JVM 40/40 and API 36 connected instrumentation 44/44 passed with zero failures/errors/skips; CircleCI passed 6/6 contexts. Android CycloneDX 1.6 SBOM contains 272 components and Desktop CycloneDX 1.5 SBOM contains 27 components; both have root version 0.1.0 and zero components with missing/unspecified versions. Earlier CircleCI Android failures are historical checkpoints, not active failures on this SHA. Android/Desktop SBOM coverage is verified; repository-wide SBOM, exact CircleCI Docker executor image digests, provenance/reproducibility, and independent CircleCI log/artifact inspection remain open. LAB-01 remains PARTIAL.",
         "Exact-HEAD verification (2026-12-18): GitHub Actions #50288372811 SUCCESS 5/5 on 741b3759031eb0890b0e6844e0402999c464395a; Android JVM 40/40 and API 36 connected instrumentation 44/44 passed with zero failures/errors/skips. CircleCI 6/6 contexts SUCCESS. Android CycloneDX 1.6 SBOM has 272 components; Desktop CycloneDX 1.5 SBOM has 27 components; all component versions are specified. Android and Desktop SBOM coverage is verified, but repository-wide SBOM, CircleCI Docker executor digest pinning, provenance/reproducibility, and independent CircleCI log/artifact inspection remain open. LAB-01 remains PARTIAL."
-      ]
+      ],
+      "phase1GateStatus": "VERIFIED",
+      "phase1GateEvidence": "GitHub Actions #436 5/5 and CircleCI 6/6 on 95437b49; Android/Desktop builds, publishing/interchange, native tests, SBOM artifacts inspected. Residual repo-wide provenance/image digest work is Phase 5."
     },
     {
       "id": "LAB-02",
@@ -84,7 +86,9 @@
         "No legacy project schema is currently defined; migration is an explicit v1 identity migration and unknown/future versions fail closed.",
         "Cross-platform golden fixtures cover parser acceptance/rejection and each platform's local round trip; a device-level Android-to-Desktop file handoff test remains pending.",
         "Project persistence, timeline editing, and media asset resolution remain outside this lab and are not implemented."
-      ]
+      ],
+      "phase1GateStatus": "VERIFIED",
+      "phase1GateEvidence": "Project Format v1 golden tests and Android/Desktop interchange passed on 95437b49 in GitHub Actions and CircleCI."
     },
     {
       "id": "LAB-03",
@@ -117,7 +121,9 @@
         "Real-device process-death, low-storage, long-duration, database-corruption recovery validation, and database backup/export/restore remain open; Room media cleanup recovery is wired at application startup.",
         "GitHub Actions run #242 on 698fdcc5fdf535e8da5811099bee325265afc61a completed SUCCESS: 19 Room instrumentation tests and 38 JVM tests passed; all connected instrumentation suites passed 23/23. Schema v2 artifact matches committed schema.",
         "Initial user-facing Android project create/open/rename and persisted active-project selection are implemented; five API 36 instrumentation tests cover the application lifecycle boundary. Project deletion UI is deferred pending recoverable undo semantics."
-      ]
+      ],
+      "phase1GateStatus": "VERIFIED",
+      "phase1GateEvidence": "RoomProjectRepository 27/27 instrumentation tests on 95437b49; migration, CRUD/persistence, recovery simulation, transactional links and concurrent audio replacement guard passed."
     },
     {
       "id": "LAB-04",
@@ -173,7 +179,9 @@
         "Exact-HEAD cleanup retry regression added in commit pending CI: recoveryRetainsCleanupPendingRowWhenFileDeletionFails now verifies first-pass retention when a non-empty directory blocks deletion, successful second-pass cleanup after removing the obstruction, registry-row deletion, and idempotent third pass. This is deterministic deletion-failure/retry coverage, not a real ENOSPC/full-filesystem simulation.",
         "A new instrumentation regression injects an IOException at the FileDescriptor.sync durability boundary after a complete write and asserts AppPrivateMediaStore removes the temporary and final paths. This validates sync-failure cleanup, not real ENOSPC/full-filesystem behavior; exact-HEAD CI is pending.",
         "Exact-HEAD verification 2026-12-18: GitHub Actions #424 SUCCESS 5/5 on 81b0c3303e3a2d16fcc5b97168b15c4b68700dd5; inspected Android JUnit artifact 17228641366 confirms JVM 42/42 and API 36 connected instrumentation 46/46 passed with zero failures/errors/skips. Explicit passing cases: recoveryRetainsCleanupPendingRowWhenFileDeletionFails and syncFailureAfterCompleteWriteRemovesTemporaryAndFinalFiles. CircleCI commit statuses 6/6 SUCCESS. These deterministic tests do not simulate actual ENOSPC/full-filesystem, low-storage, abrupt process-kill/power-loss, physical SAF/provider/device, broader hostile-media, or Desktop media lifecycle. LAB-04 remains partial; Desktop media lifecycle NOT_IMPLEMENTED; local Gradle NOT_RUN."
-      ]
+      ],
+      "phase1GateStatus": "PARTIAL",
+      "phase1GateEvidence": "Run #436 had zero failures/errors but skipped realFilesystemEnospcRemovesTemporaryAndFinalFiles due incorrect emulator detection. Commit 342e7dd fixes detection; #437 pending. Abrupt OS process-kill recovery and physical SAF/provider/device tests remain open."
     },
     {
       "id": "LAB-05",
@@ -202,7 +210,9 @@
       ],
       "knownGaps": [
         "Native DSP CTest exists. BPM/beat/section golden corpus, fuzzing and ARM performance/tolerance coverage remain incomplete."
-      ]
+      ],
+      "phase1GateStatus": "VERIFIED",
+      "phase1GateEvidence": "Native DSP CTest and CircleCI Native Audio passed on 95437b49 with deterministic numerical edge/property coverage."
     },
     {
       "id": "LAB-07",
@@ -338,6 +348,9 @@
       "PARTIAL": "Some scope is verified but mandatory scope remains open",
       "VERIFIED": "Acceptance criteria passed with reproducible evidence"
     },
-    "currentBlocker": "LAB-04 remains PARTIAL; real ENOSPC/full-filesystem, abrupt OS process-kill recovery, physical SAF/provider/device validation, expanded hostile-media coverage, and Desktop media lifecycle remain open or unverified."
+    "currentBlocker": "LAB-04 remains PARTIAL. The real filesystem ENOSPC test was skipped on run #436 because the emulator detector did not recognize the Pixel 6 AVD. Commit 342e7dd corrects detection; run #437 must execute it with zero skips. Abrupt OS process-kill recovery and physical SAF/provider/device validation also remain open.",
+    "lastEvidenceCommit": "95437b49cd523ee8a825b568a9ce534916e7149d",
+    "pendingValidationCommit": "342e7dd26700478d05b55df7d82f2dee4fd165c5",
+    "phase1GateStatus": "BLOCKED"
   }
 }
