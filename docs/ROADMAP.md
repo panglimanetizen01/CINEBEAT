@@ -306,3 +306,13 @@ This checkpoint verifies CI on the stated commit only. It does not close LAB-04:
 - Inspected Android report artifact [17206900591](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50250443567/artifacts/17206900591): JVM 38/38 and API 36 connected instrumentation 41/41 passed, zero failures/errors/skips. The JUnit report explicitly includes the new `partialDestinationWriteFailureRemovesTemporaryAndFinalFiles` test.
 - The test injects an IOException after writing a non-empty prefix and verifies temporary and final files are absent. This is not a real disk-full/full-filesystem or abrupt process-kill test.
 - LAB-04 remains PARTIAL. Physical SAF/provider/device validation, real low-storage/full-filesystem and process-kill recovery, broader hostile-media corpus, progress/cancellation, and Desktop media lifecycle remain open. Local Gradle remains `NOT_RUN`.
+
+
+## Exact-HEAD documentation/CI verification — 2026-12-18
+
+- Verified working branch `work/cinebeat-foundation` at exact HEAD `5965efc0951d580b42f4179bc987b7410ccef1fb`; GitHub comparison reports 429 commits ahead of `main`, 0 behind. The merge base is the current `main` HEAD `336a1c282a2757674da3bb763ff2ef93b7276848`.
+- GitHub Actions run [#50252771768](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50252771768) completed SUCCESS on this exact HEAD (5/5 jobs): Android build/unit/interchange plus API 36 instrumentation, Desktop typecheck/production build, Native DSP, Publishing Contract, and Test Lab Catalog.
+- CircleCI commit statuses on the same exact SHA report SUCCESS for all 6/6 contexts: Test Lab Catalog, Publishing Contract, Native Audio, Desktop, Android, and Project Interchange Verify. These are commit-status results; CircleCI raw job logs were not independently inspected in this session.
+- The latest commit range after implementation commit `68115d5600a4c2508b61ebff30598d0fee7c3f61` changes documentation/manifest files only; no Android source or test code changed. The previously inspected implementation report for #381 remains the direct test-count evidence: JVM 38/38 and API 36 instrumentation 41/41, zero failures/errors/skips.
+- GitHub Actions produced Android and Desktop CycloneDX SBOM artifacts on this exact HEAD; artifact records are present and unexpired. Artifact contents were not independently inspected in this verification.
+- LAB-04 remains PARTIAL. Open gaps: real low-storage/full-filesystem behavior, abrupt process-kill validation during import, physical SAF/provider/device validation, broader hostile-media corpus, user-visible import progress/cancellation, and Desktop media lifecycle. Local Gradle remains NOT_RUN.

@@ -1,6 +1,0 @@
-{
-  "id": "/", "name": "CINEBEAT Studio", "short_name": "CINEBEAT",
-  "description": "Offline-first cinematic music video creator.",
-  "start_url": "/", "scope": "/", "display": "standalone",
-  "background_color": "#111318", "theme_color": "#111318", "icons": []
-}
