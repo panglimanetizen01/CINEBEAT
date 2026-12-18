@@ -494,7 +494,19 @@ class RoomProjectRepositoryTest {
         )
 
         assertTrue(blocker.delete())
-        assertTrue(blockedDirectory.delete())
+
+        // The failed cleanup must remain durable and become retryable once the
+        // filesystem obstruction is removed. Recovery must then remove both
+        // the file path and its registry row, and remain idempotent.
+        val retryReport = com.cinebeat.android.media.MediaAssetRecovery(database, store).recover()
+        assertEquals(1, retryReport.removedAssets)
+        assertEquals(0, retryReport.retainedForRetry)
+        assertFalse(blockedDirectory.exists())
+        assertNull(database.mediaAssetDao().findAsset(stored.mediaAssetId))
+
+        val repeatedReport = com.cinebeat.android.media.MediaAssetRecovery(database, store).recover()
+        assertEquals(0, repeatedReport.removedAssets)
+        assertEquals(0, repeatedReport.retainedForRetry)
     }
 
     @Test
