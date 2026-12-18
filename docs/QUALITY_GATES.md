@@ -505,3 +505,10 @@ See [Supply-Chain Controls](SUPPLY_CHAIN.md) for the current digest-pinning, cle
 - CircleCI reported all six contexts SUCCESS on the same SHA.
 - The malformed-MP4 README statement is corrected to reflect this exact-HEAD evidence. A destination-write failure injection regression was added in the follow-up source/test change; its exact-HEAD CI remains pending. It verifies exception cleanup after a partial destination write, not real disk exhaustion.
 - LAB-04 remains PARTIAL. Physical SAF provider/device, real low-storage/full-filesystem, abrupt process-kill, broader hostile-media, import progress/cancellation, and Desktop media lifecycle validation remain open. Local Gradle remains `NOT_RUN`.
+
+
+## Exact-HEAD destination-write failure verification — 2026-12-18
+
+GitHub Actions run [#381](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50250443567) completed SUCCESS on exact commit `68115d5600a4c2508b61ebff30598d0fee7c3f61` (5/5 jobs). The downloaded Android report artifact [17206900591](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50250443567/artifacts/17206900591) was inspected: JVM unit tests 38/38 passed; API 36 connected instrumentation tests 41/41 passed; zero failures, errors, or skipped tests. The JUnit XML explicitly contains and passes `AppPrivateMediaStoreTest.partialDestinationWriteFailureRemovesTemporaryAndFinalFiles`. All six CircleCI contexts passed on the same SHA, including Android and Project Interchange Verify.
+
+This verifies exception cleanup after an injected partial destination write; it does not simulate actual disk exhaustion/full filesystem, abrupt process termination during write, or physical storage/provider behavior. LAB-04 remains PARTIAL. Real low-storage/full-filesystem and process-kill validation, physical SAF provider/device validation, broader hostile-media corpus, import progress/cancellation, and Desktop media lifecycle remain open. Local Gradle remains `NOT_RUN`.
