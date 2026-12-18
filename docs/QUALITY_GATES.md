@@ -156,3 +156,8 @@ This checkpoint verifies CI on the stated commit only. It does not close LAB-04:
 - Desktop CI generates a CycloneDX dependency SBOM using the npm CLI bundled with Node.js 22.12.0 and retains `desktop.cdx.json` as a CI artifact. The artifact is scoped to the Desktop npm dependency graph and is not a complete CINEBEAT SBOM.
 - Current audit/SBOM commands are configured in both GitHub Actions and CircleCI. Their execution result is NOT_VERIFIED until the exact commit completes both providers and the artifacts are inspected.
 - Remaining LAB-01 controls: CircleCI image pinning/exception register, Android/Gradle SBOM, clean-room reproducibility, explicit exception lifecycle for accepted advisories, and provenance/attestation.
+
+
+### Immutable action-reference regression guard
+
+The LAB-01 script scripts/ci/validate_action_pins.py scans every top-level .yml/.yaml workflow in .github/workflows/ and fails when an external uses reference is not a full 40-character lowercase commit SHA. Local ./... actions are intentionally exempt. It is wired into both GitHub Actions and CircleCI Test Lab Catalog jobs. Do not claim it passed until the exact commit's job completes.
