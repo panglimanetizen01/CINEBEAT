@@ -90,3 +90,12 @@ References: [CircleCI Android image update policy](https://circleci.com/docs/gui
 - Do not attribute the CircleCI failure to Android source, emulator, Room instrumentation, or a specific SDK package until the first failing CircleCI step is inspected.
 - LAB-01 remains `partial`. Outstanding controls include verified full digests for the exact CircleCI Docker images, Android/Gradle SBOM, clean-room reproducibility, full dependency provenance/attestation, and advisory-exception lifecycle.
 - No application source/configuration patch was made in this diagnostic checkpoint. Local build/test: NOT_RUN. No merge or release was performed.
+
+
+## Android/Gradle SBOM checkpoint — 2026-12-18
+
+- GitHub Actions run [#340](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50221206251) on `f5c5725f1fc4b23f591da3dcc7155ba4b81891d8` completed Android assemble/JVM tests/interchange, CycloneDX SBOM generation, and artifact upload successfully; Room instrumentation was still in progress at the time of this checkpoint.
+- Android SBOM artifact ID `17194325690` (108,404-byte ZIP; archive digest `sha256:ca36d9e9a7db5a471112411db55412943b3e50d20c56aad856485ac96c662aff`) contains `bom.json` (602,156 bytes), CycloneDX 1.6, 272 components, and 273 dependency records. Inner JSON SHA-256: `1a3479003bf596f934b828f9c8d862461ac383653d02a580a5c46ffd8e6fb67d`.
+- The inspected root and app components both reported version `unspecified`. The root Android Gradle build now sets all project versions to `0.1.0`, matching the current Android app `versionName`. The change is IMPLEMENTED_NOT_VERIFIED until the next exact-commit artifact is inspected.
+- Scope boundary: Android SBOM generation is currently configured only in GitHub Actions, not CircleCI. Do not treat this as repository-wide SBOM coverage or completion of LAB-01.
+- CircleCI Android status for the preceding exact commit was PENDING; no root cause can be assigned without the first failing command/log. No CircleCI workaround was applied.
