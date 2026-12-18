@@ -155,7 +155,17 @@ class ProjectAudioImportCoordinatorTest {
         projects.save(ProjectFormatV1Json.encode(project("post-commit-metadata-failure")))
         database.openHelper.writableDatabase.execSQL(
             """
-            CREATE TRIGGER fail_final_audio_metadata
+            CREATE TRIGGER fail_final_audio_metadata_insert
+            BEFORE INSERT ON projects
+            WHEN instr(NEW.documentJson, 'song.mp3') > 0
+            BEGIN
+                SELECT RAISE(ABORT, 'injected post-commit metadata failure');
+            END
+            """.trimIndent(),
+        )
+        database.openHelper.writableDatabase.execSQL(
+            """
+            CREATE TRIGGER fail_final_audio_metadata_update
             BEFORE UPDATE OF documentJson ON projects
             WHEN instr(NEW.documentJson, 'song.mp3') > 0
             BEGIN
