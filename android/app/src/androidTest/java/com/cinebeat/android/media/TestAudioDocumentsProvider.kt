@@ -69,7 +69,7 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
 
     private fun documentFile(documentId: String): File {
         require(documentId.matches(Regex("[A-Za-z0-9._-]{1,160}"))) { "Invalid test document ID" }
-        val directory = requireNotNull(context).getDir(AndroidMediaAssetImporterTest.PROVIDER_FIXTURE_DIRECTORY, android.content.Context.MODE_PRIVATE)
+        val directory = requireNotNull(context).getDir(PROVIDER_FIXTURE_DIRECTORY, android.content.Context.MODE_PRIVATE)
         val file = File(directory, documentId)
         check(file.canonicalFile.parentFile == directory.canonicalFile && file.isFile) {
             "Test document is not present in the provider cache directory"
@@ -80,6 +80,7 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
     companion object {
         const val AUTHORITY = "com.cinebeat.android.test.audio.documents"
         const val ROOT_ID = "test-root"
+        const val PROVIDER_FIXTURE_DIRECTORY = "cinebeat-documents-provider-fixtures"
         const val ROOT_DOCUMENT_ID = "root"
         private val ROOT_COLUMNS = arrayOf(
             DocumentsContract.Root.COLUMN_ROOT_ID,

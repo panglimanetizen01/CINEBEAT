@@ -7,7 +7,6 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.util.UUID
 import org.junit.After
@@ -20,22 +19,21 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class AndroidMediaAssetImporterTest {
-    private val context = InstrumentationRegistry.getInstrumentation().context
-    private val appContext = ApplicationProvider.getApplicationContext<Context>()
-    private val isolatedFilesDir = File(appContext.filesDir, "media-import-test-" + UUID.randomUUID())
-    private val mediaContext = object : ContextWrapper(appContext) {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val isolatedFilesDir = File(context.filesDir, "media-import-test-" + UUID.randomUUID())
+    private val mediaContext = object : ContextWrapper(context) {
         override fun getFilesDir(): File = isolatedFilesDir
     }
     private lateinit var mediaStore: AppPrivateMediaStore
     private var importedFileName: String? = null
     private var sourceFile: File? = null
-    private lateinit var providerFixtureDir: File
+    private var providerFixtureDir: File? = null
     private var grantedUri: Uri? = null
 
     @Before
     fun setUp() {
-        providerFixtureDir = context.getDir(PROVIDER_FIXTURE_DIRECTORY, Context.MODE_PRIVATE)
-        check(providerFixtureDir.isDirectory) {
+        providerFixtureDir = context.getDir(TestAudioDocumentsProvider.PROVIDER_FIXTURE_DIRECTORY, Context.MODE_PRIVATE)
+        check(providerFixtureDir?.isDirectory == true) {
             "Unable to create DocumentsProvider fixture directory: $providerFixtureDir"
         }
         check(isolatedFilesDir.mkdirs() || isolatedFilesDir.isDirectory) {
@@ -54,18 +52,14 @@ class AndroidMediaAssetImporterTest {
         importedFileName?.let(mediaStore::delete)
         sourceFile?.delete()
         grantedUri?.let { context.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-        providerFixtureDir.deleteRecursively()
+        providerFixtureDir?.deleteRecursively()
         isolatedFilesDir.deleteRecursively()
-    }
-
-    companion object {
-        const val PROVIDER_FIXTURE_DIRECTORY = "cinebeat-documents-provider-fixtures"
     }
 
     @Test(timeout = 15_000)
     fun copiesAudioFromDocumentsProviderIntoPrivateStorage() {
         val payload = ByteArray(16_384) { index -> (index % 251).toByte() }
-        val source = File(providerFixtureDir, "cinebeat-documents-provider-fixture.wav").apply { writeBytes(payload) }
+        val source = File(checkNotNull(providerFixtureDir), "cinebeat-documents-provider-fixture.wav").apply { writeBytes(payload) }
         sourceFile = source
         val uri = DocumentsContract.buildDocumentUri(
             TestAudioDocumentsProvider.AUTHORITY,
@@ -90,7 +84,7 @@ class AndroidMediaAssetImporterTest {
     @Test(timeout = 15_000)
     fun importsWhenDocumentsProviderDoesNotReportSizeAndStreamingLimitIsEnforced() {
         val payload = ByteArray(8_192) { index -> (index % 239).toByte() }
-        val source = File(providerFixtureDir, "cinebeat-documents-provider-unknown-size.wav").apply { writeBytes(payload) }
+        val source = File(checkNotNull(providerFixtureDir), "cinebeat-documents-provider-unknown-size.wav").apply { writeBytes(payload) }
         sourceFile = source
         val uri = DocumentsContract.buildDocumentUri(
             TestAudioDocumentsProvider.AUTHORITY,
@@ -113,7 +107,7 @@ class AndroidMediaAssetImporterTest {
     @Test(timeout = 15_000)
     fun rejectsProviderPayloadAboveConfiguredLimitAndCleansPartialFiles() {
         val payload = ByteArray(16_384) { index -> (index % 223).toByte() }
-        val source = File(providerFixtureDir, "cinebeat-documents-provider-over-limit.wav").apply { writeBytes(payload) }
+        val source = File(checkNotNull(providerFixtureDir), "cinebeat-documents-provider-over-limit.wav").apply { writeBytes(payload) }
         sourceFile = source
         val uri = DocumentsContract.buildDocumentUri(
             TestAudioDocumentsProvider.AUTHORITY,
