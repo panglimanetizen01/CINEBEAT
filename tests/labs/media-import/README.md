@@ -425,3 +425,10 @@ The Desktop product boundary is described as a companion for project review and 
 - The UI restores the latest local project on reload, retrieves the persisted Blob, and provides local audio preview with object-URL cleanup.
 - Node tests cover decoder success/failure, MIME and byte budgets, decoded duration/sample limits, sanitized display names, project persistence, media replacement cleanup, and missing-project failure using an in-memory IndexedDB test double.
 - Exact-HEAD CI is pending for this implementation. Real-browser codec/quota/eviction matrix and physical Android SAF/provider/device validation remain open.
+
+
+## Expanded Android adversarial media corpus — exact source commit pending final CI
+
+The Android instrumentation test `exercisesBoundedDeterministicMutationsAcrossSupportedFormats` now applies 11 variants to each of the six checked-in media fixtures (AAC/ADTS, FLAC, M4A/AAC, MP3, Ogg/Vorbis, WAV/PCM): half truncation, zeroed prefix, deterministic container-header mutation, and eight seeded bit-flip variants. Total: 66 bounded decoder cases. Each fixture is limited to 1 MiB, each decoder case has a 2-second validator deadline and 5-second observed wall-clock ceiling, and the temporary mutation file must be removed. Seeded randomness is fixed for reproducibility. This is deterministic mutation-based robustness testing, not coverage-guided fuzzing.
+
+Source SHA: `33bb98f967313cdf49c61945c58be95e90456903`. GitHub Actions Android instrumentation and CircleCI Android exact-SHA results are pending; do not mark this corpus VERIFIED until the JUnit artifact and exact-SHA status contexts are inspected.
