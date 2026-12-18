@@ -161,3 +161,14 @@ This checkpoint verifies CI on the stated commit only. It does not close LAB-04:
 ### Immutable action-reference regression guard
 
 The LAB-01 script scripts/ci/validate_action_pins.py scans every top-level .yml/.yaml workflow in .github/workflows/ and fails when an external uses reference is not a full 40-character lowercase commit SHA. Local ./... actions are intentionally exempt. It is wired into both GitHub Actions and CircleCI Test Lab Catalog jobs. Do not claim it passed until the exact commit's job completes.
+
+
+## Exact-HEAD CI verification checkpoint — 2026-12-18
+
+GitHub Actions run [#50206622937](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50206622937) completed SUCCESS on exact branch HEAD `5395459cd2c533313b9f8c49a7bb9845d729886b`: all five jobs passed. The Android artifact `android-unit-test-reports` (ID `17186407218`, SHA-256 `c4aa8fb38e71d2f060dfc599d4bf877d87bdca50059f5093e71cbb0b7dd8c6f6`) was inspected: 38/38 JVM unit tests and 35/35 API 36 connected instrumentation tests passed, with zero failures, errors, or skips. Both LAB-04 cleanup retry/idempotency tests passed.
+
+CircleCI reported all six contexts SUCCESS on the same SHA: publishing-contract, test-lab-catalog, desktop, android, native-audio, and project-interchange-verify. CircleCI status evidence is available at [workflow c8276485](https://app.circleci.com/workflow/c8276485-2ac3-4ffe-bd66-462606f28fb1).
+
+The GitHub Actions Desktop job completed dependency installation, CycloneDX SBOM generation, `npm audit --audit-level=high`, Desktop tests/build, and SBOM upload successfully. Artifact `desktop-dependency-sbom-5395459cd2c533313b9f8c49a7bb9845d729886b` (ID `17186626174`, retained until 2027-01-17) was downloaded and inspected: valid CycloneDX 1.5 JSON, 27 components, 28 dependency records; inner file SHA-256 `c30c58e29c08540e713c5b28073d09318fea9f8143fed18523fca9fdc8a63a20`. This is Desktop/npm scope only, not a repository-wide SBOM.
+
+The action-pin regression guard step completed SUCCESS in both GitHub Actions and CircleCI Test Lab Catalog. The Gradle setup action step also completed SUCCESS. This checkpoint verifies the exact SHA above; subsequent documentation commits require their own CI result. LAB-01 remains PARTIAL: CircleCI Docker image immutability, machine-image exception documentation, Android/Gradle SBOM, clean-room reproducibility, advisory exception lifecycle, full dependency provenance, independent Wrapper JAR checksum comparison, and verifiable provenance/attestation remain open. CircleCI job logs/artifacts were not independently inspected because no CircleCI connector is exposed in this session.
