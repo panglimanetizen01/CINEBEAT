@@ -23,7 +23,7 @@
         "GitHub Actions and CircleCI; see workflow files for exact job mapping"
       ],
       "knownGaps": [
-        "Initial GitHub Actions references in .github/workflows/ci.yml and .github/workflows/lab01-bootstrap-artifacts.yml are pinned to full 40-character upstream commit SHAs. Exact-commit CI verification is pending.",
+        "GitHub Actions references in .github/workflows/ci.yml and .github/workflows/lab01-bootstrap-artifacts.yml are pinned to full 40-character upstream commit SHAs, and scripts/ci/validate_action_pins.py now guards against mutable references. Exact-commit CI verification of the guard is pending.",
         "Gradle 9.6.0 binary distribution checksum is configured from the official Gradle checksum listing. The Gradle setup action v4+ performs built-in Wrapper JAR validation; repository Wrapper JAR manual checksum comparison remains an independent open check.",
         "Desktop npm dependency audit is configured in GitHub Actions and CircleCI with npm audit --audit-level=high. The policy fails CI for high or critical advisories; current audit execution and remediation/exception review are pending.",
         "Desktop dependency SBOM is generated in CycloneDX format and retained as a CI artifact in GitHub Actions and CircleCI. This is Desktop/npm scope only; Android/Gradle and repository-wide SBOM coverage remain open.",
