@@ -298,3 +298,11 @@ This checkpoint verifies CI on the stated commit only. It does not close LAB-04:
 - Added `AppPrivateMediaStoreTest.partialDestinationWriteFailureRemovesTemporaryAndFinalFiles`: the injected destination stream writes a non-empty prefix and then throws `IOException`; the test asserts both the sibling `.part` and final `.media` paths are absent.
 - This is a deterministic write-error injection, not a real disk-full/full-filesystem test. Exact-HEAD GitHub Actions and CircleCI verification for the follow-up commit is pending. Local Gradle remains `NOT_RUN`.
 - The prior documentation checkpoint #380 is verified independently: GitHub Actions 5/5, JVM 38/38, API 36 instrumentation 40/40, and CircleCI 6/6 on `0ab770e8a0b9eed89555e322d3e921635ee96ea9`. LAB-04 remains PARTIAL.
+
+
+## Android partial destination-write failure — exact-HEAD verification
+
+- Exact implementation commit `68115d5600a4c2508b61ebff30598d0fee7c3f61` passed GitHub Actions run [#381](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50250443567), 5/5 jobs, and all six CircleCI contexts.
+- Inspected Android report artifact [17206900591](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50250443567/artifacts/17206900591): JVM 38/38 and API 36 connected instrumentation 41/41 passed, zero failures/errors/skips. The JUnit report explicitly includes the new `partialDestinationWriteFailureRemovesTemporaryAndFinalFiles` test.
+- The test injects an IOException after writing a non-empty prefix and verifies temporary and final files are absent. This is not a real disk-full/full-filesystem or abrupt process-kill test.
+- LAB-04 remains PARTIAL. Physical SAF/provider/device validation, real low-storage/full-filesystem and process-kill recovery, broader hostile-media corpus, progress/cancellation, and Desktop media lifecycle remain open. Local Gradle remains `NOT_RUN`.
