@@ -16,7 +16,8 @@
       "entrypoints": [
         ".github/workflows/ci.yml",
         ".circleci/config.yml",
-        ".github/workflows/lab01-bootstrap-artifacts.yml"
+        ".github/workflows/lab01-bootstrap-artifacts.yml",
+        "scripts/ci/validate_action_pins.py"
       ],
       "ciJobs": [
         "GitHub Actions and CircleCI; see workflow files for exact job mapping"
