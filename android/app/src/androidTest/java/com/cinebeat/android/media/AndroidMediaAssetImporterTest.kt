@@ -101,7 +101,7 @@ class AndroidMediaAssetImporterTest {
     }
 
     @Test(timeout = 15_000)
-    fun rejectsProviderPayloadAboveConfiguredLimitAndCleansPartialFiles() {
+    fun rejectsUnknownSizeProviderPayloadAboveConfiguredLimitAndCleansPartialFiles() {
         val payload = ByteArray(16_384) { index -> (index % 223).toByte() }
         val uri = DocumentsContract.buildDocumentUri(
             TestAudioDocumentsProvider.AUTHORITY,
