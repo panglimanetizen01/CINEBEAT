@@ -992,3 +992,11 @@ Runs #488 and #489 completed FAILURE. Inspected Android JUnit artifacts `1724983
 - Added `tests/android_instrumentation_report_test.py` to verify the JUnit gate accepts a complete 58-test/seven-class suite and rejects process-crash, failure, skip, and missing-report cases. The test file is discovered by the repository's existing `*_test.py` Python test pattern.
 - Exact CI candidate now includes the validator, its unit tests, logcat capture, and always-run JUnit gate at commit `9a6116abf78c1bbe82f7862d082230d6793fa4aa`. GitHub Actions run #50435493839 was QUEUED at the last observation; exact-HEAD CircleCI contexts were pending.
 - The current emulator crash remains UNKNOWN pending logcat from the next instrumentation run. LAB-04 PARTIAL; Phase 1 BLOCKED.
+
+
+## Android instrumentation report gate test coverage and Python suite recovery — 2026-12-19
+
+- The earlier Publishing Contract test failure was reproduced from GitHub Actions run #50435493839: the test fixture called `results_dir.mkdir()` even though `TemporaryDirectory` had already created it. The actual fix was committed in `7c746c781467ac5153286d6088371292b6cdd031`; current repository test no longer makes the redundant call.
+- CircleCI Publishing Contract is SUCCESS on current candidate branch HEAD `4609a1ade877290d66760dfcdcb37633766fa5e7`; Test Lab Catalog and Desktop are also SUCCESS, Native Audio/Android still pending. The prior GHA log showed the remaining publishing-contract tests passed, with only the fixture setup error.
+- Expanded `tests/android_instrumentation_report_test.py` to nine cases: complete suite, process crash, JUnit failure, JUnit error, skipped test, incomplete required class, malformed XML, nonzero Gradle exit code, and missing report. Local Python validation of the advisory and instrumentation report tests: 23 tests PASS; exact-HEAD CircleCI Publishing Contract is the authoritative full-suite CI evidence.
+- Exact-HEAD GitHub Actions run #50436211342 was QUEUED at latest observation. Android instrumentation false-green guard remains NOT_VERIFIED until this run captures logcat and the JUnit report passes the strict validator. LAB-04 PARTIAL; Phase 1 BLOCKED.
