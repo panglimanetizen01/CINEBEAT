@@ -2,7 +2,7 @@
 
 ## Current engineering checkpoint — 2026-12-19
 
-- Active branch: `work/cinebeat-foundation`; latest documentation checkpoint is maintained on `work/cinebeat-foundation`; current CI candidate commit: `9109ed5e9818a17e111463507a587cc49149269a`. No merge or release has been performed.
+- Active branch: `work/cinebeat-foundation`; latest documentation checkpoint is maintained on `work/cinebeat-foundation`; current CI candidate commit: `9a6116abf78c1bbe82f7862d082230d6793fa4aa`. No merge or release has been performed.
 - Active phase: **Phase 1 — Engineering Foundation**. Gate: **BLOCKED**. Phases 2–5 remain LOCKED.
 - CircleCI on this exact HEAD: Test Lab Catalog, Publishing Contract, Desktop, and Native Audio SUCCESS; Android PENDING; Project Interchange has not yet reported. Do not call CircleCI green until all required contexts finish.
 - GitHub Actions run #50434156703 on this exact HEAD was QUEUED at the last observation. Previous browser-quota evidence: run #50432408763 verified Chromium `STORAGE_QUOTA` and atomic rollback, but that evidence is on ancestor SHA `f5e8cd0d794e563a2e676ca5bd507d6b33b6fbfc`, not the current HEAD.
