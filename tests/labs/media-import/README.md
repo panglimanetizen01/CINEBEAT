@@ -1,3 +1,12 @@
+## Exact-HEAD verification — 2026-12-19 — 75da41430a8729a7352fc119a306aad808c0c3e0
+
+- GitHub Actions run [#50446618402](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50446618402) completed SUCCESS; all five jobs and all Android steps completed SUCCESS, including assemble/JVM tests, Android/Desktop interchange, SBOM generation/upload, API 36 Room instrumentation, strict JUnit verification, and report upload.
+- Inspected Android artifact [17293196601](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50446618402/artifacts/17293196601): JVM unit tests 42/42 across six suites; API 36 connected instrumentation 58/58 across seven suites; zero failures, errors, or skips. The three DocumentsProvider importer tests passed, as did real filesystem ENOSPC cleanup, actual worker-process-kill recovery, six-format full-track decode fixtures, bounded deterministic mutation corpus, and 12 truncated/zeroed fixture variants.
+- Instrumentation exit code is 0. Captured emulator logcat has zero `FATAL EXCEPTION` entries and no CINEBEAT process fatal/ANR; the single `ANR in` match belongs to `com.google.android.gms.persistent`, not CINEBEAT.
+- CircleCI commit statuses on this exact SHA report 6/6 SUCCESS: Test Lab Catalog, Publishing Contract, Native Audio, Desktop, Android, and Project Interchange Verify.
+- Desktop CI passed typecheck, production build, its 61-test suite, Chromium IndexedDB persistence/reload, and bounded-profile quota rollback smoke. Android and Desktop dependency SBOM artifacts were generated/uploaded.
+- This verifies emulator-backed DocumentsProvider ContentResolver integration and Chromium CI behavior, not physical Android system `ACTION_OPEN_DOCUMENT` interoperability or OEM/cloud/removable-storage providers, browser storage eviction policy, or Firefox/Safari parity. LAB-04 remains PARTIAL; Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED. No merge, release, force-push, or default-branch change.
+
 # LAB-04 — Media import and file-boundary validation
 
 **Status:** `partial`
