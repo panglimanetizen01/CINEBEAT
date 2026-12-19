@@ -21,7 +21,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AndroidMediaAssetImporterTest {
     private val appContext = ApplicationProvider.getApplicationContext<Context>()
-    private val instrumentationPackage = InstrumentationRegistry.getInstrumentation().context.packageName
+    private val instrumentationContext = InstrumentationRegistry.getInstrumentation().context
+    private val instrumentationPackage = instrumentationContext.packageName
     private val isolatedFilesDir = File(appContext.filesDir, "media-import-test-" + UUID.randomUUID())
     private val mediaContext = object : ContextWrapper(appContext) {
         override fun getFilesDir(): File = isolatedFilesDir
@@ -38,7 +39,7 @@ class AndroidMediaAssetImporterTest {
         mediaStore = AppPrivateMediaStore(mediaContext)
     }
 
-    private fun providerCall(method: String, extras: Bundle) = appContext.contentResolver.call(
+    private fun providerCall(method: String, extras: Bundle) = instrumentationContext.contentResolver.call(
         Uri.parse("content://${TestAudioDocumentsProvider.AUTHORITY}"),
         method,
         null,
@@ -86,7 +87,7 @@ class AndroidMediaAssetImporterTest {
         )
         grantReadPermission(uri)
         val assetId = UUID.randomUUID().toString()
-        val imported = AndroidMediaAssetImporter(appContext.contentResolver, mediaStore).import(
+        val imported = AndroidMediaAssetImporter(instrumentationContext.contentResolver, mediaStore).import(
             uri = uri,
             maximumBytes = payload.size.toLong(),
             mediaAssetId = assetId,
