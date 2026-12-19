@@ -40,7 +40,7 @@ class AndroidMediaAssetImporterTest {
     }
 
     private fun providerCall(method: String, extras: Bundle) = instrumentationContext.contentResolver.call(
-        Uri.parse("content://${TestAudioDocumentsProvider.AUTHORITY}"),
+        Uri.parse("content://${TestAudioDocumentsGrantProvider.AUTHORITY}"),
         method,
         null,
         extras,
@@ -51,11 +51,11 @@ class AndroidMediaAssetImporterTest {
             "Unexpected instrumentation package for the DocumentsProvider fixture"
         }
         val extras = Bundle().apply {
-            putString(TestAudioDocumentsProvider.EXTRA_TARGET_PACKAGE, instrumentationPackage)
-            putString(TestAudioDocumentsProvider.EXTRA_URI, uri.toString())
+            putString(TestAudioDocumentsGrantProvider.EXTRA_TARGET_PACKAGE, instrumentationPackage)
+            putString(TestAudioDocumentsGrantProvider.EXTRA_URI, uri.toString())
         }
-        val result = providerCall(TestAudioDocumentsProvider.METHOD_GRANT_READ, extras)
-        check(result?.getBoolean(TestAudioDocumentsProvider.EXTRA_RESULT) == true) {
+        val result = providerCall(TestAudioDocumentsGrantProvider.METHOD_GRANT_READ, extras)
+        check(result?.getBoolean(TestAudioDocumentsGrantProvider.EXTRA_RESULT) == true) {
             "Test provider did not grant the requested read URI permission"
         }
         grantedUri = uri
@@ -63,10 +63,10 @@ class AndroidMediaAssetImporterTest {
 
     private fun revokeReadPermission(uri: Uri) {
         val extras = Bundle().apply {
-            putString(TestAudioDocumentsProvider.EXTRA_URI, uri.toString())
+            putString(TestAudioDocumentsGrantProvider.EXTRA_URI, uri.toString())
         }
-        check(providerCall(TestAudioDocumentsProvider.METHOD_REVOKE_READ, extras)
-            ?.getBoolean(TestAudioDocumentsProvider.EXTRA_RESULT) == true) {
+        check(providerCall(TestAudioDocumentsGrantProvider.METHOD_REVOKE_READ, extras)
+            ?.getBoolean(TestAudioDocumentsGrantProvider.EXTRA_RESULT) == true) {
             "Test provider did not revoke the read URI permission"
         }
     }
