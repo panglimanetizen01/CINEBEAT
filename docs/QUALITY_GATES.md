@@ -2,7 +2,7 @@
 
 ## Latest exact-HEAD checkpoint — 2026-12-19
 
-- Prior documentation HEAD: `5fb1cb39853e85efffda552705458db8edced6d5`; branch `work/cinebeat-foundation`.
+- Current validation candidate source SHA: `e01c9d0d6c6a05e882882245a4ea8c3dae38120c`; branch `work/cinebeat-foundation`.
 - Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
 - CircleCI on the prior HEAD: Test Lab Catalog, Publishing Contract, Desktop, Native Audio SUCCESS; Android PENDING; Project Interchange not yet reported.
 - GitHub Actions run #50434156703 was QUEUED. The current LAB-04 provider candidate is Debug-only, signature-permission protected, and performs URI grants/revocations from the provider owner process to the instrumentation package. Candidate source SHA: `3421a706ae9cb9f9ecd9a1d4101c62b2929be508`; API 36 JUnit remains NOT_VERIFIED.
