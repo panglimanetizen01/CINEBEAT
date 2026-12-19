@@ -7,7 +7,6 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.util.UUID
 import org.junit.After
@@ -39,7 +38,7 @@ class AndroidMediaAssetImporterTest {
     }
 
     private fun grantReadPermission(uri: Uri) {
-        instrumentationContext.grantUriPermission(
+        appContext.grantUriPermission(
             appContext.packageName,
             uri,
             Intent.FLAG_GRANT_READ_URI_PERMISSION,
@@ -51,7 +50,7 @@ class AndroidMediaAssetImporterTest {
     fun cleanup() {
         importedFileName?.let(mediaStore::delete)
         grantedUri?.let {
-            instrumentationContext.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            appContext.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         isolatedFilesDir.deleteRecursively()
     }
