@@ -21,14 +21,15 @@ class TestAudioDocumentsGrantProvider : ContentProvider() {
         if (method != METHOD_GRANT_READ && method != METHOD_REVOKE_READ) {
             return super.call(method, arg, extras)
         }
-        val uri = Uri.parse(requireNotNull(extras?.getString(EXTRA_URI)))
+        val arguments = requireNotNull(extras)
+        val uri = Uri.parse(requireNotNull(arguments.getString(EXTRA_URI)))
         require(uri.authority == TestAudioDocumentsProvider.AUTHORITY) {
             "Unexpected test DocumentsProvider authority"
         }
         val ownerContext = requireNotNull(context)
         return when (method) {
             METHOD_GRANT_READ -> {
-                val targetPackage = requireNotNull(extras.getString(EXTRA_TARGET_PACKAGE))
+                val targetPackage = requireNotNull(arguments.getString(EXTRA_TARGET_PACKAGE))
                 require(targetPackage == TestAudioDocumentsProvider.TEST_CLIENT_PACKAGE) {
                     "URI grants are limited to the instrumentation client"
                 }
