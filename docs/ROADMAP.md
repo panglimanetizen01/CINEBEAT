@@ -346,3 +346,10 @@ Runs #488 and #489 both failed on Android API 36 instrumentation: their inspecte
 - The new test asserts the store maps quota exhaustion to `DesktopMediaStoreError.code === "STORAGE_QUOTA"`, leaves the project audio reference and timeline unchanged, and stores no partial asset. This is deterministic unit-test coverage only; it does not prove real browser quota/eviction behavior.
 - Browser quota/eviction and cross-browser codec parity (Firefox/Safari) remain NOT_RUN. Chromium browser persistence smoke remains separately evidenced by its earlier exact-commit CI run.
 - This test-only change does not alter production media-store code. Exact-HEAD Node/Chromium CI on the updated branch is pending; do not promote the browser quota/eviction criterion based on the fake IndexedDB test.
+
+
+## Real Chromium IndexedDB quota-boundary integration test — 2026-12-19
+
+- Added a real-browser quota failure scenario to `tests/desktop_browser_smoke_test.mjs` in source commit `6340ad11d4f07f1ea70e5b260ff0ec714809bca3`. The test uses the Chromium DevTools Protocol `Storage.getUsageAndQuota` and `Storage.overrideQuotaForOrigin` to force a one-byte origin quota, attempts a valid audio import, then verifies `STORAGE_QUOTA`, unchanged project audio/timeline, and zero project-scoped asset rows. The quota override is reset in the test cleanup path.
+- This is an automated Chromium quota-exhaustion test, not proof of browser eviction policy, physical disk exhaustion, or Firefox/Safari behavior. Those remain NOT_RUN. The deterministic fake-IndexedDB quota test from commit `a382b8642c1fdbbc21561b3d563242173f8bfff1` remains in place as a separate unit-level check.
+- Exact-HEAD GitHub Actions run #50431831529 on `6340ad11d4f07f1ea70e5b260ff0ec714809bca3` was QUEUED at the latest observation; this integration test is IMPLEMENTED_NOT_VERIFIED pending the browser job result. No promotion of LAB-04 is permitted until the result is inspected.
