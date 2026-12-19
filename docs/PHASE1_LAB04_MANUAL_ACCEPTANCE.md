@@ -144,7 +144,7 @@ Record this exact source SHA and APK checksum in every physical-device evidence 
 - Extracted APK size: 13,570,319 bytes.
 - Extracted APK SHA-256: `beba57b62162289ceab3711f18b8e97bd787dae573ff8482c12f5bd95dacb6e6`.
 - Android SBOM artifact: [17308913358](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50486045068/artifacts/17308913358); CycloneDX 1.6 JSON parsed successfully (272 components, 273 dependency records).
-- Room emulator instrumentation was still IN_PROGRESS at the latest inspection. No JUnit XML results from attempt 2 have been verified; an earlier-attempt report artifact contained Room schema JSON only and is not evidence of test execution.
+- Historical observation at the initial poll: Room emulator instrumentation was IN_PROGRESS and no attempt-2 JUnit report had yet been inspected. This status was superseded by the follow-up verification below: run #50486045068 completed, and artifact 17309372402 was downloaded and parsed with 58/58 instrumentation tests passing.
 - This APK is a candidate for physical-device acceptance. Record the exact source SHA and APK checksum for every test. Installation and the system `ACTION_OPEN_DOCUMENT` / OEM / cloud / removable-storage matrix remain NOT_RUN until evidence is captured. Firefox/Safari parity and browser-managed eviction also remain NOT_RUN.
 - Tracking issue: [#3](https://github.com/panglimanetizen01/CINEBEAT/issues/3). LAB-04 remains PARTIAL and Phase 1 remains BLOCKED.
 
