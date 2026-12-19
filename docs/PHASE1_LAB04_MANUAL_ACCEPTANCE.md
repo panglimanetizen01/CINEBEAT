@@ -81,3 +81,14 @@ Use this exact build for the physical Android matrix unless a newer source SHA i
 - Extracted `app-debug.apk` SHA-256: `8a591a39362a673494ac3a7037dc8248ed2bf2bd4c73fd4c6ee78b92fee8362d`.
 
 Record this exact source SHA and APK checksum in every physical-device evidence row. Do not treat APK generation or emulator instrumentation as physical-provider acceptance.
+
+
+## Current exact-HEAD APK — 2026-12-19
+
+- Source/test and workflow HEAD: `9386e2a3872040f4f7ee82370e232979e5c50248`.
+- GitHub Actions run: [#50476914938](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50476914938).
+- APK artifact: [17305931091](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50476914938/artifacts/17305931091) (ZIP contains `app-debug.apk`).
+- Artifact ZIP digest: `sha256:8a6269a86c1267096fb86f8d0c419b2278e6a9a173b52fa43cc27a6f148da120`.
+- Extracted APK size: 13,570,319 bytes.
+- Extracted APK SHA-256: `cb18a8512686a5c49b35f5dfbb7ab0046c99c24e0951f350b4c1d23bcf5bffb4`.
+- The APK archive integrity check passed. Record this exact source SHA and APK checksum in every physical-device evidence row. Installation and physical provider tests remain NOT_RUN.
