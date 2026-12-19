@@ -65,9 +65,20 @@ jobs:
       - name: Test publishing preflight engine and Desktop media store
         working-directory: desktop
         run: npm test
-      - name: Verify Chromium IndexedDB and decoded audio persistence
+      - name: Prepare constrained Chromium profile filesystem
+        run: |
+          sudo mkdir -p /mnt/cinebeat-chrome-profile
+          sudo mount -t tmpfs -o size=64m tmpfs /mnt/cinebeat-chrome-profile
+          sudo chown "$(id -u):$(id -g)" /mnt/cinebeat-chrome-profile
+      - name: Verify Chromium IndexedDB, decoded audio, and real quota exhaustion
         working-directory: desktop
+        env:
+          CINEBEAT_CHROME_PROFILE_ROOT: /mnt/cinebeat-chrome-profile
+          CINEBEAT_REQUIRE_QUOTA_TEST: "1"
         run: npm run test:browser
+      - name: Unmount constrained Chromium profile filesystem
+        if: always()
+        run: sudo umount /mnt/cinebeat-chrome-profile || true
       - name: Build
         working-directory: desktop
         run: npm run build
