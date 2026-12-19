@@ -431,3 +431,27 @@ test("Desktop media store rejects blank or oversized project names", async () =>
   await assert.rejects(store.createProject("  "), error => error.code === "INVALID_PROJECT_NAME");
   await assert.rejects(store.createProject("x".repeat(81)), error => error.code === "INVALID_PROJECT_NAME");
 });
+
+test("Desktop media store invokes persistent-storage request synchronously before awaiting its result", async () => {
+  const { createDesktopMediaStore } = await import("../desktop/src/media/desktop-media-store.js");
+  let persistCalls = 0;
+  let persistedCalls = 0;
+  const store = createDesktopMediaStore({
+    indexedDB: new FakeIndexedDB(),
+    crypto: fakeCrypto(),
+    storageManager: {
+      persisted: async () => { persistedCalls += 1; return false; },
+      persist: () => {
+        persistCalls += 1;
+        return Promise.resolve(true);
+      },
+    },
+  });
+
+  const pending = store.requestPersistentStorage();
+  assert.equal(persistCalls, 1, "persist() must be invoked in the initiating call stack before awaiting");
+  assert.equal(persistedCalls, 0, "a preflight await of persisted() must not consume transient user activation");
+  assert.equal(await pending, "granted");
+  assert.equal(await store.requestPersistentStorage(), "granted");
+  assert.equal(persistCalls, 1, "the persistence request must be memoized");
+});
