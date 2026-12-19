@@ -92,3 +92,13 @@ Record this exact source SHA and APK checksum in every physical-device evidence 
 - Extracted APK size: 13,570,319 bytes.
 - Extracted APK SHA-256: `cb18a8512686a5c49b35f5dfbb7ab0046c99c24e0951f350b4c1d23bcf5bffb4`.
 - The APK archive integrity check passed. Record this exact source SHA and APK checksum in every physical-device evidence row. Installation and physical provider tests remain NOT_RUN.
+
+
+## Current exact-HEAD APK for physical-device acceptance — 2026-12-19
+
+- Source/test and workflow HEAD: `da6f8497895e56a9ae216c6bfa8ad0f83d598491` (documentation-only commit relative to tested source SHA `9386e2a3872040f4f7ee82370e232979e5c50248`).
+- GitHub Actions run: [#50482280977](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50482280977).
+- APK artifact: [17307084428](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50482280977/artifacts/17307084428) (ZIP contains `app-debug.apk`).
+- Artifact ZIP SHA-256: `280b7218d9107f4ef5c1ed79798901f0030ad447fc18bc4e2c23639cf844b6ab`; archive integrity passed.
+- Extracted APK size: 13,570,319 bytes; SHA-256: `0c4d79d8801d0d694244af12305dabedcec89e3d1808334331636a55a97de4ff`.
+- Use this exact APK and record the source SHA/checksum in each physical-device evidence row. Installation and physical provider tests remain NOT_RUN until evidence is captured.
