@@ -19,7 +19,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class AndroidMediaAssetImporterTest {
-    private val instrumentationContext = InstrumentationRegistry.getInstrumentation().context
     private val appContext = ApplicationProvider.getApplicationContext<Context>()
     private val isolatedFilesDir = File(appContext.filesDir, "media-import-test-" + UUID.randomUUID())
     private val mediaContext = object : ContextWrapper(appContext) {
