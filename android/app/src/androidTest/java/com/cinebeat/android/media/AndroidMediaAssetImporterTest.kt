@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.provider.DocumentsContract
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.util.UUID
 import org.junit.After
@@ -20,6 +21,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AndroidMediaAssetImporterTest {
     private val appContext = ApplicationProvider.getApplicationContext<Context>()
+    private val instrumentationPackage = InstrumentationRegistry.getInstrumentation().context.packageName
     private val isolatedFilesDir = File(appContext.filesDir, "media-import-test-" + UUID.randomUUID())
     private val mediaContext = object : ContextWrapper(appContext) {
         override fun getFilesDir(): File = isolatedFilesDir
@@ -36,29 +38,42 @@ class AndroidMediaAssetImporterTest {
         mediaStore = AppPrivateMediaStore(mediaContext)
     }
 
+    private fun providerCall(method: String, extras: Bundle) = appContext.contentResolver.call(
+        Uri.parse("content://${TestAudioDocumentsProvider.AUTHORITY}"),
+        method,
+        null,
+        extras,
+    )
+
     private fun grantReadPermission(uri: Uri) {
+        check(instrumentationPackage == TestAudioDocumentsProvider.TEST_CLIENT_PACKAGE) {
+            "Unexpected instrumentation package for the DocumentsProvider fixture"
+        }
         val extras = Bundle().apply {
-            putString(TestAudioDocumentsProvider.EXTRA_TARGET_PACKAGE, appContext.packageName)
+            putString(TestAudioDocumentsProvider.EXTRA_TARGET_PACKAGE, instrumentationPackage)
             putString(TestAudioDocumentsProvider.EXTRA_URI, uri.toString())
         }
-        val result = appContext.contentResolver.call(
-            Uri.parse("content://${TestAudioDocumentsProvider.AUTHORITY}"),
-            TestAudioDocumentsProvider.METHOD_GRANT_READ,
-            null,
-            extras,
-        )
-        check(result?.getBoolean(TestAudioDocumentsProvider.EXTRA_GRANTED) == true) {
+        val result = providerCall(TestAudioDocumentsProvider.METHOD_GRANT_READ, extras)
+        check(result?.getBoolean(TestAudioDocumentsProvider.EXTRA_RESULT) == true) {
             "Test provider did not grant the requested read URI permission"
         }
         grantedUri = uri
     }
 
+    private fun revokeReadPermission(uri: Uri) {
+        val extras = Bundle().apply {
+            putString(TestAudioDocumentsProvider.EXTRA_URI, uri.toString())
+        }
+        check(providerCall(TestAudioDocumentsProvider.METHOD_REVOKE_READ, extras)
+            ?.getBoolean(TestAudioDocumentsProvider.EXTRA_RESULT) == true) {
+            "Test provider did not revoke the read URI permission"
+        }
+    }
+
     @After
     fun cleanup() {
         importedFileName?.let(mediaStore::delete)
-        grantedUri?.let {
-            appContext.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
+        grantedUri?.let(::revokeReadPermission)
         isolatedFilesDir.deleteRecursively()
     }
 
