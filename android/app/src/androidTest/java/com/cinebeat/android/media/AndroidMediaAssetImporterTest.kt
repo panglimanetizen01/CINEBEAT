@@ -2,8 +2,8 @@ package com.cinebeat.android.media
 
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.provider.DocumentsContract
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -37,11 +37,19 @@ class AndroidMediaAssetImporterTest {
     }
 
     private fun grantReadPermission(uri: Uri) {
-        appContext.grantUriPermission(
-            appContext.packageName,
-            uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+        val extras = Bundle().apply {
+            putString(TestAudioDocumentsProvider.EXTRA_TARGET_PACKAGE, appContext.packageName)
+            putString(TestAudioDocumentsProvider.EXTRA_URI, uri.toString())
+        }
+        val result = appContext.contentResolver.call(
+            Uri.parse("content://${TestAudioDocumentsProvider.AUTHORITY}"),
+            TestAudioDocumentsProvider.METHOD_GRANT_READ,
+            null,
+            extras,
         )
+        check(result?.getBoolean(TestAudioDocumentsProvider.EXTRA_GRANTED) == true) {
+            "Test provider did not grant the requested read URI permission"
+        }
         grantedUri = uri
     }
 
