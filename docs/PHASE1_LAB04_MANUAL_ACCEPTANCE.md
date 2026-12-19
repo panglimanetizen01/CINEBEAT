@@ -69,3 +69,15 @@ For every test, record:
 ## 4. Gate policy
 
 LAB-04 remains PARTIAL until the physical Android system-picker/provider matrix and the Firefox/Safari runtime matrix have inspected evidence. Browser storage eviction remains a separate gate; API availability, persistence grant/denial, quota rollback, and user-cleared site data must be reported as distinct scenarios. No manual evidence means NOT_RUN. Phase 1 remains ACTIVE/BLOCKED until all mandatory Phase 1 labs are VERIFIED.
+
+## Current candidate APK for physical-device acceptance — 2026-12-19
+
+Use this exact build for the physical Android matrix unless a newer source SHA is explicitly selected:
+
+- Source/test commit: `a940f0c826e826503013e7d705b098c35081cb2d`.
+- GitHub Actions run: [#50475734650](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50475734650).
+- APK workflow artifact: [17305400519](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50475734650/artifacts/17305400519) (contains `app-debug.apk`).
+- Extracted APK size: 13,570,319 bytes.
+- Extracted `app-debug.apk` SHA-256: `8a591a39362a673494ac3a7037dc8248ed2bf2bd4c73fd4c6ee78b92fee8362d`.
+
+Record this exact source SHA and APK checksum in every physical-device evidence row. Do not treat APK generation or emulator instrumentation as physical-provider acceptance.
