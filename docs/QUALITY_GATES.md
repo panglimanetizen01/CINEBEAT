@@ -5,7 +5,7 @@
 - Current validation candidate source SHA: `e01c9d0d6c6a05e882882245a4ea8c3dae38120c`; branch `work/cinebeat-foundation`.
 - Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
 - CircleCI on the prior HEAD: Test Lab Catalog, Publishing Contract, Desktop, Native Audio SUCCESS; Android PENDING; Project Interchange not yet reported.
-- GitHub Actions run #50434156703 was QUEUED. The current LAB-04 provider candidate is Debug-only, signature-permission protected, and performs URI grants/revocations from the provider owner process to the instrumentation package. Candidate source SHA: `3421a706ae9cb9f9ecd9a1d4101c62b2929be508`; API 36 JUnit remains NOT_VERIFIED.
+- GitHub Actions run #50434156703 was QUEUED. The current LAB-04 provider candidate is Debug-only, signature-permission protected, and performs URI grants/revocations from the provider owner process to the instrumentation package. Candidate source SHA: `e01c9d0d6c6a05e882882245a4ea8c3dae38120c`; API 36 JUnit remains NOT_VERIFIED.
 - Earlier Chromium quota/atomic rollback evidence is valid on ancestor SHA `f5e8cd0d794e563a2e676ca5bd507d6b33b6fbfc`, not a substitute for exact-HEAD GHA.
 - Physical ACTION_OPEN_DOCUMENT provider matrix, real browser eviction, and Firefox/Safari validation remain NOT_RUN.
 
