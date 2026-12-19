@@ -1,3 +1,7 @@
+# LAB-04 — Media import and file-boundary validation
+
+**Status:** `partial`
+
 ## Exact-HEAD verification — 2026-12-19 — 75da41430a8729a7352fc119a306aad808c0c3e0
 
 - GitHub Actions run [#50446618402](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50446618402) completed SUCCESS; all five jobs and all Android steps completed SUCCESS, including assemble/JVM tests, Android/Desktop interchange, SBOM generation/upload, API 36 Room instrumentation, strict JUnit verification, and report upload.
@@ -6,10 +10,6 @@
 - CircleCI commit statuses on this exact SHA report 6/6 SUCCESS: Test Lab Catalog, Publishing Contract, Native Audio, Desktop, Android, and Project Interchange Verify.
 - Desktop CI passed typecheck, production build, its 61-test suite, Chromium IndexedDB persistence/reload, and bounded-profile quota rollback smoke. Android and Desktop dependency SBOM artifacts were generated/uploaded.
 - This verifies emulator-backed DocumentsProvider ContentResolver integration and Chromium CI behavior, not physical Android system `ACTION_OPEN_DOCUMENT` interoperability or OEM/cloud/removable-storage providers, browser storage eviction policy, or Firefox/Safari parity. LAB-04 remains PARTIAL; Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED. No merge, release, force-push, or default-branch change.
-
-# LAB-04 — Media import and file-boundary validation
-
-**Status:** `partial`
 
 ## Latest exact-HEAD verification — 2026-12-19
 
