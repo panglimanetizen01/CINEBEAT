@@ -2,12 +2,12 @@
 
 ## Current engineering checkpoint — 2026-12-19
 
-- Active branch: `work/cinebeat-foundation`; latest documentation checkpoint is maintained on `work/cinebeat-foundation`; current CI candidate commit: `9a6116abf78c1bbe82f7862d082230d6793fa4aa`. No merge or release has been performed.
+- Active branch: `work/cinebeat-foundation`; current repository/documentation HEAD: `ab4fea004c79061877ade78b384b3afb174ad6cd`. No merge or release has been performed.
 - Active phase: **Phase 1 — Engineering Foundation**. Gate: **BLOCKED**. Phases 2–5 remain LOCKED.
-- CircleCI on this exact HEAD: Test Lab Catalog, Publishing Contract, Desktop, and Native Audio SUCCESS; Android PENDING; Project Interchange has not yet reported. Do not call CircleCI green until all required contexts finish.
-- GitHub Actions run #50434156703 on this exact HEAD was QUEUED at the last observation. Previous browser-quota evidence: run #50432408763 verified Chromium `STORAGE_QUOTA` and atomic rollback, but that evidence is on ancestor SHA `f5e8cd0d794e563a2e676ca5bd507d6b33b6fbfc`, not the current HEAD.
-- LAB-04 remains PARTIAL. Android DocumentsProvider tests previously exposed (1) test fixture directory creation failure, then (2) URI-grant ownership failure. The current candidate uses a Debug-only provider, a custom signature permission, and provider-owner grant/revoke calls to the instrumentation package. Candidate implementation/CI gate commit: `9a6116abf78c1bbe82f7862d082230d6793fa4aa`; API 36 instrumentation remains NOT_VERIFIED until the strict JUnit gate passes.
-- Physical Android `ACTION_OPEN_DOCUMENT` with OEM/cloud/removable-storage providers, real browser eviction, and Firefox/Safari codec coverage remain NOT_RUN. These are not inferred from the deterministic provider fixture.
+- Current source validation candidate: `20f3994d4e38302e3bc1bade187d8a43cb3d7519`. GitHub Actions #50435086738 has Test Lab Catalog, Desktop, Publishing Contract, Native DSP, Android assemble/unit/interchange, and Android SBOM SUCCESS; API 36 connected instrumentation remains IN_PROGRESS and JUnit is not yet available. CircleCI has four SUCCESS contexts; Android PENDING and Project Interchange not reported.
+- Current HEAD GitHub Actions run #50435762177 is QUEUED; CircleCI contexts are PENDING. Exact-HEAD green status is NOT_ESTABLISHED.
+- LAB-04 remains PARTIAL. The Debug-only DocumentsProvider is signature-permission protected and grants URI access from its owner process to the instrumentation package. All three importer test cases now use that package's ContentResolver. Strict JUnit report validation and emulator logcat capture are wired into GitHub Actions. Ancestor run #50435401885 exposed a redundant mkdir in the crash-report test fixture; fixed in commit `7c746c781467ac5153286d6088371292b6cdd031`. Exact-HEAD validation is pending.
+- Physical Android `ACTION_OPEN_DOCUMENT` with OEM/cloud/removable-storage providers on a physical device, real browser eviction policy, and Firefox/Safari codec parity remain NOT_RUN. Chromium bounded-filesystem quota exhaustion and atomic rollback have prior exact-source evidence; this does not prove eviction or cross-browser parity.
 - LAB-01, LAB-02, LAB-03, LAB-06 remain governed by their current manifest evidence. No Phase 2 work starts until LAB-01, LAB-02, LAB-03, LAB-04, and LAB-06 plus both CI pipelines pass on the same exact commit.
 
 
@@ -61,15 +61,16 @@ Implemented and CI-verified on the exact checkpoint below:
 - Publishing Contract v1 semantic tests and shared provider capability registry/preflight checks.
 - Twelve test-lab inventory and CI validation.
 
-Latest exact-HEAD validation: GitHub Actions run [#50244340965](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50244340965) passed 5/5 jobs on `f6429e0663163dc67935af313445124efc32a6f4`; CircleCI reported 6/6 commit contexts SUCCESS on the same SHA. The inspected Android report artifact [17203811682](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50244340965/artifacts/17203811682) confirms 38/38 JVM tests and 37/37 API 36 emulator instrumentation tests passed, with zero failures, errors, or skips. Android SBOM generation/upload and Desktop SBOM generation also completed. See [Quality Gates](docs/QUALITY_GATES.md) for evidence and remaining scope.
+Current exact-HEAD validation: GitHub Actions run [#50435762177](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50435762177) is QUEUED on `ab4fea004c79061877ade78b384b3afb174ad6cd`; CircleCI contexts are PENDING. The closest source candidate, `20f3994d4e38302e3bc1bade187d8a43cb3d7519`, has GitHub Actions build/unit/interchange/SBOM jobs complete and API 36 instrumentation IN_PROGRESS in run [#50435086738](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50435086738). Its JUnit artifact is not yet available, so this is not an exact-HEAD pass. Historical exact-commit test evidence remains recorded in [Quality Gates](docs/QUALITY_GATES.md).
 
 Still not implemented or not fully validated:
 - Production audio playback, BPM/beat/section analysis, and Android JNI integration.
 - Whisper.cpp native integration and model management.
 - Functional timeline, template rendering, transitions, and effects.
 - FFmpeg integration and MP4 rendering.
-- Physical Android-device/Desktop file handoff and full Desktop media lifecycle.
-- Broader hostile-media corpus beyond the initial malformed MP4/invalid-byte/truncation/deadline fixtures, manual SAF/provider/device validation, user-visible import progress, low-storage pressure, real process-kill validation, Desktop media lifecycle, and real-device compatibility matrix. Startup recovery now has emulator coverage for abandoned `.part` and `.media` import states; exact-HEAD validation of the latest recovery patch is pending.
+- Physical Android-device SAF picker/provider validation, including OEM/cloud/removable-storage providers and real-device file handoff.
+- Browser eviction-policy validation and Firefox/Safari codec parity; Chromium quota-exhaustion/atomic rollback is verified only on its recorded exact source commit.
+- Any remaining adversarial cross-format fuzzing and cleanup/resource-boundary coverage beyond the verified six-format decode fixtures, 12 corrupt-payload cases, and 66 seeded mutation cases. User-visible import progress/cancellation, actual bounded-filesystem ENOSPC, and abrupt worker-process-kill recovery have prior exact-commit test evidence; they are not current implementation gaps.
 - Release license selection, Android/Gradle and repository-wide SBOM coverage, CircleCI image immutability, clean-room reproducibility, dependency provenance, and supply-chain attestation.
 
 The repository is not release-ready. Feature completion requires implementation, automated tests, relevant manual validation, error-state coverage, and current documentation.
@@ -115,7 +116,7 @@ cd android
 
 ## CI verification
 
-Latest verified implementation/test checkpoint: [GitHub Actions run #50206622937](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50206622937) on exact branch HEAD `5395459cd2c533313b9f8c49a7bb9845d729886b`. All five GitHub Actions jobs and all six CircleCI contexts passed on that SHA. The inspected Android artifact confirms 38/38 JVM unit tests and 35/35 API 36 connected instrumentation tests passed, with zero failures, errors, or skips; both LAB-04 cleanup retry/idempotency tests passed. Desktop npm audit, immutable action-pin guard, and CycloneDX SBOM generation/upload passed; the SBOM artifact was inspected (CycloneDX 1.5, 27 components, 28 dependency records). Exact artifact IDs, hashes, and remaining limits are recorded below.
+Current CI state: no all-green exact-HEAD result is established. Current documentation HEAD `ab4fea004c79061877ade78b384b3afb174ad6cd` has GHA #50435762177 QUEUED and CircleCI contexts PENDING. Source candidate `20f3994d4e38302e3bc1bade187d8a43cb3d7519` has GHA #50435086738 with five non-instrumentation jobs and Android build/interchange/SBOM successful; API 36 connected instrumentation remains IN_PROGRESS. The strict JUnit verifier must pass and its artifact must be inspected before provider tests are promoted. Historical CI and artifact evidence is retained below and in [Quality Gates](docs/QUALITY_GATES.md).
 
 ## Non-negotiable product cost policy
 
