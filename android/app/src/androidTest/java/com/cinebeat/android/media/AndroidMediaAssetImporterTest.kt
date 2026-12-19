@@ -7,6 +7,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.util.UUID
 import org.junit.After
@@ -19,9 +20,10 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class AndroidMediaAssetImporterTest {
-    private val context = ApplicationProvider.getApplicationContext<Context>()
-    private val isolatedFilesDir = File(context.filesDir, "media-import-test-" + UUID.randomUUID())
-    private val mediaContext = object : ContextWrapper(context) {
+    private val instrumentationContext = InstrumentationRegistry.getInstrumentation().context
+    private val appContext = ApplicationProvider.getApplicationContext<Context>()
+    private val isolatedFilesDir = File(appContext.filesDir, "media-import-test-" + UUID.randomUUID())
+    private val mediaContext = object : ContextWrapper(appContext) {
         override fun getFilesDir(): File = isolatedFilesDir
     }
     private lateinit var mediaStore: AppPrivateMediaStore
@@ -32,9 +34,13 @@ class AndroidMediaAssetImporterTest {
 
     @Before
     fun setUp() {
-        providerFixtureDir = context.getDir(TestAudioDocumentsProvider.PROVIDER_FIXTURE_DIRECTORY, Context.MODE_PRIVATE)
-        check(providerFixtureDir?.isDirectory == true) {
-            "Unable to create DocumentsProvider fixture directory: $providerFixtureDir"
+        providerFixtureDir = File(
+            instrumentationContext.filesDir,
+            TestAudioDocumentsProvider.PROVIDER_FIXTURE_DIRECTORY,
+        ).apply {
+            check(mkdirs() || isDirectory) {
+                "Unable to create DocumentsProvider fixture directory: $this"
+            }
         }
         check(isolatedFilesDir.mkdirs() || isolatedFilesDir.isDirectory) {
             "Unable to create isolated media-import test directory: $isolatedFilesDir"
@@ -43,7 +49,11 @@ class AndroidMediaAssetImporterTest {
     }
 
     private fun grantReadPermission(uri: Uri) {
-        context.grantUriPermission(context.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        instrumentationContext.grantUriPermission(
+            appContext.packageName,
+            uri,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+        )
         grantedUri = uri
     }
 
@@ -51,7 +61,9 @@ class AndroidMediaAssetImporterTest {
     fun cleanup() {
         importedFileName?.let(mediaStore::delete)
         sourceFile?.delete()
-        grantedUri?.let { context.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        grantedUri?.let {
+            instrumentationContext.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
         providerFixtureDir?.deleteRecursively()
         isolatedFilesDir.deleteRecursively()
     }
@@ -67,7 +79,7 @@ class AndroidMediaAssetImporterTest {
         )
         grantReadPermission(uri)
         val assetId = UUID.randomUUID().toString()
-        val imported = AndroidMediaAssetImporter(context.contentResolver, mediaStore).import(
+        val imported = AndroidMediaAssetImporter(appContext.contentResolver, mediaStore).import(
             uri = uri,
             maximumBytes = payload.size.toLong(),
             mediaAssetId = assetId,
