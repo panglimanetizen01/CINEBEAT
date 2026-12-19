@@ -1,14 +1,14 @@
 # Engineering Quality Gates
 
-## Latest gate checkpoint — 2026-12-19
+## Latest exact-HEAD CI checkpoint — 2026-12-19
 
-- Branch/source HEAD: `068d8a50976f562d4cec0a633a4689c4729517be` on `work/cinebeat-foundation`.
-- GitHub Actions run [#50444800131](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50444800131) completed SUCCESS 5/5 jobs. CircleCI reports 6/6 SUCCESS contexts on the same exact SHA.
-- Inspected Android report artifact [17291692978](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50444800131/artifacts/17291692978): JVM 42/42; API 36 instrumentation 58/58; zero failures/errors/skips. Seven required suites are present and the strict verifier logged `ANDROID INSTRUMENTATION VERIFIED`. All three DocumentsProvider importer tests passed.
-- Desktop exact-HEAD CI: 61/61 Node tests, Chromium IndexedDB persistence/reload, bounded-profile quota rollback, TypeScript build, and Vite production build all passed. Quota case: 42,000,044-byte WAV; `STORAGE_QUOTA`; project audio unchanged/null; zero timeline tracks and zero project-scoped assets.
-- Actual bounded-filesystem ENOSPC, abrupt debug worker-process-kill recovery, six-format full-track decode, and deterministic 66-case mutation corpus are verified in API 36 instrumentation.
-- Debug provider registration is in `android/app/src/debug/AndroidManifest.xml`; URI-grant control is a separate signature-protected provider. The instrumentation tests use ContentResolver and do not automate the system `ACTION_OPEN_DOCUMENT` picker.
-- Remaining LAB-04 blockers: physical Android system-picker/device tests with OEM/cloud/removable-storage providers; browser eviction policy; Firefox/Safari codec/runtime parity. LAB-04 PARTIAL; Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
+- Branch/source HEAD: `715dc9f86c59ad553be91faad2edd019bf03ea3d` on `work/cinebeat-foundation`.
+- GitHub Actions [run #50445817785](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50445817785) completed SUCCESS 5/5 jobs; CircleCI reports 6/6 SUCCESS contexts on the same exact SHA.
+- Inspected Android artifact [17292732171](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50445817785/artifacts/17292732171): JVM 42/42 across six suites and API 36 instrumentation 58/58 across seven suites, zero failures/errors/skips. Strict JUnit verification and report upload passed; all three DocumentsProvider importer tests passed.
+- Emulator logcat: zero CINEBEAT FATAL EXCEPTION or ANR markers; instrumentation exit code 0.
+- Android CycloneDX 1.6 SBOM [17292970481](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50445817785/artifacts/17292970481) contains 272 components and 273 dependency records; Desktop SBOM [17292756099](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50445817785/artifacts/17292756099) uploaded.
+- Desktop typecheck/build, 61-test suite, Chromium IndexedDB persistence/reload, and bounded-profile quota rollback passed. Native DSP, Publishing Contract, Test Lab Catalog, and project interchange passed.
+- CI evidence does not close external LAB-04 acceptance: physical Android system picker/provider matrix, browser eviction policy, and Firefox/Safari parity remain unverified. LAB-04 PARTIAL; Phase 1 BLOCKED; Phases 2–5 LOCKED.
 
 ## Required workflow
 

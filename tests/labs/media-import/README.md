@@ -2,6 +2,15 @@
 
 **Status:** `partial`
 
+## Latest exact-HEAD verification — 2026-12-19
+
+- Branch/source HEAD: `715dc9f86c59ad553be91faad2edd019bf03ea3d`; GitHub Actions [run #50445817785](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50445817785) SUCCESS 5/5; CircleCI 6/6 contexts SUCCESS on the same SHA.
+- Inspected Android report artifact [17292732171](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50445817785/artifacts/17292732171): JVM 42/42 (six suites), API 36 instrumentation 58/58 (seven suites), zero failures/errors/skips. All three DocumentsProvider importer tests passed; strict JUnit verifier and report upload succeeded.
+- Android logcat has no CINEBEAT fatal exception or ANR; instrumentation exit code 0.
+- Android CycloneDX 1.6 SBOM artifact 17292970481: 272 components, 273 dependency records. Desktop SBOM artifact 17292756099 uploaded.
+- Desktop CI passed typecheck/build, 61-test suite, Chromium persistence/reload, and bounded-profile quota rollback. CI does not validate physical system picker/provider interoperability, browser eviction, or Firefox/Safari parity.
+- LAB-04 remains PARTIAL; Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED. External blockers: physical Android `ACTION_OPEN_DOCUMENT` with OEM/cloud/removable-storage providers; browser eviction policy; Firefox/Safari codec/runtime parity.
+
 ## Purpose
 
 Validate untrusted audio asset metadata before an asset is registered or opened. The executable scope now includes a platform-independent metadata policy and bounded byte-copy primitive. Strategy B (app-private copy) is approved.
