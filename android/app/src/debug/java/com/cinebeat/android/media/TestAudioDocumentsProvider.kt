@@ -16,6 +16,9 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
     override fun onCreate(): Boolean = true
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
+        if (method != METHOD_GRANT_READ && method != METHOD_REVOKE_READ) {
+            return super.call(method, arg, extras)
+        }
         val uri = Uri.parse(requireNotNull(extras?.getString(EXTRA_URI)))
         val ownerContext = requireNotNull(context)
         require(uri.authority == AUTHORITY) { "Unexpected test provider authority" }
