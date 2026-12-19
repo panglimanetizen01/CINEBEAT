@@ -6,7 +6,7 @@ Last roadmap decision: 2026-12-19
 
 ## Latest gate checkpoint — 2026-12-19
 
-- Current documentation HEAD before this checkpoint update: `5fb1cb39853e85efffda552705458db8edced6d5`; active branch `work/cinebeat-foundation`.
+- Current validation candidate source SHA: `e01c9d0d6c6a05e882882245a4ea8c3dae38120c`; active branch `work/cinebeat-foundation`.
 - Phase 1 remains ACTIVE/BLOCKED; Phases 2–5 LOCKED.
 - CircleCI contexts on the prior exact HEAD: Test Lab Catalog, Publishing Contract, Desktop, Native Audio SUCCESS; Android PENDING; Project Interchange not yet reported.
 - GitHub Actions run #50434156703 was QUEUED. The current Android provider test implementation is Debug-only, protected by a custom signature permission, and uses provider-owner URI grant/revoke calls. Candidate source SHA: `3421a706ae9cb9f9ecd9a1d4101c62b2929be508`; API 36 JUnit NOT_RUN for that candidate at the time of this checkpoint.
