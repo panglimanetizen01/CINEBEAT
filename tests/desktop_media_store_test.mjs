@@ -19,8 +19,9 @@ class FakeTransaction {
     if (!store) throw new Error(`Missing store: ${name}`);
     return new FakeObjectStore(this, store);
   }
-  abort() {
+  abort(error) {
     if (this.aborted || this.completed) return;
+    this.error = error ?? new Error("IndexedDB transaction aborted");
     this.aborted = true;
     queueMicrotask(() => this.onabort?.({ target: this }));
   }
@@ -59,6 +60,11 @@ class FakeObjectStore {
   }
   add(value) {
     return this.transaction.schedule(() => {
+      if (this.store.quotaExceededOnAdd) {
+        const error = new Error("Simulated IndexedDB quota exhaustion");
+        error.name = "QuotaExceededError";
+        throw error;
+      }
       const key = value[this.store.keyPath];
       if (this.store.values.has(key)) {
         const error = new Error("ConstraintError");
@@ -104,12 +110,19 @@ class FakeObjectStore {
 }
 
 class FakeDatabase {
-  constructor() {
+  constructor(options = {}) {
+    this.options = options;
     this.stores = new Map();
     this.objectStoreNames = { contains: name => this.stores.has(name) };
   }
   createObjectStore(name, options) {
-    const store = { keyPath: options.keyPath, values: new Map(), indexes: new Map() };
+    const store = {
+      name,
+      keyPath: options.keyPath,
+      values: new Map(),
+      indexes: new Map(),
+      quotaExceededOnAdd: name === "assets" && this.options.quotaExceededOnAssetAdd === true,
+    };
     this.stores.set(name, store);
     return new FakeObjectStore({ schedule: operation => {
       const request = new FakeRequest();
@@ -124,7 +137,8 @@ class FakeDatabase {
 }
 
 class FakeIndexedDB {
-  constructor() {
+  constructor(options = {}) {
+    this.options = options;
     this.databases = new Map();
   }
   open(name) {
@@ -133,7 +147,7 @@ class FakeIndexedDB {
       let database = this.databases.get(name);
       const upgrade = !database;
       if (!database) {
-        database = new FakeDatabase();
+        database = new FakeDatabase(this.options);
         this.databases.set(name, database);
       }
       request.result = database;
@@ -282,6 +296,30 @@ test("Desktop media store removes the replaced project-scoped asset", async () =
     error => error instanceof DesktopMediaStoreError && error.code === "ASSET_NOT_FOUND",
   );
   assert.equal((await store.getAudioBlob(project.projectId, second.audio.assetId)).size, 16);
+});
+
+
+test("Desktop media store maps IndexedDB quota failure and preserves the project", async () => {
+  const { createDesktopMediaStore } = await import("../desktop/src/media/desktop-media-store.js");
+  const indexedDB = new FakeIndexedDB({ quotaExceededOnAssetAdd: true });
+  const store = createDesktopMediaStore({
+    indexedDB,
+    crypto: fakeCrypto(),
+    createAudioContext: fakeAudioContext,
+  });
+  const project = await store.createProject("Quota boundary");
+
+  await assert.rejects(
+    store.importAudioForProject(project.projectId, fakeFile()),
+    error => error instanceof DesktopMediaStoreError && error.code === "STORAGE_QUOTA",
+  );
+
+  const restored = await store.listProjects();
+  assert.equal(restored.length, 1);
+  assert.equal(restored[0].projectId, project.projectId);
+  assert.equal(restored[0].audio, null);
+  assert.equal(restored[0].timeline.tracks.length, 0);
+  assert.equal(indexedDB.databases.get("cinebeat-desktop").stores.get("assets").values.size, 0);
 });
 
 test("Desktop media store fails closed when importing into a missing project", async () => {
