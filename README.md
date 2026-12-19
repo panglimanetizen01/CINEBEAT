@@ -2,16 +2,15 @@
 
 ## Current engineering checkpoint — 2026-12-19
 
-- Active branch: `work/cinebeat-foundation`; current repository/documentation HEAD: `d5da02f1dd68b16ac16380b88df6e7b10e743208`. No merge or release has been performed.
+- Active branch: `work/cinebeat-foundation`; current repository/documentation HEAD: `c272087f42475cab34dc3fed37068d06d66232fe`. No merge or release has been performed.
 - Active phase: **Phase 1 — Engineering Foundation**. Gate: **BLOCKED**. Phases 2–5 remain LOCKED.
-- LAB-04 source candidate: `20f3994d4e38302e3bc1bade187d8a43cb3d7519`. The three provider-import tests use the instrumentation ContentResolver, matching the package receiving the provider-owner URI grant. Production importer/storage code is unchanged.
-- GitHub Actions #50435086738 completed 5/5 jobs SUCCESS on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`, but inspected JUnit artifact `17288395707` shows only one synthetic `testRunFailed` testcase and the message `Instrumentation run failed due to Process crashed`; zero actual instrumentation tests ran. The artifact exit-code file says 0, which is not sufficient evidence. Provider tests remain NOT_VERIFIED; crash root cause UNKNOWN pending logcat.
-- CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519` reports 6/6 SUCCESS, but CircleCI Android build/JVM-unit scope does not replace API 36 instrumentation.
-- Current HEAD GitHub Actions run #50435848535 is QUEUED. CircleCI on HEAD has Test Lab Catalog, Publishing Contract, Desktop, Native Audio SUCCESS; Android PENDING; Project Interchange has not reported.
-- Strict JUnit verification and emulator logcat capture are now part of the Android workflow. The report-fixture `FileExistsError` was corrected in `7c746c781467ac5153286d6088371292b6cdd031`; exact-HEAD execution of the strict gate is pending.
-- Physical Android `ACTION_OPEN_DOCUMENT` with OEM/cloud/removable-storage providers on a physical device, real browser eviction policy, and Firefox/Safari codec parity remain NOT_RUN. Chromium bounded-filesystem quota exhaustion and atomic rollback have prior exact-source evidence; this does not prove eviction or cross-browser parity.
+- LAB-04 validation candidate: `4609a1ade877290d66760dfcdcb37633766fa5e7`. The three provider-import tests use the instrumentation ContentResolver, matching the package receiving the provider-owner URI grant. Production importer/storage code is unchanged.
+- Prior GitHub Actions run #50435086738 completed 5/5 jobs SUCCESS on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`, but JUnit artifact `17288395707` contains only one synthetic `testRunFailed` testcase: `Instrumentation run failed due to Process crashed`. Zero actual instrumentation tests ran. The artifact exit-code file says 0, which is insufficient evidence. Provider tests remain NOT_VERIFIED; crash root cause UNKNOWN pending logcat.
+- Prior CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519` reported 6/6 SUCCESS, but its Android build/JVM-unit scope does not replace API 36 connected instrumentation.
+- Current exact-HEAD GitHub Actions run #50436283295 is QUEUED. CircleCI on HEAD: Test Lab Catalog, Publishing Contract, and Desktop SUCCESS; Native Audio and Android PENDING; Project Interchange has not reported.
+- Strict JUnit verification and emulator logcat capture are wired into GitHub Actions. The verifier requires at least 58 tests across all seven expected instrumentation classes, with zero failures/errors/skips. Its nine Python tests cover complete, crashed, failed, errored, skipped, incomplete, malformed, nonzero-exit, and missing-report cases. The report-fixture `FileExistsError` was corrected in `7c746c781467ac5153286d6088371292b6cdd031`.
+- Physical Android `ACTION_OPEN_DOCUMENT` with OEM/cloud/removable-storage providers, real browser eviction policy, and Firefox/Safari codec parity remain NOT_RUN. Chromium quota exhaustion and atomic rollback have prior source-specific evidence; this does not prove eviction or cross-browser parity.
 - LAB-01, LAB-02, LAB-03, LAB-06 remain governed by their current manifest evidence. No Phase 2 work starts until LAB-01, LAB-02, LAB-03, LAB-04, and LAB-06 plus both CI pipelines pass on the same exact commit.
-
 
 Free, offline-first cinematic music video creator for Android and Desktop.
 
