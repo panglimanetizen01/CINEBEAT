@@ -113,3 +113,12 @@ Record this exact source SHA and APK checksum in every physical-device evidence 
 - Extracted APK SHA-256: `556ba6e7160f1928f91dfd09484f7ef769bf64be55a3a016537805bc1e2c89b2`.
 - The branch's subsequent commit `b47918061fbecdf60fde6a29353eab7080b89221` changes documentation only; it does not change APK source inputs. Use this artifact for the physical-device matrix and record source SHA plus APK checksum in every evidence row.
 - Installation and physical `ACTION_OPEN_DOCUMENT`/OEM/cloud/removable-storage provider tests remain NOT_RUN until evidence is captured. Emulator DocumentsProvider instrumentation is not a substitute.
+
+
+## Exact-HEAD physical-device candidate and CI evidence — 2026-12-19 — fe02fa2263033ed87c3a2b2dfba99cb66ad33321
+
+- GitHub Actions run [#50484724189](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189) completed SUCCESS 5/5 on exact source HEAD `fe02fa2263033ed87c3a2b2dfba99cb66ad33321`; CircleCI reports 6/6 exact-SHA contexts SUCCESS.
+- Inspected JUnit artifact [17308746829](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189/artifacts/17308746829): JVM 42/42 and API 36 emulator instrumentation 58/58, zero failures/errors/skips. Strict JUnit verification and report upload succeeded. Instrumentation breakdown: Room 27, decoder 10, importer 3, app-private store 7, process-kill recovery 1, import coordinator 5, project lifecycle 5.
+- Candidate APK artifact [17308647314](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189/artifacts/17308647314); Android SBOM [17308751837](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189/artifacts/17308751837); Desktop SBOM [17308288431](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189/artifacts/17308288431).
+- The APK has been generated but physical-device installation and the system `ACTION_OPEN_DOCUMENT` / OEM / cloud / removable-storage matrix have not been executed in this evidence checkpoint. Firefox/Safari parity and browser-managed eviction also remain NOT_RUN. Do not treat emulator ContentResolver instrumentation, Chromium smoke tests, or successful artifact generation as substitutes for these external tests.
+- Use this exact source SHA and APK artifact for the next physical-device run; record the extracted APK SHA-256 after downloading and extracting it, rather than inferring it from the artifact ZIP.
