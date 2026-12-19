@@ -155,7 +155,21 @@ jobs:
           disk-size: 2048M
           disable-animations: true
           emulator-boot-timeout: 900
-          script: cd android && ./gradlew --no-daemon :app:connectedDebugAndroidTest
+          script: |
+            set -euo pipefail
+            cd android
+            set +e
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest
+            gradle_status=$?
+            set -e
+            mkdir -p app/build/outputs/androidTest-results/connected/debug
+            adb logcat -d -v threadtime > app/build/outputs/androidTest-results/connected/debug/emulator-logcat.txt || true
+            if [ "$gradle_status" -ne 0 ]; then
+              exit "$gradle_status"
+            fi
+      - name: Verify Android instrumentation JUnit results
+        if: always()
+        run: python3 scripts/ci/verify_android_instrumentation_results.py android/app/build/outputs/androidTest-results/connected/debug
       - name: Upload Android unit test reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
