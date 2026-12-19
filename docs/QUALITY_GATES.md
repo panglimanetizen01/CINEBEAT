@@ -2,12 +2,12 @@
 
 ## Latest exact-HEAD checkpoint — 2026-12-19
 
-- Current validation candidate source SHA: `e01c9d0d6c6a05e882882245a4ea8c3dae38120c`; branch `work/cinebeat-foundation`.
-- Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
-- CircleCI on the prior HEAD: Test Lab Catalog, Publishing Contract, Desktop, Native Audio SUCCESS; Android PENDING; Project Interchange not yet reported.
-- GitHub Actions run #50434156703 was QUEUED. The current LAB-04 provider candidate is Debug-only, signature-permission protected, and performs URI grants/revocations from the provider owner process to the instrumentation package. Candidate source SHA: `e01c9d0d6c6a05e882882245a4ea8c3dae38120c`; API 36 JUnit remains NOT_VERIFIED.
-- Earlier Chromium quota/atomic rollback evidence is valid on ancestor SHA `f5e8cd0d794e563a2e676ca5bd507d6b33b6fbfc`, not a substitute for exact-HEAD GHA.
-- Physical ACTION_OPEN_DOCUMENT provider matrix, real browser eviction, and Firefox/Safari validation remain NOT_RUN.
+- Current repository/documentation HEAD: `0eafd1c6607f22ccbe48920d5b504fc4d3475056`; branch `work/cinebeat-foundation`. Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
+- LAB-04 source patch `20f3994d4e38302e3bc1bade187d8a43cb3d7519` aligns all three provider-import instrumentation cases with the instrumentation ContentResolver, matching the package receiving the provider-owner URI grant. Production importer/storage code and acceptance assertions are unchanged.
+- GitHub Actions #50435086738 on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: IN_PROGRESS. Test Lab Catalog, Desktop, Publishing Contract, Native DSP SUCCESS; Android assemble/unit/interchange IN_PROGRESS. API 36 instrumentation/JUnit not yet available.
+- CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: four contexts SUCCESS (Test Lab Catalog, Publishing Contract, Desktop, Native Audio); Android PENDING and Project Interchange not yet reported.
+- GitHub Actions #50435270670 on documentation HEAD `0eafd1c6607f22ccbe48920d5b504fc4d3475056`: QUEUED. CircleCI on documentation HEAD: four SUCCESS contexts (Test Lab Catalog, Publishing Contract, Desktop, Native Audio); Android and Project Interchange not yet reported.
+- Physical Android `ACTION_OPEN_DOCUMENT`/OEM/cloud/removable-storage validation, browser eviction policy, and Firefox/Safari codec parity remain open/NOT_RUN. LAB-04 PARTIAL; Phase 1 BLOCKED.
 
 ## Required workflow
 
