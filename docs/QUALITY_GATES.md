@@ -2,11 +2,13 @@
 
 ## Latest exact-HEAD checkpoint — 2026-12-19
 
-- Current repository/documentation HEAD: `0eafd1c6607f22ccbe48920d5b504fc4d3475056`; branch `work/cinebeat-foundation`. Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
-- LAB-04 source patch `20f3994d4e38302e3bc1bade187d8a43cb3d7519` aligns all three provider-import instrumentation cases with the instrumentation ContentResolver, matching the package receiving the provider-owner URI grant. Production importer/storage code and acceptance assertions are unchanged.
-- GitHub Actions #50435086738 on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: IN_PROGRESS. Test Lab Catalog, Desktop, Publishing Contract, Native DSP SUCCESS; Android assemble/unit/interchange IN_PROGRESS. API 36 instrumentation/JUnit not yet available.
-- CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: four contexts SUCCESS (Test Lab Catalog, Publishing Contract, Desktop, Native Audio); Android PENDING and Project Interchange not yet reported.
-- GitHub Actions #50435270670 on documentation HEAD `0eafd1c6607f22ccbe48920d5b504fc4d3475056`: QUEUED. CircleCI on documentation HEAD: four SUCCESS contexts (Test Lab Catalog, Publishing Contract, Desktop, Native Audio); Android and Project Interchange not yet reported.
+- Current repository HEAD: `7c746c781467ac5153286d6088371292b6cdd031`; branch `work/cinebeat-foundation`. Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
+- LAB-04 source candidate `20f3994d4e38302e3bc1bade187d8a43cb3d7519` aligns all three provider-import instrumentation calls with the instrumentation ContentResolver, matching the package receiving the provider-owner URI grant. Production importer/storage code and acceptance assertions are unchanged.
+- GitHub Actions #50435086738 on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: Test Lab Catalog, Desktop, Publishing Contract, Native DSP, Android assemble/unit/interchange, and Android SBOM SUCCESS; API 36 instrumentation IN_PROGRESS; JUnit not yet available.
+- CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: four contexts SUCCESS (Test Lab Catalog, Publishing Contract, Desktop, Native Audio); Android PENDING; Project Interchange not reported.
+- GitHub Actions #50435673881 on current HEAD `7c746c781467ac5153286d6088371292b6cdd031` is QUEUED; CircleCI Test Lab Catalog, Publishing Contract, Desktop, Native Audio contexts are PENDING.
+- Android workflow now captures emulator logcat and requires complete JUnit XML evidence: minimum required class counts, at least 58 testcases, zero failures/errors/skips, and successful instrumentation exit code. The verifier is `scripts/ci/verify_android_instrumentation_results.py`; its unit tests are in `tests/android_instrumentation_report_test.py`.
+- GHA #50435401885 on ancestor `9109ed5e9818a17e111463507a587cc49149269a` exposed a test-harness error: `TemporaryDirectory` already creates the result directory, so an additional `results_dir.mkdir()` raised `FileExistsError`. Removed the redundant mkdir in `7c746c781467ac5153286d6088371292b6cdd031`. Exact-HEAD GHA/CircleCI verification remains pending. CircleCI publishing failures on 9109/9a have no accessible logs and remain independently unexplained.
 - Physical Android `ACTION_OPEN_DOCUMENT`/OEM/cloud/removable-storage validation, browser eviction policy, and Firefox/Safari codec parity remain open/NOT_RUN. LAB-04 PARTIAL; Phase 1 BLOCKED.
 
 ## Required workflow

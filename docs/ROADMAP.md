@@ -6,12 +6,13 @@ Last roadmap decision: 2026-12-19
 
 ## Latest gate checkpoint — 2026-12-19
 
-- Current repository/documentation HEAD: `0eafd1c6607f22ccbe48920d5b504fc4d3475056` on `work/cinebeat-foundation`. Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
-- LAB-04 source patch under validation: `20f3994d4e38302e3bc1bade187d8a43cb3d7519`. It aligns all three DocumentsProvider importer tests with the instrumentation ContentResolver, matching the package receiving the provider-owner URI grant. Production importer/storage code is unchanged.
-- GitHub Actions run [#50435086738](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50435086738) on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519` is IN_PROGRESS. Test Lab Catalog, Desktop, Publishing Contract, and Native DSP jobs are SUCCESS; Android assemble/unit/interchange is IN_PROGRESS. API 36 instrumentation and JUnit artifact are NOT_RUN/not yet available.
-- CircleCI on the same source SHA: Test Lab Catalog, Publishing Contract, Desktop, Native Audio SUCCESS; Android PENDING. Project Interchange status has not yet been reported. Do not claim CircleCI green.
-- GitHub Actions run [#50435270670](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50435270670) on documentation HEAD `0eafd1c6607f22ccbe48920d5b504fc4d3475056` is QUEUED. CircleCI reports four SUCCESS contexts (Test Lab Catalog, Publishing Contract, Desktop, Native Audio); Android and Project Interchange have not yet reported.
-- Physical Android `ACTION_OPEN_DOCUMENT` with OEM/cloud/removable-storage providers on a physical device, browser eviction policy, and Firefox/Safari codec parity remain open/NOT_RUN. LAB-04 remains PARTIAL. No phase transition is authorized.
+- Current repository HEAD: `7c746c781467ac5153286d6088371292b6cdd031` on `work/cinebeat-foundation`. Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
+- LAB-04 source candidate: `20f3994d4e38302e3bc1bade187d8a43cb3d7519`. All three DocumentsProvider importer tests use the instrumentation ContentResolver, matching the package receiving the provider-owner URI grant. Production importer/storage code is unchanged.
+- GitHub Actions run [#50435086738](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50435086738) on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: Test Lab Catalog, Desktop, Publishing Contract, Native DSP SUCCESS; Android build/interchange/SBOM SUCCESS; API 36 instrumentation IN_PROGRESS. JUnit not yet available.
+- CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: Test Lab Catalog, Publishing Contract, Desktop, Native Audio SUCCESS; Android PENDING; Project Interchange not reported.
+- GitHub Actions run [#50435673881](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50435673881) on current HEAD `7c746c781467ac5153286d6088371292b6cdd031` is QUEUED. CircleCI Test Lab Catalog, Publishing Contract, Desktop, and Native Audio contexts are PENDING.
+- A strict instrumentation-report gate was added to the Android workflow. GitHub Actions #50435401885 on ancestor `9109ed5e9818a17e111463507a587cc49149269a` failed Publishing Contract because `tests/android_instrumentation_report_test.py` called `mkdir()` on a directory already created by `TemporaryDirectory`. Corrected in `7c746c781467ac5153286d6088371292b6cdd031`; exact-HEAD validation is pending. CircleCI Publishing Contract failures were observed on 9109/9a, but CircleCI logs were not accessible, so their root cause is not independently confirmed.
+- Physical Android `ACTION_OPEN_DOCUMENT` with OEM/cloud/removable-storage providers on a physical device, browser eviction policy, and Firefox/Safari codec parity remain open/NOT_RUN. LAB-04 remains PARTIAL; no phase transition is authorized.
 
 This is the canonical product-development roadmap. It supersedes the former Phase 0–8 sequencing. Historical notes elsewhere in this repository remain evidence snapshots, not current phase authorization.
 
