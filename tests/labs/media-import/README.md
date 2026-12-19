@@ -625,3 +625,10 @@ Test-only correction `c5ec3f6c551eddcf4e4137cc139b061bf4c33247` creates and veri
 - CircleCI Publishing Contract is SUCCESS on current candidate branch HEAD `4609a1ade877290d66760dfcdcb37633766fa5e7`; Test Lab Catalog and Desktop are also SUCCESS, Native Audio/Android still pending. The prior GHA log showed the remaining publishing-contract tests passed, with only the fixture setup error.
 - Expanded `tests/android_instrumentation_report_test.py` to nine cases: complete suite, process crash, JUnit failure, JUnit error, skipped test, incomplete required class, malformed XML, nonzero Gradle exit code, and missing report. Local Python validation of the advisory and instrumentation report tests: 23 tests PASS; exact-HEAD CircleCI Publishing Contract is the authoritative full-suite CI evidence.
 - Exact-HEAD GitHub Actions run #50436211342 was QUEUED at latest observation. Android instrumentation false-green guard remains NOT_VERIFIED until this run captures logcat and the JUnit report passes the strict validator. LAB-04 PARTIAL; Phase 1 BLOCKED.
+
+
+## JUnit false-green fixture replay — validator behavior confirmed — 2026-12-19
+
+- Replayed the previously uploaded Android JUnit artifact `17287697826` from run #50434053343 through the repository's `verify_android_instrumentation_results.py` validator in the working container. The validator exited `1` as intended and reported: only 1 instrumentation testcase versus minimum 58; all seven required test classes missing; and `testRunFailed` with `Instrumentation run failed due to Process crashed`.
+- This confirms the strict validator rejects the exact false-green artifact that earlier CI marked SUCCESS. It does not identify the emulator crash root cause. The current API 36 rerun must still capture logcat and pass the full suite before LAB-04 can advance.
+- Exact-HEAD GitHub Actions #50436283295 was still running at latest observation; CircleCI on current documentation HEAD had Test Lab Catalog, Publishing Contract, Desktop, Native Audio SUCCESS and Android PENDING.
