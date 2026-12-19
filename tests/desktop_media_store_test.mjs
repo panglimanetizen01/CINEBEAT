@@ -353,7 +353,7 @@ test("Desktop media store requests persistent browser storage once and reports a
   });
   assert.equal(await store.requestPersistentStorage(), "granted");
   assert.equal(await store.requestPersistentStorage(), "granted");
-  assert.equal(persistedCalls, 1);
+  assert.equal(persistedCalls, 0);
   assert.equal(persistCalls, 1);
 });
 

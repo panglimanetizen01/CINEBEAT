@@ -125,29 +125,43 @@ export function createDesktopMediaStore(options = {}) {
   const indexedDb = options.indexedDB ?? globalThis.indexedDB;
   const cryptoProvider = options.crypto ?? globalThis.crypto;
   const storageManager = options.storageManager ?? globalThis.navigator?.storage;
+  let knownPersistenceStatus;
   let persistenceRequest;
 
   async function getStoragePersistenceStatus() {
-    if (!storageManager || typeof storageManager.persisted !== "function") return "unavailable";
-    try {
-      return await storageManager.persisted() ? "granted" : "denied";
-    } catch {
-      return "unavailable";
+    if (!storageManager || typeof storageManager.persisted !== "function") {
+      knownPersistenceStatus = "unavailable";
+      return knownPersistenceStatus;
     }
+    try {
+      knownPersistenceStatus = await storageManager.persisted() ? "granted" : "denied";
+    } catch {
+      knownPersistenceStatus = "unavailable";
+    }
+    return knownPersistenceStatus;
   }
 
   function requestPersistentStorage() {
     if (!persistenceRequest) {
-      persistenceRequest = (async () => {
-        if (!storageManager) return "unavailable";
-        if (await getStoragePersistenceStatus() === "granted") return "granted";
-        if (typeof storageManager.persist !== "function") return "unavailable";
+      if (knownPersistenceStatus === "granted") {
+        persistenceRequest = Promise.resolve("granted");
+      } else if (!storageManager || typeof storageManager.persist !== "function") {
+        persistenceRequest = getStoragePersistenceStatus().then(status => status === "granted" ? "granted" : "unavailable");
+      } else {
         try {
-          return await storageManager.persist() ? "granted" : "denied";
+          // Invoke persist synchronously from the initiating user action before any await.
+          persistenceRequest = Promise.resolve(storageManager.persist()).then(granted => {
+            knownPersistenceStatus = granted ? "granted" : "denied";
+            return knownPersistenceStatus;
+          }).catch(() => {
+            knownPersistenceStatus = "unavailable";
+            return knownPersistenceStatus;
+          });
         } catch {
-          return "unavailable";
+          knownPersistenceStatus = "unavailable";
+          persistenceRequest = Promise.resolve(knownPersistenceStatus);
         }
-      })();
+      }
     }
     return persistenceRequest;
   }
