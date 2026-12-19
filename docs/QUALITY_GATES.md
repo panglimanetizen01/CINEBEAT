@@ -1,14 +1,15 @@
 # Engineering Quality Gates
 
-## Latest exact-HEAD checkpoint — 2026-12-19
+## Latest gate checkpoint — 2026-12-19
 
-- Current repository/documentation HEAD: `c272087f42475cab34dc3fed37068d06d66232fe`; branch `work/cinebeat-foundation`. Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
-- LAB-04 validation candidate `4609a1ade877290d66760dfcdcb37633766fa5e7` uses the instrumentation ContentResolver for provider calls/imports, matching the URI-grant target package. Production importer/storage code is unchanged.
-- Prior GitHub Actions #50435086738 completed 5/5 jobs SUCCESS, but inspected JUnit artifact `17288395707` reports only synthetic `testRunFailed` / `Process crashed`; zero real instrumentation tests executed despite exit-code file 0. Root cause UNKNOWN pending logcat.
-- Prior CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: 6/6 SUCCESS. Current HEAD CircleCI: Test Lab Catalog, Publishing Contract, Desktop SUCCESS; Native Audio and Android PENDING; Project Interchange not reported.
-- Current exact-HEAD GitHub Actions #50436283295 is QUEUED. The Android workflow captures emulator logcat and validates JUnit for at least 58 tests across seven expected classes, zero failures/errors/skips, and a successful exit code. Validator: `scripts/ci/verify_android_instrumentation_results.py`; nine unit tests: `tests/android_instrumentation_report_test.py`.
-- The redundant `TemporaryDirectory` setup error in the report-test fixture was fixed in `7c746c781467ac5153286d6088371292b6cdd031`. Exact-HEAD strict-gate execution remains pending.
-- Physical `ACTION_OPEN_DOCUMENT`, OEM/cloud/removable-storage matrix, real browser eviction, and Firefox/Safari validation remain NOT_RUN. LAB-04 PARTIAL; Phase 1 BLOCKED.
+- Branch/source HEAD: `068d8a50976f562d4cec0a633a4689c4729517be` on `work/cinebeat-foundation`.
+- GitHub Actions run [#50444800131](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50444800131) completed SUCCESS 5/5 jobs. CircleCI reports 6/6 SUCCESS contexts on the same exact SHA.
+- Inspected Android report artifact [17291692978](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50444800131/artifacts/17291692978): JVM 42/42; API 36 instrumentation 58/58; zero failures/errors/skips. Seven required suites are present and the strict verifier logged `ANDROID INSTRUMENTATION VERIFIED`. All three DocumentsProvider importer tests passed.
+- Desktop exact-HEAD CI: 61/61 Node tests, Chromium IndexedDB persistence/reload, bounded-profile quota rollback, TypeScript build, and Vite production build all passed. Quota case: 42,000,044-byte WAV; `STORAGE_QUOTA`; project audio unchanged/null; zero timeline tracks and zero project-scoped assets.
+- Actual bounded-filesystem ENOSPC, abrupt debug worker-process-kill recovery, six-format full-track decode, and deterministic 66-case mutation corpus are verified in API 36 instrumentation.
+- Debug provider registration is in `android/app/src/debug/AndroidManifest.xml`; URI-grant control is a separate signature-protected provider. The instrumentation tests use ContentResolver and do not automate the system `ACTION_OPEN_DOCUMENT` picker.
+- Remaining LAB-04 blockers: physical Android system-picker/device tests with OEM/cloud/removable-storage providers; browser eviction policy; Firefox/Safari codec/runtime parity. LAB-04 PARTIAL; Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
+
 ## Required workflow
 
 Every change follows DIAGNOSIS → PATCH → TEST → VERIFY.

@@ -6,13 +6,14 @@ Last roadmap decision: 2026-12-19
 
 ## Latest gate checkpoint — 2026-12-19
 
-- Current repository/documentation HEAD: `c272087f42475cab34dc3fed37068d06d66232fe` on `work/cinebeat-foundation`. Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
-- LAB-04 validation candidate: `4609a1ade877290d66760dfcdcb37633766fa5e7`. Provider-import tests use the instrumentation ContentResolver, matching the package receiving provider-owner URI grants. Production importer/storage code is unchanged.
-- Prior GitHub Actions #50435086738 on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519` was 5/5 jobs SUCCESS, but JUnit artifact `17288395707` contains only one synthetic `testRunFailed` case with `Instrumentation run failed due to Process crashed`; zero actual instrumentation tests ran. Exit-code file says 0. Android instrumentation is NOT_VERIFIED; crash root cause UNKNOWN pending logcat.
-- Prior CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: 6/6 SUCCESS; this does not replace API 36 connected instrumentation.
-- Current exact-HEAD GitHub Actions run #50436283295 is QUEUED. CircleCI on HEAD: Test Lab Catalog, Publishing Contract, Desktop SUCCESS; Native Audio and Android PENDING; Project Interchange not reported.
-- Strict JUnit validation and emulator logcat capture are wired into GitHub Actions. The verifier requires at least 58 tests across all seven expected classes, with zero failures/errors/skips. Nine Python tests cover complete, crash, failure, error, skip, incomplete class, malformed XML, nonzero exit, and missing report. The report-fixture setup error was fixed in `7c746c781467ac5153286d6088371292b6cdd031`.
-- Physical `ACTION_OPEN_DOCUMENT` provider matrix, real browser eviction, and Firefox/Safari codec parity remain NOT_RUN. LAB-04 remains PARTIAL; no phase transition is authorized.
+- Branch/source HEAD: `068d8a50976f562d4cec0a633a4689c4729517be` on `work/cinebeat-foundation`.
+- GitHub Actions run [#50444800131](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50444800131) completed SUCCESS 5/5 jobs. CircleCI reports 6/6 SUCCESS contexts on the same exact SHA.
+- Inspected Android report artifact [17291692978](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50444800131/artifacts/17291692978): JVM 42/42; API 36 instrumentation 58/58; zero failures/errors/skips. Seven required suites are present and the strict verifier logged `ANDROID INSTRUMENTATION VERIFIED`. All three DocumentsProvider importer tests passed.
+- Desktop exact-HEAD CI: 61/61 Node tests, Chromium IndexedDB persistence/reload, bounded-profile quota rollback, TypeScript build, and Vite production build all passed. Quota case: 42,000,044-byte WAV; `STORAGE_QUOTA`; project audio unchanged/null; zero timeline tracks and zero project-scoped assets.
+- Actual bounded-filesystem ENOSPC, abrupt debug worker-process-kill recovery, six-format full-track decode, and deterministic 66-case mutation corpus are verified in API 36 instrumentation.
+- Debug provider registration is in `android/app/src/debug/AndroidManifest.xml`; URI-grant control is a separate signature-protected provider. The instrumentation tests use ContentResolver and do not automate the system `ACTION_OPEN_DOCUMENT` picker.
+- Remaining LAB-04 blockers: physical Android system-picker/device tests with OEM/cloud/removable-storage providers; browser eviction policy; Firefox/Safari codec/runtime parity. LAB-04 PARTIAL; Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
+
 ## Non-negotiable execution rules
 
 1. A phase may start only after every mandatory acceptance criterion for the preceding phase is verified.
@@ -93,7 +94,7 @@ Objective: establish stable repository, architecture, data, persistence, import,
 - Real-device/provider, ENOSPC, and process-kill requirements have evidence; an unavailable environment remains BLOCKED and prevents gate passage.
 - All documentation and Notion Skill are synchronized to the verified commit/state.
 
-**Current known restriction:** LAB-04 is PARTIAL. Prior evidence covers deterministic cleanup/retry/sync failures and database close/reopen recovery, but does not establish real ENOSPC/full-disk, abrupt OS process kill/power loss, physical SAF provider/device behavior, expanded hostile-media coverage, or Desktop media lifecycle. Do not enter Phase 2.
+**Current known restriction:** LAB-04 is PARTIAL. Exact-HEAD evidence now verifies actual bounded-filesystem ENOSPC, abrupt worker-process-kill recovery, six-format decode, the 66-case deterministic mutation corpus, Android API 36 ContentResolver DocumentsProvider integration, Desktop media lifecycle, Chromium persistence/reload, and bounded-profile quota rollback. Physical Android system ACTION_OPEN_DOCUMENT/provider/device behavior, browser eviction policy, and Firefox/Safari parity remain unverified. Do not enter Phase 2.
 
 ## Phase 2 — Core Engine & Playback (LOCKED)
 

@@ -26,7 +26,7 @@ Validate untrusted audio asset metadata before an asset is registered or opened.
 - Accepted declared MIME types: `audio/aac`, `audio/flac`, `audio/mp4`, `audio/mpeg`, `audio/ogg`, `audio/wav`, and `audio/x-wav`.
 - Provider-reported size may be unknown. If present it must be positive and no larger than the caller-supplied maximum. Actual copied bytes are authoritative and bounded by `BoundedMediaCopier`; no product-wide maximum is hard-coded.
 
-The MIME type and size are provider-supplied metadata. They are not proof of the actual file format or safe decoder behavior. `AndroidAudioDecoderValidator` feeds the selected audio track to the platform decoder until output EOS, requires input EOS and at least one non-empty non-codec-config output buffer, and enforces a five-minute wall-clock deadline. This is full-track decode validation. Valid AAC/M4A, truncated-container, and decoder-deadline instrumentation cases have been implemented and covered by historical exact-commit Android test evidence; broader device-specific decoder behavior remains subject to physical-device validation. The current provider URI-grant patch still requires exact-commit JUnit verification.
+The MIME type and size are provider-supplied metadata. They are not proof of the actual file format or safe decoder behavior. `AndroidAudioDecoderValidator` feeds the selected audio track to the platform decoder until output EOS, requires input EOS and at least one non-empty non-codec-config output buffer, and enforces a five-minute wall-clock deadline. This is full-track decode validation. Valid AAC/M4A, truncated-container, and decoder-deadline instrumentation cases have been implemented and covered by historical exact-commit Android test evidence; broader device-specific decoder behavior remains subject to physical-device validation. The Debug-only provider-owner URI-grant implementation is verified by the exact-HEAD API 36 JUnit report on SHA `068d8a50976f562d4cec0a633a4689c4729517be` (run #50444800131). Physical system-picker/device/provider coverage remains open.
 
 ## CI coverage
 
@@ -39,7 +39,7 @@ The MIME type and size are provider-supplied metadata. They are not proof of the
 - Room v2 media registry, project-scoped links, `RoomMediaAssetImporter`, and `ProjectAudioImportCoordinator` are implemented in source. The importer creates an `IMPORTING` row, copies and validates the media, then marks it `READY` but unlinked. The coordinator uses `RoomProjectRepository.replaceAudioIfUnchanged` to compare the original audio snapshot and atomically persist the latest project document plus the media link. Concurrent unrelated project edits are preserved; a concurrent audio replacement aborts and cleans up the new unlinked asset.
 - `CinebeatApplication` now invokes `MediaAssetRecovery` on an IO application scope at process startup; failures are logged without crashing startup, and pending rows remain retryable.
 - `AndroidAudioDecoderValidator` now drains the selected track through output EOS with a five-minute wall-clock deadline and requires input EOS plus decoded payload. Instrumentation source now generates a short AAC/M4A fixture with Android MediaCodec/MediaMuxer and covers successful decode-through-EOS, truncated-container rejection, and injected decoder-deadline failure. These new tests are committed; execution on this exact commit remains pending. Malformed/hostile media corpus, low-storage/process-death recovery, and physical-device/provider coverage remain open.
-- Desktop media import/decoding and the cross-platform asset lifecycle are implemented (IndexedDB project documents, Blob-backed project-scoped media, Web Audio decode validation, atomic project/media updates, replacement cleanup, reload restoration, and preview). Desktop Node tests, Chromium browser smoke/quota boundary, and production build are covered by GitHub Actions on prior exact source commits; the current source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519` has its Desktop job SUCCESS in run #50435086738. Browser eviction policy and Firefox/Safari codec parity remain NOT_RUN.
+- Desktop media import/decoding and the cross-platform asset lifecycle are implemented (IndexedDB project documents, Blob-backed project-scoped media, Web Audio decode validation, atomic project/media updates, replacement cleanup, reload restoration, and preview). Exact-HEAD GitHub Actions run #50444800131 on `068d8a50976f562d4cec0a633a4689c4729517be` passed 61/61 Desktop Node tests, real Chromium persistence/reload and bounded-filesystem quota rollback smoke, TypeScript project build, and Vite production build. Browser eviction policy and Firefox/Safari codec parity remain NOT_RUN.
 - Android import UI displays structured stage/byte progress and exposes Cancel import. A percentage is shown only when the provider reports a positive size; unknown-size imports report actual copied bytes without estimating a denominator. Cancellation is cooperative between provider reads and during decoder work; an individual blocking provider `InputStream.read()` cannot be interrupted. The UI still does not impose a product-wide byte ceiling; bounded fixed-buffer copying remains enforced with an explicit caller-supplied maximum.
 
 ## Promotion criteria
@@ -296,14 +296,17 @@ A new API 36 instrumentation case, `recoveryRemovesAbandonedPartialImportAfterDa
 
 LAB-04 is a mandatory Phase 1 gate under the five-phase sequential roadmap. Existing deterministic tests for partial writes, sync failure, deletion retry, and database close/reopen recovery are useful verified slices, but they do not satisfy the remaining real-environment acceptance criteria.
 
-Remaining mandatory validation:
-- [ ] Real ENOSPC/full-filesystem or controlled low-storage test with retained evidence.
-- [ ] Abrupt OS process-kill recovery (database close/reopen is not equivalent).
-- [ ] Physical Android device SAF import across representative document providers.
-- [ ] Expanded malformed/hostile-media corpus with decoder failure behavior verified.
-- [ ] Desktop media lifecycle implementation and tests, or an explicitly approved and documented product/platform boundary.
+Verified on exact HEAD `068d8a50976f562d4cec0a633a4689c4729517be` (GitHub Actions #50444800131; CircleCI 6/6 contexts on the same SHA):
+- [x] Actual bounded-filesystem ENOSPC cleanup and abrupt separate-worker-process-kill recovery.
+- [x] Six-format full-track decode and deterministic 66-case seeded mutation corpus.
+- [x] Strict API 36 JUnit suite: 58/58 tests, seven required classes, zero failures/errors/skips; includes all three provider-import tests.
+- [x] Desktop lifecycle Node suite: 61/61; Chromium IndexedDB persistence/reload and bounded-profile quota rollback; TypeScript and Vite production build.
 
-Until every applicable item is verified and the LAB-04 lab owner records the evidence, LAB-04 remains PARTIAL and Phase 2 remains LOCKED.
+Remaining mandatory validation:
+- [ ] Physical Android system `ACTION_OPEN_DOCUMENT` flow on a physical device with representative OEM, cloud, and removable-storage providers. Emulator `ContentResolver` tests are not equivalent.
+- [ ] Browser storage eviction-policy behavior and Firefox/Safari codec/runtime parity. Current browser runtime evidence is Chromium only.
+
+Until the physical-device/provider and cross-browser/eviction criteria are verified (or the acceptance boundary is formally changed by an authorized decision), LAB-04 remains PARTIAL and Phase 2 remains LOCKED.
 
 ## Phase 1 gate status — PARTIAL (updated 2026-12-18)
 
@@ -415,7 +418,7 @@ Phase 1 remains ACTIVE / BLOCKED; LAB-04 remains PARTIAL. The remaining mandator
 The following implementation section supersedes the original file-picker-only gap. Desktop media lifecycle implementation is now present in source and its Chromium runtime smoke has passed on exact HEAD `5a771bfbac9903ef367136578eef51424e2d9ac1` (GitHub Actions run [#478](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50343887839), Desktop job SUCCESS). Firefox/Safari codec parity and storage quota/eviction behavior remain NOT_RUN; physical Android SAF/provider/device validation remains a separate blocker.
 
 
-## Desktop project/media lifecycle implementation
+## Desktop project/media lifecycle implementation — exact-HEAD CI VERIFIED
 
 - Project Format v1 documents persist in IndexedDB under stable project IDs.
 - Audio bytes persist as project-scoped Blob records, separate from the portable project JSON.
@@ -424,7 +427,7 @@ The following implementation section supersedes the original file-picker-only ga
 - The asset Blob and updated project document are written in one IndexedDB read-write transaction. Replaced project-scoped assets no longer referenced by the new document are removed in the same transaction.
 - The UI restores the latest local project on reload, retrieves the persisted Blob, and provides local audio preview with object-URL cleanup.
 - Node tests cover decoder success/failure, MIME and byte budgets, decoded duration/sample limits, sanitized display names, project persistence, media replacement cleanup, and missing-project failure using an in-memory IndexedDB test double.
-- Exact-HEAD CI is pending for this implementation. Real-browser codec/quota/eviction matrix and physical Android SAF/provider/device validation remain open.
+- Exact-HEAD GitHub Actions run #50444800131 on SHA `068d8a50976f562d4cec0a633a4689c4729517be` passed 61/61 Node tests, Chromium persistence/reload and quota rollback smoke, TypeScript build, and Vite production build. Firefox/Safari codec parity and browser eviction policy remain NOT_RUN; physical Android SAF/provider/device validation remains a separate blocker.
 
 
 ## Expanded Android adversarial media corpus — exact source commit pending final CI
@@ -434,11 +437,11 @@ The Android instrumentation test `exercisesBoundedDeterministicMutationsAcrossSu
 Source SHA: `33bb98f967313cdf49c61945c58be95e90456903`. GitHub Actions Android instrumentation and CircleCI Android exact-SHA results are pending; do not mark this corpus VERIFIED until the JUnit artifact and exact-SHA status contexts are inspected.
 
 
-## Android SAF DocumentsProvider boundary tests — IMPLEMENTED, exact-HEAD validation pending
+## Android SAF DocumentsProvider boundary tests — API 36 VERIFIED on exact HEAD 068d8a5
 
-A test-only Android `DocumentsProvider` is registered in the `androidTest` manifest with the platform-required `android.permission.MANAGE_DOCUMENTS` provider protection and document-provider metadata. Instrumentation tests grant narrow read access to a generated document URI and exercise the actual `ContentResolver` path consumed by `AndroidMediaAssetImporter`.
+The test-only `TestAudioDocumentsProvider` is registered in the Debug variant manifest at `android/app/src/debug/AndroidManifest.xml`, not in the instrumentation manifest. It uses the platform-required `android.permission.MANAGE_DOCUMENTS` protection and document-provider metadata. URI grant/revoke control is deliberately separated into `TestAudioDocumentsGrantProvider`, protected by the app-specific signature permission `com.cinebeat.android.permission.TEST_DOCUMENTS_PROVIDER`; the instrumentation APK requests that signature permission in `android/app/src/androidTest/AndroidManifest.xml`. Both providers and the recovery worker are Debug-only and are absent from the Release variant.
 
-The tests cover: normal document metadata and byte-for-byte copy into app-private storage; provider-reported unknown size with a stream exactly at the configured byte ceiling; and an oversized provider stream that must fail while leaving neither a temporary `.part` file nor a final `.media` file. This validates a DocumentsProvider implementation and the import boundary on the API 36 emulator. It does not automate the system `ACTION_OPEN_DOCUMENT` chooser, nor does it replace physical-device validation against OEM, removable-storage, and cloud providers. Exact-HEAD CI is pending.
+Exact-HEAD GitHub Actions run [#50444800131](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50444800131) on `068d8a50976f562d4cec0a633a4689c4729517be` passed the strict API 36 JUnit gate: 58/58 instrumentation tests, seven required suites, zero failures/errors/skips. All three `AndroidMediaAssetImporterTest` cases passed: normal document metadata and byte-for-byte copy into app-private storage; unknown-size provider stream within the configured limit; and unknown-size oversized stream rejection with partial-file cleanup. These tests exercise provider-owned URI grants and the actual `ContentResolver` importer path on the API 36 emulator. They do not launch the system `ACTION_OPEN_DOCUMENT` chooser and do not replace physical-device validation against OEM, removable-storage, and cloud providers.
 
 
 ## Desktop multi-project lifecycle tests
@@ -648,3 +651,16 @@ Test-only correction `c5ec3f6c551eddcf4e4137cc139b061bf4c33247` creates and veri
 - Root cause: debug manifest protected `TestAudioDocumentsProvider` with `com.cinebeat.android.permission.TEST_DOCUMENTS_PROVIDER`, while Android requires `android.permission.MANAGE_DOCUMENTS` for a `DocumentsProvider` implementation.
 - Patch `76ddedfdda02c0351ea14e504abb9134050dc32f`: set the platform-required permission on the DocumentsProvider; add separate `TestAudioDocumentsGrantProvider` with the existing custom signature permission for narrowly scoped grant/revoke operations; route instrumentation control calls to its distinct authority. Follow-up `55167278ec129a68a8e982a92634d2d0ccb50c41` explicitly validates the nullable Bundle argument.
 - Status: IMPLEMENTED_NOT_VERIFIED. Exact-HEAD GitHub Actions #50444740456 was queued at this record. Required next proof: inspect connected JUnit XML and logcat on the exact source SHA; require at least 58 cases across all seven declared classes and zero failures/errors/skips. Physical `ACTION_OPEN_DOCUMENT` and real OEM/cloud/removable-storage providers remain NOT_RUN.
+
+
+## Exact-HEAD verification — Android DocumentsProvider and cross-platform media — 2026-12-19
+
+- Repository branch: `work/cinebeat-foundation`; source/documentation SHA at this checkpoint: `068d8a50976f562d4cec0a633a4689c4729517be`.
+- GitHub Actions run [#50444800131](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50444800131) completed SUCCESS 5/5 jobs: Publishing Contract, Native DSP, Test Lab Catalog, Desktop, and Android.
+- CircleCI commit contexts are 6/6 SUCCESS on the same SHA: publishing-contract, test-lab-catalog, desktop, native-audio, android, and project-interchange-verify.
+- Downloaded and inspected Android report artifact [17291692978](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50444800131/artifacts/17291692978). Android JVM tests: 42/42; API 36 connected instrumentation: 58/58; zero failures, errors, or skipped tests. The strict workflow verifier logged `ANDROID INSTRUMENTATION VERIFIED` and enumerated all seven required suites: Room 27, decoder 10, DocumentsProvider importer 3, private media store 7, process-kill recovery 1, import coordinator 5, project lifecycle 5.
+- The three `AndroidMediaAssetImporterTest` cases passed on this exact SHA. This verifies the Debug-only DocumentsProvider/owner-issued URI-grant path through ContentResolver on the API 36 emulator. It does not verify the system `ACTION_OPEN_DOCUMENT` chooser or physical OEM/cloud/removable-storage providers.
+- Desktop exact-HEAD job passed 61/61 Node tests, Chromium IndexedDB persistence/reload smoke, real bounded-profile quota failure (42,000,044-byte WAV; `STORAGE_QUOTA`; project audio null; zero timeline tracks and zero project-scoped asset rows), TypeScript build, and Vite production build.
+- Native DSP, Publishing Contract, Test Lab Catalog, and project interchange jobs completed successfully. Android and Desktop dependency SBOM artifacts were generated; this checkpoint does not claim repository-wide SBOM coverage.
+- Emulator logcat includes unrelated Google Play services/system ANR and permission warnings; no CINEBEAT fatal exception or instrumentation `testRunFailed` appears. The JUnit report and strict verifier are the primary test evidence.
+- LAB-04 remains PARTIAL because physical Android system-picker/provider/device validation and browser eviction plus Firefox/Safari parity remain open. Phase 1 remains ACTIVE/BLOCKED; Phases 2–5 remain LOCKED. Local Gradle remains NOT_RUN. No merge, release, force-push, or default-branch modification.
