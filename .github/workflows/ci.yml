@@ -111,6 +111,7 @@ jobs:
       - name: Prepare Desktop-generated interchange project
         run: node tests/project_interchange.mjs prepare
       - name: Assemble, test, and verify Android/Desktop interchange
+        id: android_build
         working-directory: android
         run: |
           ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
@@ -165,7 +166,7 @@ jobs:
           emulator-boot-timeout: 900
           script: bash -euo pipefail -c 'cd android; set +e; ./gradlew --no-daemon :app:connectedDebugAndroidTest; gradle_status=$?; set -e; mkdir -p app/build/outputs/androidTest-results/connected/debug; adb logcat -d -v threadtime > app/build/outputs/androidTest-results/connected/debug/emulator-logcat.txt || true; exit "$gradle_status"'
       - name: Verify Android instrumentation JUnit results
-        if: always()
+        if: always() && steps.android_build.outcome == 'success'
         run: python3 scripts/ci/verify_android_instrumentation_results.py android/app/build/outputs/androidTest-results/connected/debug
       - name: Upload Android unit test reports
         if: always()
