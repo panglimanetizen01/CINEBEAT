@@ -110,7 +110,7 @@ class AndroidMediaAssetImporterTest {
         )
         grantReadPermission(uri)
         val assetId = UUID.randomUUID().toString()
-        val imported = AndroidMediaAssetImporter(appContext.contentResolver, mediaStore).import(
+        val imported = AndroidMediaAssetImporter(instrumentationContext.contentResolver, mediaStore).import(
             uri = uri,
             maximumBytes = payload.size.toLong(),
             mediaAssetId = assetId,
@@ -132,7 +132,7 @@ class AndroidMediaAssetImporterTest {
         grantReadPermission(uri)
         val assetId = UUID.randomUUID().toString()
         try {
-            AndroidMediaAssetImporter(appContext.contentResolver, mediaStore).import(
+            AndroidMediaAssetImporter(instrumentationContext.contentResolver, mediaStore).import(
                 uri = uri,
                 maximumBytes = 4_096L,
                 mediaAssetId = assetId,
