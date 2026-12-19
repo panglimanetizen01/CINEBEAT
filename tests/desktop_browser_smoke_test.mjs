@@ -99,7 +99,14 @@ const desktopDir = new URL("../desktop/", import.meta.url);
 const chrome = chooseChrome();
 const devPort = await reservePort();
 const debugPort = await reservePort();
-const profileDir = await mkdtemp(join(tmpdir(), "cinebeat-chrome-"));
+const profileRoot = process.env.CINEBEAT_CHROME_PROFILE_ROOT ?? tmpdir();
+const requireQuotaTest = process.env.CINEBEAT_REQUIRE_QUOTA_TEST === "1";
+const profileFs = await statfs(profileRoot);
+const profileFsBytes = Number(profileFs.blocks) * Number(profileFs.bsize);
+if (requireQuotaTest && (profileFsBytes < 48 * 1024 * 1024 || profileFsBytes > 96 * 1024 * 1024)) {
+  throw new Error(`Quota integration requires a bounded 48–96 MiB profile filesystem; ${profileRoot} has ${profileFsBytes} bytes.`);
+}
+const profileDir = await mkdtemp(join(profileRoot, "cinebeat-chrome-"));
 const devServer = spawn("npm", ["run", "dev", "--", "--host", "127.0.0.1", "--port", String(devPort), "--strictPort"], {
   cwd: desktopDir,
   detached: true,
