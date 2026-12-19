@@ -2,13 +2,13 @@
 
 ## Latest exact-HEAD checkpoint — 2026-12-19
 
-- Current repository HEAD: `7c746c781467ac5153286d6088371292b6cdd031`; branch `work/cinebeat-foundation`. Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
+- Current repository/documentation HEAD: `d5da02f1dd68b16ac16380b88df6e7b10e743208`; branch `work/cinebeat-foundation`. Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
 - LAB-04 source candidate `20f3994d4e38302e3bc1bade187d8a43cb3d7519` aligns all three provider-import instrumentation calls with the instrumentation ContentResolver, matching the package receiving the provider-owner URI grant. Production importer/storage code and acceptance assertions are unchanged.
-- GitHub Actions #50435086738 on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: Test Lab Catalog, Desktop, Publishing Contract, Native DSP, Android assemble/unit/interchange, and Android SBOM SUCCESS; API 36 instrumentation IN_PROGRESS; JUnit not yet available.
-- CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: four contexts SUCCESS (Test Lab Catalog, Publishing Contract, Desktop, Native Audio); Android PENDING; Project Interchange not reported.
-- GitHub Actions #50435673881 on current HEAD `7c746c781467ac5153286d6088371292b6cdd031` is QUEUED; CircleCI Test Lab Catalog, Publishing Contract, Desktop, Native Audio contexts are PENDING.
-- Android workflow now captures emulator logcat and requires complete JUnit XML evidence: minimum required class counts, at least 58 testcases, zero failures/errors/skips, and successful instrumentation exit code. The verifier is `scripts/ci/verify_android_instrumentation_results.py`; its unit tests are in `tests/android_instrumentation_report_test.py`.
-- GHA #50435401885 on ancestor `9109ed5e9818a17e111463507a587cc49149269a` exposed a test-harness error: `TemporaryDirectory` already creates the result directory, so an additional `results_dir.mkdir()` raised `FileExistsError`. Removed the redundant mkdir in `7c746c781467ac5153286d6088371292b6cdd031`. Exact-HEAD GHA/CircleCI verification remains pending. CircleCI publishing failures on 9109/9a have no accessible logs and remain independently unexplained.
+- GitHub Actions #50435086738 completed 5/5 jobs SUCCESS, but Android JUnit artifact `17288395707` was inspected: one synthetic `testRunFailed` failure reports `Instrumentation run failed due to Process crashed`; zero real testcases executed. `test-result-exit-code.txt` says `0`. Therefore the Android job's green conclusion did not establish instrumentation success. Root cause remains UNKNOWN pending emulator logcat.
+- CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: 6/6 SUCCESS; its Android job does not replace API 36 connected instrumentation.
+- Current HEAD GitHub Actions #50435848535 is QUEUED. CircleCI on HEAD: four SUCCESS contexts (Test Lab Catalog, Publishing Contract, Desktop, Native Audio); Android PENDING; Project Interchange not reported.
+- Android workflow captures emulator logcat and validates JUnit reports for minimum suite counts, at least 58 tests, zero failures/errors/skips, and successful exit code. The report verifier is `scripts/ci/verify_android_instrumentation_results.py`; tests are in `tests/android_instrumentation_report_test.py`. The verifier is expected to reject the synthetic crash report; exact-HEAD execution is pending.
+- GHA #50435401885 on ancestor `9109ed5e9818a17e111463507a587cc49149269a` exposed a test-harness error: `TemporaryDirectory` already creates the result directory, so a redundant `results_dir.mkdir()` raised `FileExistsError`. Fixed in `7c746c781467ac5153286d6088371292b6cdd031`. CircleCI Publishing Contract on current HEAD is SUCCESS; its earlier failure logs were inaccessible.
 - Physical Android `ACTION_OPEN_DOCUMENT`/OEM/cloud/removable-storage validation, browser eviction policy, and Firefox/Safari codec parity remain open/NOT_RUN. LAB-04 PARTIAL; Phase 1 BLOCKED.
 
 ## Required workflow

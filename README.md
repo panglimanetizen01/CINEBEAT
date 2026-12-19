@@ -2,11 +2,13 @@
 
 ## Current engineering checkpoint — 2026-12-19
 
-- Active branch: `work/cinebeat-foundation`; current repository/documentation HEAD: `ab4fea004c79061877ade78b384b3afb174ad6cd`. No merge or release has been performed.
+- Active branch: `work/cinebeat-foundation`; current repository/documentation HEAD: `d5da02f1dd68b16ac16380b88df6e7b10e743208`. No merge or release has been performed.
 - Active phase: **Phase 1 — Engineering Foundation**. Gate: **BLOCKED**. Phases 2–5 remain LOCKED.
-- Current source validation candidate: `20f3994d4e38302e3bc1bade187d8a43cb3d7519`. GitHub Actions #50435086738 has Test Lab Catalog, Desktop, Publishing Contract, Native DSP, Android assemble/unit/interchange, and Android SBOM SUCCESS; API 36 connected instrumentation remains IN_PROGRESS and JUnit is not yet available. CircleCI has four SUCCESS contexts; Android PENDING and Project Interchange not reported.
-- Current HEAD GitHub Actions run #50435762177 is QUEUED; CircleCI contexts are PENDING. Exact-HEAD green status is NOT_ESTABLISHED.
-- LAB-04 remains PARTIAL. The Debug-only DocumentsProvider is signature-permission protected and grants URI access from its owner process to the instrumentation package. All three importer test cases now use that package's ContentResolver. Strict JUnit report validation and emulator logcat capture are wired into GitHub Actions. Ancestor run #50435401885 exposed a redundant mkdir in the crash-report test fixture; fixed in commit `7c746c781467ac5153286d6088371292b6cdd031`. Exact-HEAD validation is pending.
+- LAB-04 source candidate: `20f3994d4e38302e3bc1bade187d8a43cb3d7519`. The three provider-import tests use the instrumentation ContentResolver, matching the package receiving the provider-owner URI grant. Production importer/storage code is unchanged.
+- GitHub Actions #50435086738 completed 5/5 jobs SUCCESS on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`, but inspected JUnit artifact `17288395707` shows only one synthetic `testRunFailed` testcase and the message `Instrumentation run failed due to Process crashed`; zero actual instrumentation tests ran. The artifact exit-code file says 0, which is not sufficient evidence. Provider tests remain NOT_VERIFIED; crash root cause UNKNOWN pending logcat.
+- CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519` reports 6/6 SUCCESS, but CircleCI Android build/JVM-unit scope does not replace API 36 instrumentation.
+- Current HEAD GitHub Actions run #50435848535 is QUEUED. CircleCI on HEAD has Test Lab Catalog, Publishing Contract, Desktop, Native Audio SUCCESS; Android PENDING; Project Interchange has not reported.
+- Strict JUnit verification and emulator logcat capture are now part of the Android workflow. The report-fixture `FileExistsError` was corrected in `7c746c781467ac5153286d6088371292b6cdd031`; exact-HEAD execution of the strict gate is pending.
 - Physical Android `ACTION_OPEN_DOCUMENT` with OEM/cloud/removable-storage providers on a physical device, real browser eviction policy, and Firefox/Safari codec parity remain NOT_RUN. Chromium bounded-filesystem quota exhaustion and atomic rollback have prior exact-source evidence; this does not prove eviction or cross-browser parity.
 - LAB-01, LAB-02, LAB-03, LAB-06 remain governed by their current manifest evidence. No Phase 2 work starts until LAB-01, LAB-02, LAB-03, LAB-04, and LAB-06 plus both CI pipelines pass on the same exact commit.
 
@@ -61,7 +63,7 @@ Implemented and CI-verified on the exact checkpoint below:
 - Publishing Contract v1 semantic tests and shared provider capability registry/preflight checks.
 - Twelve test-lab inventory and CI validation.
 
-Current exact-HEAD validation: GitHub Actions run [#50435762177](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50435762177) is QUEUED on `ab4fea004c79061877ade78b384b3afb174ad6cd`; CircleCI contexts are PENDING. The closest source candidate, `20f3994d4e38302e3bc1bade187d8a43cb3d7519`, has GitHub Actions build/unit/interchange/SBOM jobs complete and API 36 instrumentation IN_PROGRESS in run [#50435086738](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50435086738). Its JUnit artifact is not yet available, so this is not an exact-HEAD pass. Historical exact-commit test evidence remains recorded in [Quality Gates](docs/QUALITY_GATES.md).
+Current exact-HEAD validation: GitHub Actions run [#50435848535](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50435848535) is QUEUED on `d5da02f1dd68b16ac16380b88df6e7b10e743208`. CircleCI has four SUCCESS contexts on this SHA; Android is PENDING and Project Interchange has not reported. The source candidate run [#50435086738](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50435086738) completed 5/5 jobs, but its inspected JUnit artifact `17288395707` contains only a synthetic process-crash failure and zero actual instrumentation testcases. The strict JUnit verifier must run on exact HEAD before instrumentation can be trusted. Historical exact-commit evidence remains recorded in [Quality Gates](docs/QUALITY_GATES.md).
 
 Still not implemented or not fully validated:
 - Production audio playback, BPM/beat/section analysis, and Android JNI integration.
@@ -116,7 +118,7 @@ cd android
 
 ## CI verification
 
-Current CI state: no all-green exact-HEAD result is established. Current documentation HEAD `ab4fea004c79061877ade78b384b3afb174ad6cd` has GHA #50435762177 QUEUED and CircleCI contexts PENDING. Source candidate `20f3994d4e38302e3bc1bade187d8a43cb3d7519` has GHA #50435086738 with five non-instrumentation jobs and Android build/interchange/SBOM successful; API 36 connected instrumentation remains IN_PROGRESS. The strict JUnit verifier must pass and its artifact must be inspected before provider tests are promoted. Historical CI and artifact evidence is retained below and in [Quality Gates](docs/QUALITY_GATES.md).
+Current CI state: no all-green exact-HEAD result is established. Current repository HEAD `d5da02f1dd68b16ac16380b88df6e7b10e743208` has GHA #50435848535 QUEUED and CircleCI four SUCCESS contexts with Android PENDING and Project Interchange not reported. Source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519` has GHA #50435086738 5/5 jobs SUCCESS, but its inspected JUnit artifact `17288395707` reports an instrumentation process crash with zero real tests executed. Do not infer instrumentation success from the job conclusion or exit-code file. The strict JUnit verifier must pass and its artifact must be inspected before provider tests are promoted. Historical CI and artifact evidence is retained below and in [Quality Gates](docs/QUALITY_GATES.md).
 
 ## Non-negotiable product cost policy
 
