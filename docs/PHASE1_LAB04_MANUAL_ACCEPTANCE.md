@@ -135,3 +135,15 @@ Record this exact source SHA and APK checksum in every physical-device evidence 
 - Candidate APK artifact: [17308647314](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189/artifacts/17308647314); extracted APK SHA-256: `05312b516a8554ce5393cf04e86e8416195eec7838cb06665ede13e27eafa1cd`.
 - CI workflow trigger note: `.github/workflows/ci.yml` runs on pushes to `work/**` and pull requests targeting `main`. This documentation branch is therefore placed under `work/**` so its push receives the repository CI workflow; the PR still targets `work/cinebeat-foundation` and is not a Phase 1 product-code merge.
 - These tracking changes do not change acceptance outcomes. Physical Android provider/device tests, Firefox/Safari parity, and browser-managed eviction remain NOT_RUN; LAB-04 remains PARTIAL and Phase 1 remains BLOCKED.
+
+## New Android physical-device candidate — 2026-12-19 — source SHA 64189bf611103670225d291cb91ae6fbcbf8e28a
+
+- GitHub Actions run [#50486045068, attempt 2](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50486045068).
+- Android assemble, JVM unit-test, Android/Desktop interchange verification, APK upload, and Android CycloneDX SBOM generation/upload completed successfully in the observed attempt.
+- APK artifact: [17308739604](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50486045068/artifacts/17308739604) (ZIP contains `app-debug.apk`; archive integrity verified).
+- Extracted APK size: 13,570,319 bytes.
+- Extracted APK SHA-256: `beba57b62162289ceab3711f18b8e97bd787dae573ff8482c12f5bd95dacb6e6`.
+- Android SBOM artifact: [17308913358](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50486045068/artifacts/17308913358); CycloneDX 1.6 JSON parsed successfully (272 components, 273 dependency records).
+- Room emulator instrumentation was still IN_PROGRESS at the latest inspection. No JUnit XML results from attempt 2 have been verified; an earlier-attempt report artifact contained Room schema JSON only and is not evidence of test execution.
+- This APK is a candidate for physical-device acceptance. Record the exact source SHA and APK checksum for every test. Installation and the system `ACTION_OPEN_DOCUMENT` / OEM / cloud / removable-storage matrix remain NOT_RUN until evidence is captured. Firefox/Safari parity and browser-managed eviction also remain NOT_RUN.
+- Tracking issue: [#3](https://github.com/panglimanetizen01/CINEBEAT/issues/3). LAB-04 remains PARTIAL and Phase 1 remains BLOCKED.
