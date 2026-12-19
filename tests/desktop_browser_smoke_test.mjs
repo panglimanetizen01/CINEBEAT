@@ -107,6 +107,8 @@ const devServer = spawn("npm", ["run", "dev", "--", "--host", "127.0.0.1", "--po
 });
 let browser;
 let cdp;
+const origin = `http://127.0.0.1:${devPort}`;
+let quotaOverrideActive = false;
 try {
   await waitFor("Vite development server", async () => {
     const response = await fetch(`http://127.0.0.1:${devPort}/`);
@@ -213,8 +215,69 @@ try {
   if (!restored?.restored || restored.audioBytes !== 44 + 4410 * 2 || restored.projectCount !== 1) {
     throw new Error(`Desktop IndexedDB did not survive a browser reload: ${JSON.stringify(restored)}`);
   }
-  console.log(JSON.stringify({ browser: version.Browser, imported, restored }));
+  const quotaProject = await evaluate(cdp, `(async () => {
+    const { createDesktopMediaStore } = await import("/src/media/desktop-media-store.js");
+    return await createDesktopMediaStore().createProject("Chromium quota boundary");
+  })()`);
+  const quotaBefore = await cdp.call("Storage.getUsageAndQuota", { origin });
+  if (!Number.isFinite(quotaBefore.usage)) {
+    throw new Error(`Chromium did not report IndexedDB storage usage: ${JSON.stringify(quotaBefore)}`);
+  }
+  await cdp.call("Storage.overrideQuotaForOrigin", { origin, quotaSize: 1 });
+  quotaOverrideActive = true;
+  const quotaAfter = await cdp.call("Storage.getUsageAndQuota", { origin });
+  if (!quotaAfter.overrideActive || quotaAfter.quota !== 1) {
+    throw new Error(`Chromium quota override was not applied: ${JSON.stringify(quotaAfter)}`);
+  }
+  const quotaTest = await evaluate(cdp, `(async () => {
+    const { createDesktopMediaStore } = await import("/src/media/desktop-media-store.js");
+    const store = createDesktopMediaStore();
+    const sourceBlob = await store.getAudioBlob(${JSON.stringify(imported.projectId)}, ${JSON.stringify(imported.secondAssetId)});
+    let failure = null;
+    try {
+      await store.importAudioForProject(
+        ${JSON.stringify(quotaProject.projectId)},
+        new File([sourceBlob], "quota-boundary.wav", { type: "audio/wav" }),
+      );
+    } catch (error) {
+      failure = { code: error.code, name: error.name };
+    }
+    const projects = await store.listProjects();
+    const project = projects.find(item => item.projectId === ${JSON.stringify(quotaProject.projectId)});
+    const database = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("cinebeat-desktop", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const assetCount = await new Promise((resolve, reject) => {
+      const transaction = database.transaction("assets", "readonly");
+      const request = transaction.objectStore("assets").getAll();
+      let records = [];
+      request.onsuccess = () => { records = request.result; };
+      request.onerror = () => reject(request.error);
+      transaction.oncomplete = () => resolve(records.filter(asset => asset.projectId === ${JSON.stringify(quotaProject.projectId)}).length);
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error ?? new Error("Quota verification transaction aborted"));
+    });
+    database.close();
+    return {
+      errorCode: failure?.code ?? null,
+      projectAudio: project?.audio ?? null,
+      timelineTrackCount: project?.timeline.tracks.length ?? -1,
+      assetCount,
+    };
+  })()`);
+  if (quotaTest.errorCode !== "STORAGE_QUOTA" || quotaTest.projectAudio !== null ||
+      quotaTest.timelineTrackCount !== 0 || quotaTest.assetCount !== 0) {
+    throw new Error(`Desktop browser quota rollback failed: ${JSON.stringify(quotaTest)}`);
+  }
+  await cdp.call("Storage.overrideQuotaForOrigin", { origin });
+  quotaOverrideActive = false;
+  console.log(JSON.stringify({ browser: version.Browser, imported, restored, quotaTest }));
 } finally {
+  if (quotaOverrideActive && cdp) {
+    try { await cdp.call("Storage.overrideQuotaForOrigin", { origin }); } catch { /* Browser teardown will discard the isolated profile. */ }
+  }
   cdp?.close();
   stopProcess(browser);
   stopProcess(devServer);
