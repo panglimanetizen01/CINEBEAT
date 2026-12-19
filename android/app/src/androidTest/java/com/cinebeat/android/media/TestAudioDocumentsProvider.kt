@@ -6,7 +6,7 @@ import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.DocumentsProvider
-import java.io.File
+import java.io.IOException
 
 /** Test-only real DocumentsProvider used to exercise the ContentResolver/SAF boundary. */
 class TestAudioDocumentsProvider : DocumentsProvider() {
@@ -43,45 +43,58 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
     }
 
     override fun openDocument(documentId: String, mode: String, signal: CancellationSignal?): ParcelFileDescriptor {
-        return ParcelFileDescriptor.open(documentFile(documentId), ParcelFileDescriptor.MODE_READ_ONLY)
+        require(mode == "r") { "Test provider only supports read access" }
+        val document = testDocument(documentId)
+        val payload = ByteArray(document.sizeBytes) { index -> (index % document.patternModulus).toByte() }
+        val pipe = ParcelFileDescriptor.createPipe()
+        Thread({
+            try {
+                ParcelFileDescriptor.AutoCloseOutputStream(pipe[1]).use { output ->
+                    output.write(payload)
+                }
+            } catch (_: IOException) {
+                // The importer may close the read side early after enforcing its streaming limit.
+                try { pipe[1].close() } catch (_: IOException) { }
+            }
+        }, "cinebeat-test-documents-provider-writer").apply {
+            isDaemon = true
+            start()
+        }
+        return pipe[0]
     }
 
     private fun documentRow(documentId: String, columns: Array<String>): Array<Any?> {
-        val file = documentFile(documentId)
-        val isUnknownSize = documentId.contains("unknown-size") || documentId.contains("over-limit")
-        val displayName = when {
-            documentId.contains("unknown-size") -> "unknown-size.wav"
-            documentId.contains("over-limit") -> "over-limit.wav"
-            else -> "provider-fixture.wav"
-        }
+        val document = testDocument(documentId)
         return Array<Any?>(columns.size) { index ->
             when (columns[index]) {
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID -> documentId
-                DocumentsContract.Document.COLUMN_DISPLAY_NAME -> displayName
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME -> document.displayName
                 DocumentsContract.Document.COLUMN_MIME_TYPE -> "audio/wav"
-                DocumentsContract.Document.COLUMN_SIZE -> if (isUnknownSize) null else file.length()
+                DocumentsContract.Document.COLUMN_SIZE -> if (document.reportSize) document.sizeBytes.toLong() else null
                 DocumentsContract.Document.COLUMN_FLAGS -> 0
-                DocumentsContract.Document.COLUMN_LAST_MODIFIED -> file.lastModified()
+                DocumentsContract.Document.COLUMN_LAST_MODIFIED -> 0L
                 else -> null
             }
         }
     }
 
-    private fun documentFile(documentId: String): File {
-        require(documentId.matches(Regex("[A-Za-z0-9._-]{1,160}"))) { "Invalid test document ID" }
-        val directory = File(requireNotNull(context).filesDir, PROVIDER_FIXTURE_DIRECTORY)
-        check(directory.isDirectory) { "Test provider fixture directory is unavailable: $directory" }
-        val file = File(directory, documentId)
-        check(file.canonicalFile.parentFile == directory.canonicalFile && file.isFile) {
-            "Test document is not present in the provider cache directory"
-        }
-        return file
+    private fun testDocument(documentId: String): TestDocument = when (documentId) {
+        "fixture-16384" -> TestDocument("provider-fixture.wav", 16_384, reportSize = true, patternModulus = 251)
+        "unknown-size-8192" -> TestDocument("unknown-size.wav", 8_192, reportSize = false, patternModulus = 239)
+        "over-limit-16384" -> TestDocument("over-limit.wav", 16_384, reportSize = true, patternModulus = 223)
+        else -> throw IllegalArgumentException("Unknown test document ID: $documentId")
     }
+
+    private data class TestDocument(
+        val displayName: String,
+        val sizeBytes: Int,
+        val reportSize: Boolean,
+        val patternModulus: Int,
+    )
 
     companion object {
         const val AUTHORITY = "com.cinebeat.android.test.audio.documents"
         const val ROOT_ID = "test-root"
-        const val PROVIDER_FIXTURE_DIRECTORY = "cinebeat-documents-provider-fixtures"
         const val ROOT_DOCUMENT_ID = "root"
         private val ROOT_COLUMNS = arrayOf(
             DocumentsContract.Root.COLUMN_ROOT_ID,
