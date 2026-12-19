@@ -155,18 +155,7 @@ jobs:
           disk-size: 2048M
           disable-animations: true
           emulator-boot-timeout: 900
-          script: |
-            set -euo pipefail
-            cd android
-            set +e
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest
-            gradle_status=$?
-            set -e
-            mkdir -p app/build/outputs/androidTest-results/connected/debug
-            adb logcat -d -v threadtime > app/build/outputs/androidTest-results/connected/debug/emulator-logcat.txt || true
-            if [ "$gradle_status" -ne 0 ]; then
-              exit "$gradle_status"
-            fi
+          script: bash -euo pipefail -c 'cd android; set +e; ./gradlew --no-daemon :app:connectedDebugAndroidTest; gradle_status=$?; set -e; mkdir -p app/build/outputs/androidTest-results/connected/debug; adb logcat -d -v threadtime > app/build/outputs/androidTest-results/connected/debug/emulator-logcat.txt || true; exit "$gradle_status"'
       - name: Verify Android instrumentation JUnit results
         if: always()
         run: python3 scripts/ci/verify_android_instrumentation_results.py android/app/build/outputs/androidTest-results/connected/debug
