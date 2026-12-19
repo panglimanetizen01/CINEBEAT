@@ -959,3 +959,9 @@ Runs #488 and #489 completed FAILURE. Inspected Android JUnit artifacts `1724983
 - The Debug-only DocumentsProvider now declares app-specific signature permission `com.cinebeat.android.permission.TEST_DOCUMENTS_PROVIDER`; the instrumentation APK requests that permission in `android/app/src/androidTest/AndroidManifest.xml`. The provider is therefore not anonymously callable by arbitrary apps in Debug builds. Release variant remains unaffected because the provider class/registration live only under `src/debug`.
 - The provider's restricted `ContentProvider.call` interface grants/revokes URI read access from the provider owner process to the expected instrumentation package only. The importer still opens the URI through ContentResolver, and the provider streams deterministic payloads through a pipe. This is a test fixture, not production SAF picker implementation.
 - Signature permission wiring was added in source commits `151f3b83ed409b6d73c566a5fbbd7a42401af73b` and `3421a706ae9cb9f9ecd9a1d4101c62b2929be508`. Exact-HEAD API 36 instrumentation and signature-permission installation are pending; do not mark provider tests VERIFIED until the JUnit artifact is inspected.
+
+
+## URI grant test caller identity alignment — 2026-12-19
+
+- The provider-owner grant endpoint issues the read grant to the instrumentation package. The importer test now uses `InstrumentationRegistry.getInstrumentation().context.contentResolver` for both the provider call and the importer, so the Binder caller identity matches the package receiving the URI grant. The private media store remains rooted in the target app's isolated files directory; production importer code remains unchanged.
+- Candidate source commit: `e01c9d0d6c6a05e882882245a4ea8c3dae38120c`. Exact-HEAD GitHub Actions/CircleCI validation and API 36 JUnit are pending. The test provider is Debug-only and signature-permission protected.
