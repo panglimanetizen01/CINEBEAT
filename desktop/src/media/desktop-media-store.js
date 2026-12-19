@@ -139,8 +139,9 @@ export function createDesktopMediaStore(options = {}) {
   function requestPersistentStorage() {
     if (!persistenceRequest) {
       persistenceRequest = (async () => {
-        if (!storageManager || typeof storageManager.persist !== "function") return "unavailable";
+        if (!storageManager) return "unavailable";
         if (await getStoragePersistenceStatus() === "granted") return "granted";
+        if (typeof storageManager.persist !== "function") return "unavailable";
         try {
           return await storageManager.persist() ? "granted" : "denied";
         } catch {

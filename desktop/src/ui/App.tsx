@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import capabilityRegistryJson from "../../../core/publishing-contract/v1/provider-capability-registry-v1.json";
 import { evaluateDestinations, type PreflightDestination } from "../publishing/preflight.js";
-import { createDesktopMediaStore, DesktopMediaStoreError } from "../media/desktop-media-store.js";
+import { createDesktopMediaStore, DesktopMediaStoreError, type StoragePersistenceStatus } from "../media/desktop-media-store.js";
 import type { ProjectV1 } from "../project/project-format-v1.js";
 
 const templates = ["Romantic", "Sad", "Fantasy", "Dark", "Modern Pop"] as const;
@@ -24,8 +24,6 @@ const destinationLabels: Record<string, string> = {
   "spotify/spotify_audio_release": "Spotify audio release",
   "spotify/spotify_music_video": "Spotify music video",
 };
-
-type StoragePersistenceStatus = "granted" | "denied" | "unavailable";
 
 function describeStoragePersistence(status: StoragePersistenceStatus): string {
   if (status === "granted") {
