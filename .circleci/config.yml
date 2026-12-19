@@ -1,5 +1,8 @@
 version: 2.1
 
+orbs:
+  browser-tools: circleci/browser-tools@1.1.0
+
 jobs:
   test-lab-catalog:
     docker:
@@ -29,10 +32,11 @@ jobs:
 
   desktop:
     docker:
-      - image: cimg/node:22.12.0
+      - image: cimg/node:22.12.0-browsers
     working_directory: ~/project
     steps:
       - checkout
+      - browser-tools/install-browser-tools
       - restore_cache:
           keys:
             - npm-v2-{{ checksum "desktop/package-lock.json" }}
@@ -57,6 +61,12 @@ jobs:
       - run:
           name: Run publishing preflight and Project Format tests
           command: npm --prefix desktop test
+      - run:
+          name: Verify Chromium IndexedDB, decoded audio, and real quota exhaustion
+          command: npm --prefix desktop run test:browser
+          environment:
+            CINEBEAT_CHROME_PROFILE_ROOT: /dev/shm
+            CINEBEAT_REQUIRE_QUOTA_TEST: "1"
       - run:
           name: Prepare Desktop-generated interchange project
           command: node tests/project_interchange.mjs prepare
