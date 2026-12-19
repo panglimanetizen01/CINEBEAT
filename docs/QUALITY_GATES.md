@@ -983,3 +983,10 @@ Runs #488 and #489 completed FAILURE. Inspected Android JUnit artifacts `1724983
 - Added `scripts/ci/verify_android_instrumentation_results.py`: it requires at least 58 testcases, all seven expected instrumentation test classes, zero failures/errors/skips, and valid JUnit XML. It explicitly rejects the one-test `testRunFailed` report even when Gradle exits 0. Added Python unit tests in `tests/android_instrumentation_report_test.py` for complete, crashed, failed, skipped, and missing-report cases.
 - Updated GitHub Actions emulator script to capture `adb logcat -d -v threadtime` into the Android test artifact before emulator teardown, and added an `if: always()` JUnit verification step before artifact upload. This makes missing/crashed/incomplete instrumentation a hard CI failure and preserves logs for diagnosis.
 - CI/test commits: `c3dd49ed40e9a77452181f2cd9f3aa68ddccd0fc`, `c2ca1b09e315c85df3048559925a1b4c03185e87`, `9109ed5e9818a17e111463507a587cc49149269a`. Exact-HEAD GHA/CircleCI validation is pending. LAB-04 remains PARTIAL; Phase 1 BLOCKED.
+
+
+## Instrumentation report validator unit tests — 2026-12-19
+
+- Added `tests/android_instrumentation_report_test.py` to verify the JUnit gate accepts a complete 58-test/seven-class suite and rejects process-crash, failure, skip, and missing-report cases. The test file is discovered by the repository's existing `*_test.py` Python test pattern.
+- Exact CI candidate now includes the validator, its unit tests, logcat capture, and always-run JUnit gate at commit `9a6116abf78c1bbe82f7862d082230d6793fa4aa`. GitHub Actions run #50435493839 was QUEUED at the last observation; exact-HEAD CircleCI contexts were pending.
+- The current emulator crash remains UNKNOWN pending logcat from the next instrumentation run. LAB-04 PARTIAL; Phase 1 BLOCKED.
