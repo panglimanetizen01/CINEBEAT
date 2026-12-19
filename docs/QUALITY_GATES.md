@@ -890,3 +890,11 @@ Runs #488 and #489 completed FAILURE. Inspected Android JUnit artifacts `1724983
 - Production importer, private media store, persistence logic, and acceptance assertions are unchanged. The DocumentsProvider remains declared with `MANAGE_DOCUMENTS` and URI-grant support; no production permission policy was weakened.
 - Source patch HEAD: `76b2b8f6ab37610375b56edf9f6cd485cbc35990`. GitHub Actions run #50431299863 was QUEUED at the latest observation; exact-HEAD instrumentation/JUnit is NOT_RUN pending run completion. CircleCI exact-HEAD statuses have not yet been observed. Do not mark the provider tests VERIFIED until the API 36 JUnit artifact is inspected.
 - LAB-04 remains PARTIAL; Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED. Physical Android `ACTION_OPEN_DOCUMENT` with OEM/cloud/removable-storage providers and device validation remain external acceptance requirements. Desktop Firefox/Safari codec parity and IndexedDB quota/eviction remain NOT_RUN.
+
+
+## Desktop IndexedDB quota rollback coverage — 2026-12-19
+
+- Added deterministic quota-failure coverage in `tests/desktop_media_store_test.mjs` (source commit `a382b8642c1fdbbc21561b3d563242173f8bfff1`). The fake IndexedDB can now inject a `QuotaExceededError` on asset insertion and preserves the transaction error for realistic abort propagation.
+- The new test asserts the store maps quota exhaustion to `DesktopMediaStoreError.code === "STORAGE_QUOTA"`, leaves the project audio reference and timeline unchanged, and stores no partial asset. This is deterministic unit-test coverage only; it does not prove real browser quota/eviction behavior.
+- Browser quota/eviction and cross-browser codec parity (Firefox/Safari) remain NOT_RUN. Chromium browser persistence smoke remains separately evidenced by its earlier exact-commit CI run.
+- This test-only change does not alter production media-store code. Exact-HEAD Node/Chromium CI on the updated branch is pending; do not promote the browser quota/eviction criterion based on the fake IndexedDB test.
