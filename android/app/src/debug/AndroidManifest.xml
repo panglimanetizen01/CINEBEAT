@@ -5,5 +5,18 @@
             android:name=".media.AbruptImportWorkerService"
             android:exported="false"
             android:process=":media_recovery_worker" />
+        <provider
+            android:name="com.cinebeat.android.media.TestAudioDocumentsProvider"
+            android:authorities="com.cinebeat.android.test.audio.documents"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.content.DOCUMENT_PROVIDER"
+                android:value="true" />
+        </provider>
     </application>
 </manifest>
