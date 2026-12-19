@@ -125,3 +125,13 @@ Record this exact source SHA and APK checksum in every physical-device evidence 
 - APK size: 13,570,319 bytes. Artifact ZIP SHA-256: `06cc63d62cf1eb066277d400d0a1afe0dcc8331dbc78da86e511835a87667a28`; ZIP integrity check passed.
 - The APK has been generated but physical-device installation and the system `ACTION_OPEN_DOCUMENT` / OEM / cloud / removable-storage matrix have not been executed in this evidence checkpoint. Firefox/Safari parity and browser-managed eviction also remain NOT_RUN. Do not treat emulator ContentResolver instrumentation, Chromium smoke tests, or successful artifact generation as substitutes for these external tests.
 - Use this exact source SHA and APK artifact for the next physical-device run; record the extracted APK SHA-256 after downloading and extracting it, rather than inferring it from the artifact ZIP.
+
+
+## Acceptance execution tracking — 2026-12-19
+
+- GitHub tracking issue: [#3 — Physical Android and Firefox/Safari acceptance matrix](https://github.com/panglimanetizen01/CINEBEAT/issues/3).
+- Candidate Android application ID: `com.cinebeat.android` (from `android/app/build.gradle.kts`).
+- Candidate source SHA: `fe02fa2263033ed87c3a2b2dfba99cb66ad33321`; workflow run [#50484724189](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189).
+- Candidate APK artifact: [17308647314](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189/artifacts/17308647314); extracted APK SHA-256: `05312b516a8554ce5393cf04e86e8416195eec7838cb06665ede13e27eafa1cd`.
+- CI workflow trigger note: `.github/workflows/ci.yml` runs on pushes to `work/**` and pull requests targeting `main`. This documentation branch is therefore placed under `work/**` so its push receives the repository CI workflow; the PR still targets `work/cinebeat-foundation` and is not a Phase 1 product-code merge.
+- These tracking changes do not change acceptance outcomes. Physical Android provider/device tests, Firefox/Safari parity, and browser-managed eviction remain NOT_RUN; LAB-04 remains PARTIAL and Phase 1 remains BLOCKED.
