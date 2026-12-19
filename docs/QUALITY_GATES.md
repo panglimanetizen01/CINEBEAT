@@ -1005,3 +1005,11 @@ Runs #488 and #489 completed FAILURE. Inspected Android JUnit artifacts `1724983
 - Replayed the previously uploaded Android JUnit artifact `17287697826` from run #50434053343 through the repository's `verify_android_instrumentation_results.py` validator in the working container. The validator exited `1` as intended and reported: only 1 instrumentation testcase versus minimum 58; all seven required test classes missing; and `testRunFailed` with `Instrumentation run failed due to Process crashed`.
 - This confirms the strict validator rejects the exact false-green artifact that earlier CI marked SUCCESS. It does not identify the emulator crash root cause. The current API 36 rerun must still capture logcat and pass the full suite before LAB-04 can advance.
 - Exact-HEAD GitHub Actions #50436283295 was still running at latest observation; CircleCI on current documentation HEAD had Test Lab Catalog, Publishing Contract, Desktop, Native Audio SUCCESS and Android PENDING.
+
+
+## Emulator script shell-scope correction — 2026-12-19
+
+- GitHub Actions run #50436283295 on SHA `c272087f42475cab34dc3fed37068d06d66232fe` booted API 36 successfully, then failed before instrumentation because the `android-emulator-runner` action executed each line of the multiline `script` input in a separate `sh -c`. The standalone `cd android` therefore did not persist; `./gradlew` ran from repository root and failed with `/usr/bin/sh: 1: ./gradlew: not found`. The JUnit validator correctly failed because no connected-test result directory existed.
+- Corrected the runner script in `.github/workflows/ci.yml` to execute the complete sequence in one persistent `bash -euo pipefail -c` shell: change to `android`, run `:app:connectedDebugAndroidTest`, capture the Gradle exit code, save emulator logcat, and return the original Gradle status. The independent JUnit validator remains an always-run hard gate.
+- This failure was a CI shell-scope defect, not an Android app crash. The prior synthetic `testRunFailed` artifact remains separate historical evidence; the actual API 36 test run has still not completed on the corrected script.
+- Workflow fix commit: `e063258b39dcc129ea5424cf2acfeab355acc1d3`. Exact-HEAD rerun pending. LAB-04 PARTIAL; Phase 1 BLOCKED.
