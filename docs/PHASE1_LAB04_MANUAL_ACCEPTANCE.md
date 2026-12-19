@@ -113,3 +113,48 @@ Record this exact source SHA and APK checksum in every physical-device evidence 
 - Extracted APK SHA-256: `556ba6e7160f1928f91dfd09484f7ef769bf64be55a3a016537805bc1e2c89b2`.
 - The branch's subsequent commit `b47918061fbecdf60fde6a29353eab7080b89221` changes documentation only; it does not change APK source inputs. Use this artifact for the physical-device matrix and record source SHA plus APK checksum in every evidence row.
 - Installation and physical `ACTION_OPEN_DOCUMENT`/OEM/cloud/removable-storage provider tests remain NOT_RUN until evidence is captured. Emulator DocumentsProvider instrumentation is not a substitute.
+
+
+## Exact-HEAD physical-device candidate and CI evidence — 2026-12-19 — fe02fa2263033ed87c3a2b2dfba99cb66ad33321
+
+- GitHub Actions run [#50484724189](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189) completed SUCCESS 5/5 on exact source HEAD `fe02fa2263033ed87c3a2b2dfba99cb66ad33321`; CircleCI reports 6/6 exact-SHA contexts SUCCESS.
+- Inspected JUnit artifact [17308746829](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189/artifacts/17308746829): JVM 42/42 and API 36 emulator instrumentation 58/58, zero failures/errors/skips. Strict JUnit verification and report upload succeeded. Instrumentation breakdown: Room 27, decoder 10, importer 3, app-private store 7, process-kill recovery 1, import coordinator 5, project lifecycle 5.
+- Candidate APK artifact [17308647314](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189/artifacts/17308647314); Android SBOM [17308751837](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189/artifacts/17308751837); Desktop SBOM [17308288431](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189/artifacts/17308288431).
+
+- Extracted APK SHA-256 (independently downloaded and hashed): `05312b516a8554ce5393cf04e86e8416195eec7838cb06665ede13e27eafa1cd`.
+- APK size: 13,570,319 bytes. Artifact ZIP SHA-256: `06cc63d62cf1eb066277d400d0a1afe0dcc8331dbc78da86e511835a87667a28`; ZIP integrity check passed.
+- The APK has been generated but physical-device installation and the system `ACTION_OPEN_DOCUMENT` / OEM / cloud / removable-storage matrix have not been executed in this evidence checkpoint. Firefox/Safari parity and browser-managed eviction also remain NOT_RUN. Do not treat emulator ContentResolver instrumentation, Chromium smoke tests, or successful artifact generation as substitutes for these external tests.
+- Use this exact source SHA and APK artifact for the next physical-device run; record the extracted APK SHA-256 after downloading and extracting it, rather than inferring it from the artifact ZIP.
+
+
+## Acceptance execution tracking — 2026-12-19
+
+- GitHub tracking issue: [#3 — Physical Android and Firefox/Safari acceptance matrix](https://github.com/panglimanetizen01/CINEBEAT/issues/3).
+- Candidate Android application ID: `com.cinebeat.android` (from `android/app/build.gradle.kts`).
+- Candidate source SHA: `fe02fa2263033ed87c3a2b2dfba99cb66ad33321`; workflow run [#50484724189](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189).
+- Candidate APK artifact: [17308647314](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50484724189/artifacts/17308647314); extracted APK SHA-256: `05312b516a8554ce5393cf04e86e8416195eec7838cb06665ede13e27eafa1cd`.
+- CI workflow trigger note: `.github/workflows/ci.yml` runs on pushes to `work/**` and pull requests targeting `main`. This documentation branch is therefore placed under `work/**` so its push receives the repository CI workflow; the PR still targets `work/cinebeat-foundation` and is not a Phase 1 product-code merge.
+- These tracking changes do not change acceptance outcomes. Physical Android provider/device tests, Firefox/Safari parity, and browser-managed eviction remain NOT_RUN; LAB-04 remains PARTIAL and Phase 1 remains BLOCKED.
+
+## New Android physical-device candidate — 2026-12-19 — source SHA 64189bf611103670225d291cb91ae6fbcbf8e28a
+
+- GitHub Actions run [#50486045068, attempt 2](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50486045068).
+- Android assemble, JVM unit-test, Android/Desktop interchange verification, APK upload, and Android CycloneDX SBOM generation/upload completed successfully in the observed attempt.
+- APK artifact: [17308739604](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50486045068/artifacts/17308739604) (ZIP contains `app-debug.apk`; archive integrity verified).
+- Extracted APK size: 13,570,319 bytes.
+- Extracted APK SHA-256: `beba57b62162289ceab3711f18b8e97bd787dae573ff8482c12f5bd95dacb6e6`.
+- Android SBOM artifact: [17308913358](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50486045068/artifacts/17308913358); CycloneDX 1.6 JSON parsed successfully (272 components, 273 dependency records).
+- Historical observation at the initial poll: Room emulator instrumentation was IN_PROGRESS and no attempt-2 JUnit report had yet been inspected. This status was superseded by the follow-up verification below: run #50486045068 completed, and artifact 17309372402 was downloaded and parsed with 58/58 instrumentation tests passing.
+- This APK is a candidate for physical-device acceptance. Record the exact source SHA and APK checksum for every test. Installation and the system `ACTION_OPEN_DOCUMENT` / OEM / cloud / removable-storage matrix remain NOT_RUN until evidence is captured. Firefox/Safari parity and browser-managed eviction also remain NOT_RUN.
+- Tracking issue: [#3](https://github.com/panglimanetizen01/CINEBEAT/issues/3). LAB-04 remains PARTIAL and Phase 1 remains BLOCKED.
+
+
+## Follow-up CI verification and refreshed APK candidate — 2026-12-19 — 64189bf611103670225d291cb91ae6fbcbf8e28a
+
+- GitHub Actions run [#50486045068](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50486045068) completed SUCCESS with all five jobs successful on source SHA `64189bf611103670225d291cb91ae6fbcbf8e28a`.
+- Downloaded and inspected Android JUnit artifact [17309372402](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50486045068/artifacts/17309372402). JVM tests: 42/42; API 36 emulator instrumentation: 58/58; total 100/100, zero failures, zero errors, zero skipped. Instrumentation suites: Room repository 27, Android decoder 10, DocumentsProvider importer 3, app-private media store 7, process-kill recovery 1, import coordinator 5, project lifecycle 5.
+- Emulator logcat from the same report: zero `FATAL EXCEPTION`, zero `Fatal signal`, and zero `ANR in` markers. This remains emulator evidence, not physical-device acceptance.
+- Android APK artifact [17308739604](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50486045068/artifacts/17308739604) downloaded and inspected. Artifact ZIP SHA-256: `b9f0a456b45abbc86c6e7f8b28c1b6784461a7dfd28f9bad9fd65823b0d57612`; ZIP integrity passed. Extracted `app-debug.apk` size: 13,570,319 bytes; APK SHA-256: `beba57b62162289ceab3711f18b8e97bd787dae573ff8482c12f5bd95dacb6e6`.
+- Android CycloneDX 1.6 SBOM artifact [17308913358](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50486045068/artifacts/17308913358): 272 components and 273 dependency records. Desktop SBOM artifact [17308423381](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50486045068/artifacts/17308423381) was uploaded.
+- The run also completed Desktop typecheck/production build, Chromium IndexedDB/audio/quota checks, Native DSP, Publishing Contract, and Test Lab Inventory jobs successfully. This does not establish Firefox/Safari parity or browser-managed eviction.
+- External LAB-04 acceptance remains NOT_RUN: physical Android installation and system `ACTION_OPEN_DOCUMENT` across OEM/cloud/removable-storage providers; Firefox/Safari codec/runtime parity; and actual browser-managed eviction behavior. LAB-04 remains PARTIAL; Phase 1 remains ACTIVE/BLOCKED; Phases 2–5 remain LOCKED.
