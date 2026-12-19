@@ -1,0 +1,71 @@
+# LAB-04 Manual Acceptance Protocol — Physical Android and Browser Matrix
+
+This protocol supplements automated CI. It does not mark any external acceptance gate as passed. Record one evidence row per device/browser/provider combination and retain screenshots, logs, and test artifacts without exposing private media content.
+
+## 1. Physical Android system picker
+
+### Preconditions
+
+- Install the exact debug APK from the GitHub Actions artifact for the tested source SHA. The artifact is a ZIP; extract `app-debug.apk`.
+- Record the APK SHA-256, source SHA, device manufacturer/model, Android version/API, security patch level, and available storage.
+- Use non-sensitive test audio fixtures with known duration, sample rate, channel count, and byte size. Keep a copy of each fixture outside the device.
+- Ensure the selected source is genuinely external to the app-private media directory.
+
+### Required provider matrix
+
+| Case | Source | Action | Required evidence |
+|---|---|---|---|
+| A1 | Android system DocumentsUI / local device storage | Launch the app's import action, invoke system `ACTION_OPEN_DOCUMENT`, select a supported audio file | Picker opens; import succeeds; displayed metadata matches fixture; app-private copy exists |
+| A2 | OEM file provider (for example, device vendor's file manager) | Repeat import using the OEM provider | Provider identity, URI scheme/authority, result and logs |
+| A3 | Cloud-backed document provider | Select a fully available test file; separately test offline/unavailable source if supported | Download/stream outcome, clear error handling, no partial asset on failure |
+| A4 | Removable storage provider | Select a supported file from removable media | Successful import and app-private copy; behavior on media removal documented |
+| A5 | Any provider | Open picker and press Back/Cancel | No project audio reference or partial asset is created |
+| A6 | Any provider | Select a file above configured import limit or interrupt a transfer | Import fails safely; previous project audio remains unchanged; no partial final asset remains |
+| A7 | Any provider | Terminate the app/process during an import, then relaunch | Startup recovery removes unreferenced partial data and preserves valid project references |
+
+### Acceptance checks for every successful import
+
+1. The selected item is imported through the Android system picker, not a test-only DocumentsProvider fixture.
+2. The imported audio is copied into app-private storage; the app does not depend on the provider's source URI remaining available after import.
+3. The app can reopen the project and read the imported asset after process restart.
+4. Metadata and decoded audio are consistent with the fixture.
+5. Cancellation/failure does not replace a previously valid project audio reference or leave partial files/registry rows.
+6. Record the provider package/authority where available, test outcome, observed error, and evidence filenames.
+
+Do not treat emulator ContentResolver/DocumentsProvider instrumentation as a substitute for this physical system-picker matrix.
+
+## 2. Firefox and Safari runtime parity
+
+Run the same test build and fixture corpus on current stable Firefox desktop and Safari on a supported macOS device. Record exact browser version, OS version, architecture, and whether the browser is in private mode.
+
+For each browser:
+
+- Create a project and import a supported WAV fixture.
+- Reload the page and reopen the project; verify the asset bytes and metadata remain available.
+- Replace the imported audio; verify the prior unreferenced asset is removed and the replacement remains after reload.
+- Exercise supported and unsupported audio formats; record decoder/runtime behavior and ensure unsupported media fails with actionable feedback.
+- Exercise quota exhaustion using a disposable browser profile; verify a quota error does not mutate the project audio reference, timeline, or asset registry.
+- Record `navigator.storage.persisted()` and the result of the user-initiated `navigator.storage.persist()` request where the browser exposes these APIs. Verify denied/unsupported states do not block normal local operations and the UI displays the eviction warning.
+- Test a fresh profile and a profile with existing site data. Do not conflate a user clearing site data/private-session cleanup with browser-managed storage eviction.
+
+### Storage eviction evidence boundary
+
+A persistence grant/denial check and quota-exhaustion rollback are not proof that browser-managed eviction was or was not triggered. Browser-managed eviction is policy- and environment-dependent; record the actual browser/OS conditions and any observed eviction event. If no deterministic eviction event can be produced, mark the eviction-policy scenario NOT_RUN/NOT_REPRODUCED rather than claiming success.
+
+## 3. Evidence record template
+
+For every test, record:
+
+- Source commit SHA and APK/web build identity.
+- Device/browser model, OS version, browser version, and storage state.
+- Provider type and provider authority/package (Android), or browser profile mode (Desktop).
+- Fixture filename, MIME type, byte size, expected duration, and checksum.
+- Exact action sequence and result.
+- Project audio reference before/after, asset registry/file cleanup result, and reload/restart result.
+- Screenshot/logcat/console/test-report filenames.
+- Outcome: PASS, FAIL, BLOCKED, or NOT_RUN.
+- Tester and UTC timestamp.
+
+## 4. Gate policy
+
+LAB-04 remains PARTIAL until the physical Android system-picker/provider matrix and the Firefox/Safari runtime matrix have inspected evidence. Browser storage eviction remains a separate gate; API availability, persistence grant/denial, quota rollback, and user-cleared site data must be reported as distinct scenarios. No manual evidence means NOT_RUN. Phase 1 remains ACTIVE/BLOCKED until all mandatory Phase 1 labs are VERIFIED.
