@@ -6,16 +6,13 @@ Last roadmap decision: 2026-12-19
 
 ## Latest gate checkpoint — 2026-12-19
 
-- Current repository/documentation HEAD: `d5da02f1dd68b16ac16380b88df6e7b10e743208` on `work/cinebeat-foundation`. Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
-- LAB-04 source candidate: `20f3994d4e38302e3bc1bade187d8a43cb3d7519`. All three DocumentsProvider importer tests use the instrumentation ContentResolver, matching the package receiving the provider-owner URI grant. Production importer/storage code is unchanged.
-- GitHub Actions #50435086738 completed 5/5 jobs SUCCESS on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`; however, inspected Android JUnit artifact `17288395707` contains only one synthetic `android-test.testRunFailed` case with `Instrumentation run failed due to Process crashed`. Zero actual instrumentation tests ran. Its exit-code file contains `0`, demonstrating that exit code alone is insufficient. Android instrumentation is NOT_VERIFIED; crash root cause UNKNOWN pending logcat.
-- CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: 6/6 SUCCESS. CircleCI Android build/JVM unit scope does not replace API 36 connected instrumentation.
-- Current HEAD GitHub Actions run #50435848535 is QUEUED. CircleCI on HEAD: Test Lab Catalog, Publishing Contract, Desktop, Native Audio SUCCESS; Android PENDING; Project Interchange not reported.
-- Strict instrumentation-report validation and emulator logcat capture are wired into GitHub Actions. The report-verifier unit-test fixture's redundant `mkdir()` failure was corrected in `7c746c781467ac5153286d6088371292b6cdd031`; exact-HEAD strict-gate execution is pending.
-- Physical Android `ACTION_OPEN_DOCUMENT` with OEM/cloud/removable-storage providers on a physical device, browser eviction policy, and Firefox/Safari codec parity remain open/NOT_RUN. LAB-04 remains PARTIAL; no phase transition is authorized.
-
-This is the canonical product-development roadmap. It supersedes the former Phase 0–8 sequencing. Historical notes elsewhere in this repository remain evidence snapshots, not current phase authorization.
-
+- Current repository/documentation HEAD: `c272087f42475cab34dc3fed37068d06d66232fe` on `work/cinebeat-foundation`. Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED.
+- LAB-04 validation candidate: `4609a1ade877290d66760dfcdcb37633766fa5e7`. Provider-import tests use the instrumentation ContentResolver, matching the package receiving provider-owner URI grants. Production importer/storage code is unchanged.
+- Prior GitHub Actions #50435086738 on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519` was 5/5 jobs SUCCESS, but JUnit artifact `17288395707` contains only one synthetic `testRunFailed` case with `Instrumentation run failed due to Process crashed`; zero actual instrumentation tests ran. Exit-code file says 0. Android instrumentation is NOT_VERIFIED; crash root cause UNKNOWN pending logcat.
+- Prior CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519`: 6/6 SUCCESS; this does not replace API 36 connected instrumentation.
+- Current exact-HEAD GitHub Actions run #50436283295 is QUEUED. CircleCI on HEAD: Test Lab Catalog, Publishing Contract, Desktop SUCCESS; Native Audio and Android PENDING; Project Interchange not reported.
+- Strict JUnit validation and emulator logcat capture are wired into GitHub Actions. The verifier requires at least 58 tests across all seven expected classes, with zero failures/errors/skips. Nine Python tests cover complete, crash, failure, error, skip, incomplete class, malformed XML, nonzero exit, and missing report. The report-fixture setup error was fixed in `7c746c781467ac5153286d6088371292b6cdd031`.
+- Physical `ACTION_OPEN_DOCUMENT` provider matrix, real browser eviction, and Firefox/Safari codec parity remain NOT_RUN. LAB-04 remains PARTIAL; no phase transition is authorized.
 ## Non-negotiable execution rules
 
 1. A phase may start only after every mandatory acceptance criterion for the preceding phase is verified.
