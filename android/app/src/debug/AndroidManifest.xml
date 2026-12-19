@@ -9,8 +9,7 @@
             android:name="com.cinebeat.android.media.TestAudioDocumentsProvider"
             android:authorities="com.cinebeat.android.test.audio.documents"
             android:exported="true"
-            android:grantUriPermissions="true"
-            >
+            android:grantUriPermissions="true">
             <intent-filter>
                 <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
             </intent-filter>
