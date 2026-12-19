@@ -16,18 +16,26 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
     override fun onCreate(): Boolean = true
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
-        if (method != METHOD_GRANT_READ) return super.call(method, arg, extras)
-        val targetPackage = requireNotNull(extras?.getString(EXTRA_TARGET_PACKAGE))
-        val uri = Uri.parse(requireNotNull(extras.getString(EXTRA_URI)))
+        val uri = Uri.parse(requireNotNull(extras?.getString(EXTRA_URI)))
         val ownerContext = requireNotNull(context)
         require(uri.authority == AUTHORITY) { "Unexpected test provider authority" }
-        require(targetPackage == ownerContext.packageName) { "URI grants are limited to the owning app" }
-        ownerContext.grantUriPermission(
-            targetPackage,
-            uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION,
-        )
-        return Bundle().apply { putBoolean(EXTRA_GRANTED, true) }
+        return when (method) {
+            METHOD_GRANT_READ -> {
+                val targetPackage = requireNotNull(extras.getString(EXTRA_TARGET_PACKAGE))
+                require(targetPackage == TEST_CLIENT_PACKAGE) { "URI grants are limited to the instrumentation client" }
+                ownerContext.grantUriPermission(
+                    targetPackage,
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+                Bundle().apply { putBoolean(EXTRA_RESULT, true) }
+            }
+            METHOD_REVOKE_READ -> {
+                ownerContext.revokeUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                Bundle().apply { putBoolean(EXTRA_RESULT, true) }
+            }
+            else -> super.call(method, arg, extras)
+        }
     }
 
     override fun queryRoots(projection: Array<out String>?): Cursor {
@@ -113,9 +121,11 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
     companion object {
         const val AUTHORITY = "com.cinebeat.android.test.audio.documents"
         const val METHOD_GRANT_READ = "cinebeat.test.GRANT_READ"
+        const val METHOD_REVOKE_READ = "cinebeat.test.REVOKE_READ"
         const val EXTRA_TARGET_PACKAGE = "target_package"
         const val EXTRA_URI = "uri"
-        const val EXTRA_GRANTED = "granted"
+        const val EXTRA_RESULT = "result"
+        const val TEST_CLIENT_PACKAGE = "com.cinebeat.android.test"
         const val ROOT_ID = "test-root"
         const val ROOT_DOCUMENT_ID = "root"
         private val ROOT_COLUMNS = arrayOf(
