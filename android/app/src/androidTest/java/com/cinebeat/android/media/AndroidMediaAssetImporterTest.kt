@@ -80,7 +80,7 @@ class AndroidMediaAssetImporterTest {
     }
 
     @Test(timeout = 15_000)
-    fun importsWhenDocumentsProviderDoesNotReportSizeAndStreamingLimitIsEnforced() {
+    fun importsUnknownSizeDocumentsProviderPayloadWithinStreamingLimit() {
         val payload = ByteArray(8_192) { index -> (index % 239).toByte() }
         val uri = DocumentsContract.buildDocumentUri(
             TestAudioDocumentsProvider.AUTHORITY,
