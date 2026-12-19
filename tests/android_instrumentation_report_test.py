@@ -53,7 +53,6 @@ class AndroidInstrumentationReportTest(unittest.TestCase):
     def test_rejects_instrumentation_process_crash_report(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             results_dir = Path(temporary)
-            results_dir.mkdir()
             root = ET.Element("testsuites", tests="1", failures="1")
             suite = ET.SubElement(root, "testsuite", name="android-test", tests="1", failures="1")
             testcase = ET.SubElement(suite, "testcase", classname="android-test", name="testRunFailed")
