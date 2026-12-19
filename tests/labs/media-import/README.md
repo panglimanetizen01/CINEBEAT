@@ -640,3 +640,11 @@ Test-only correction `c5ec3f6c551eddcf4e4137cc139b061bf4c33247` creates and veri
 - Corrected the runner script in `.github/workflows/ci.yml` to execute the complete sequence in one persistent `bash -euo pipefail -c` shell: change to `android`, run `:app:connectedDebugAndroidTest`, capture the Gradle exit code, save emulator logcat, and return the original Gradle status. The independent JUnit validator remains an always-run hard gate.
 - This failure was a CI shell-scope defect, not an Android app crash. The prior synthetic `testRunFailed` artifact remains separate historical evidence; the actual API 36 test run has still not completed on the corrected script.
 - Workflow fix commit: `e063258b39dcc129ea5424cf2acfeab355acc1d3`. Exact-HEAD rerun pending. LAB-04 PARTIAL; Phase 1 BLOCKED.
+
+
+## Android DocumentsProvider permission root cause — 2026-12-19
+
+- GitHub Actions run [#50437010930](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50437010930) on `a3c394767174a27061a06de8494435faa7dd89ef` booted API 36 but no instrumentation testcase ran. Artifact `17289315505` was downloaded and inspected; emulator logcat reports `FATAL EXCEPTION` caused by `SecurityException: Provider must be protected by MANAGE_DOCUMENTS` from `DocumentsProvider.attachInfo`.
+- Root cause: debug manifest protected `TestAudioDocumentsProvider` with `com.cinebeat.android.permission.TEST_DOCUMENTS_PROVIDER`, while Android requires `android.permission.MANAGE_DOCUMENTS` for a `DocumentsProvider` implementation.
+- Patch `76ddedfdda02c0351ea14e504abb9134050dc32f`: set the platform-required permission on the DocumentsProvider; add separate `TestAudioDocumentsGrantProvider` with the existing custom signature permission for narrowly scoped grant/revoke operations; route instrumentation control calls to its distinct authority. Follow-up `55167278ec129a68a8e982a92634d2d0ccb50c41` explicitly validates the nullable Bundle argument.
+- Status: IMPLEMENTED_NOT_VERIFIED. Exact-HEAD GitHub Actions #50444740456 was queued at this record. Required next proof: inspect connected JUnit XML and logcat on the exact source SHA; require at least 58 cases across all seven declared classes and zero failures/errors/skips. Physical `ACTION_OPEN_DOCUMENT` and real OEM/cloud/removable-storage providers remain NOT_RUN.

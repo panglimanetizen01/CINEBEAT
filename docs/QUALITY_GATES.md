@@ -1013,3 +1013,12 @@ Runs #488 and #489 completed FAILURE. Inspected Android JUnit artifacts `1724983
 - Corrected the runner script in `.github/workflows/ci.yml` to execute the complete sequence in one persistent `bash -euo pipefail -c` shell: change to `android`, run `:app:connectedDebugAndroidTest`, capture the Gradle exit code, save emulator logcat, and return the original Gradle status. The independent JUnit validator remains an always-run hard gate.
 - This failure was a CI shell-scope defect, not an Android app crash. The prior synthetic `testRunFailed` artifact remains separate historical evidence; the actual API 36 test run has still not completed on the corrected script.
 - Workflow fix commit: `e063258b39dcc129ea5424cf2acfeab355acc1d3`. Exact-HEAD rerun pending. LAB-04 PARTIAL; Phase 1 BLOCKED.
+
+
+## Exact-HEAD Android DocumentsProvider permission diagnosis — 2026-12-19
+
+- Repository source HEAD at this record: `55167278ec129a68a8e982a92634d2d0ccb50c41` on `work/cinebeat-foundation`.
+- GitHub Actions run [#50437010930](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50437010930) on ancestor `a3c394767174a27061a06de8494435faa7dd89ef` failed the strict instrumentation gate. The uploaded Android artifact `17289315505` was downloaded and inspected; logcat shows the exact fatal exception `SecurityException: Provider must be protected by MANAGE_DOCUMENTS` during `TestAudioDocumentsProvider.attachInfo`. The API 36 emulator booted, but no actual instrumentation testcase ran.
+- Root cause is the debug manifest's custom signature permission on a class extending `DocumentsProvider`; Android requires the provider declaration to use `android.permission.MANAGE_DOCUMENTS`.
+- Implemented correction: commit `76ddedfdda02c0351ea14e504abb9134050dc32f` assigns the platform permission to the DocumentsProvider, introduces a separate debug-only signature-protected grant/revoke ContentProvider, and switches instrumentation control calls to its dedicated authority. Commit `55167278ec129a68a8e982a92634d2d0ccb50c41` explicitly unwraps the nullable Bundle before reading arguments.
+- Exact-HEAD GitHub Actions run [#50444740456](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50444740456) was QUEUED at this record. CircleCI statuses on the new source HEAD were not yet complete. Android instrumentation, test artifact inspection, and exact-SHA two-provider green status remain NOT_RUN/pending. LAB-04 PARTIAL; Phase 1 BLOCKED; Phases 2–5 LOCKED.
