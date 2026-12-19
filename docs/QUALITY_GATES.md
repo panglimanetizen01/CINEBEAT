@@ -1065,3 +1065,13 @@ Runs #488 and #489 completed FAILURE. Inspected Android JUnit artifacts `1724983
 - Chromium 159.0.8154.58 smoke passed IndexedDB/Blob import, replacement cleanup, reload restoration (8,864 bytes; 100 ms), and bounded-profile quota rollback. The 42,000,044-byte WAV returned `STORAGE_QUOTA`; project audio remained null, timeline track count 0, and asset count 0. Browser persistence request returned `denied`; normal local storage remained functional. This is denied-path evidence, not proof of a persistence grant or browser-managed eviction behavior.
 - Android job and Native DSP job completed SUCCESS. Android JUnit report details are recorded only where separately inspected; this checkpoint does not add new test counts beyond the verified artifact evidence.
 - LAB-04 remains PARTIAL; Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED. Remaining external acceptance: physical Android system `ACTION_OPEN_DOCUMENT` and OEM/cloud/removable-storage provider/device matrix; browser-managed eviction behavior; Firefox/Safari codec/runtime parity. No merge, release, force-push, or default-branch change.
+
+
+## Test-artifact inspection addendum — source SHA 81aab7ae088d25ad4f8d7e20dcc8ecbd225b23cc — 2026-12-19
+
+- Downloaded and inspected Android artifact [17295746499](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50452585136/artifacts/17295746499): JVM unit tests 42/42 across six suites; API 36 connected instrumentation 58/58 across seven required suites; zero failures, errors, or skipped tests. Strict JUnit verifier logged `ANDROID INSTRUMENTATION VERIFIED`; instrumentation task and job succeeded. Captured emulator logcat contains zero CINEBEAT FATAL EXCEPTION and zero CINEBEAT ANR markers.
+- Publishing Contract job log: Python unittest discovery ran 44 tests; all passed.
+- Native DSP job log: CTest 1/1 passed (100%).
+- Test Lab Catalog job log: manifest validator reported 12 labs validated (5 partial, 7 scaffolded); immutable action pins and advisory-exception registry validators passed.
+- Desktop job log: Node test suite 66/66 passed; TypeScript/Vite production build passed; Chromium import/reload/replacement and quota rollback smoke passed.
+- These are results for source/test SHA `81aab7ae088d25ad4f8d7e20dcc8ecbd225b23cc`, not the later documentation-only HEAD. The manifest validator's reported lab counts describe the manifest at that source/test SHA; the later manifest evidence addendum preserves LAB-04 as PARTIAL.
