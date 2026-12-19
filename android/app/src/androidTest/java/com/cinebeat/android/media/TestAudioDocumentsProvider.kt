@@ -81,7 +81,7 @@ class TestAudioDocumentsProvider : DocumentsProvider() {
     private fun testDocument(documentId: String): TestDocument = when (documentId) {
         "fixture-16384" -> TestDocument("provider-fixture.wav", 16_384, reportSize = true, patternModulus = 251)
         "unknown-size-8192" -> TestDocument("unknown-size.wav", 8_192, reportSize = false, patternModulus = 239)
-        "over-limit-16384" -> TestDocument("over-limit.wav", 16_384, reportSize = true, patternModulus = 223)
+        "over-limit-16384" -> TestDocument("over-limit.wav", 16_384, reportSize = false, patternModulus = 223)
         else -> throw IllegalArgumentException("Unknown test document ID: $documentId")
     }
 
