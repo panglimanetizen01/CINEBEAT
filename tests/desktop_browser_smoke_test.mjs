@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, statfs } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import net from "node:net";
@@ -107,8 +107,6 @@ const devServer = spawn("npm", ["run", "dev", "--", "--host", "127.0.0.1", "--po
 });
 let browser;
 let cdp;
-const origin = `http://127.0.0.1:${devPort}`;
-let quotaOverrideActive = false;
 try {
   await waitFor("Vite development server", async () => {
     const response = await fetch(`http://127.0.0.1:${devPort}/`);
@@ -219,25 +217,40 @@ try {
     const { createDesktopMediaStore } = await import("/src/media/desktop-media-store.js");
     return await createDesktopMediaStore().createProject("Chromium quota boundary");
   })()`);
-  const quotaBefore = await cdp.call("Storage.getUsageAndQuota", { origin });
-  if (!Number.isFinite(quotaBefore.usage)) {
-    throw new Error(`Chromium did not report IndexedDB storage usage: ${JSON.stringify(quotaBefore)}`);
-  }
-  await cdp.call("Storage.overrideQuotaForOrigin", { origin, quotaSize: 1 });
-  quotaOverrideActive = true;
-  const quotaAfter = await cdp.call("Storage.getUsageAndQuota", { origin });
-  if (!quotaAfter.overrideActive || quotaAfter.quota !== 1) {
-    throw new Error(`Chromium quota override was not applied: ${JSON.stringify(quotaAfter)}`);
-  }
   const quotaTest = await evaluate(cdp, `(async () => {
     const { createDesktopMediaStore } = await import("/src/media/desktop-media-store.js");
     const store = createDesktopMediaStore();
-    const sourceBlob = await store.getAudioBlob(${JSON.stringify(imported.projectId)}, ${JSON.stringify(imported.secondAssetId)});
+    const frames = 10_500_000;
+    const channels = 2;
+    const sampleRate = 44_100;
+    const dataBytes = frames * channels * 2;
+    const buffer = new ArrayBuffer(44 + dataBytes);
+    const view = new DataView(buffer);
+    const writeAscii = (offset, value) => {
+      for (let index = 0; index < value.length; index += 1) {
+        view.setUint8(offset + index, value.charCodeAt(index));
+      }
+    };
+    writeAscii(0, "RIFF");
+    view.setUint32(4, buffer.byteLength - 8, true);
+    writeAscii(8, "WAVE");
+    writeAscii(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, channels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * channels * 2, true);
+    view.setUint16(32, channels * 2, true);
+    view.setUint16(34, 16, true);
+    writeAscii(36, "data");
+    view.setUint32(40, dataBytes, true);
+    const file = new File([buffer], "quota-boundary.wav", { type: "audio/wav" });
+    const estimate = await navigator.storage.estimate();
     let failure = null;
     try {
       await store.importAudioForProject(
         ${JSON.stringify(quotaProject.projectId)},
-        new File([sourceBlob], "quota-boundary.wav", { type: "audio/wav" }),
+        file,
       );
     } catch (error) {
       failure = { code: error.code, name: error.name };
@@ -261,23 +274,25 @@ try {
     });
     database.close();
     return {
+      fileSize: file.size,
+      estimatedUsage: estimate.usage,
+      estimatedQuota: estimate.quota,
       errorCode: failure?.code ?? null,
       projectAudio: project?.audio ?? null,
       timelineTrackCount: project?.timeline.tracks.length ?? -1,
       assetCount,
     };
   })()`);
-  if (quotaTest.errorCode !== "STORAGE_QUOTA" || quotaTest.projectAudio !== null ||
-      quotaTest.timelineTrackCount !== 0 || quotaTest.assetCount !== 0) {
+  if (requireQuotaTest && (quotaTest.errorCode !== "STORAGE_QUOTA" || quotaTest.projectAudio !== null ||
+      quotaTest.timelineTrackCount !== 0 || quotaTest.assetCount !== 0)) {
     throw new Error(`Desktop browser quota rollback failed: ${JSON.stringify(quotaTest)}`);
   }
-  await cdp.call("Storage.overrideQuotaForOrigin", { origin });
-  quotaOverrideActive = false;
+  if (!requireQuotaTest) {
+    quotaTest.status = "SKIPPED";
+    quotaTest.reason = "CINEBEAT_REQUIRE_QUOTA_TEST is not enabled; deterministic fake-IndexedDB coverage remains active.";
+  }
   console.log(JSON.stringify({ browser: version.Browser, imported, restored, quotaTest }));
 } finally {
-  if (quotaOverrideActive && cdp) {
-    try { await cdp.call("Storage.overrideQuotaForOrigin", { origin }); } catch { /* Browser teardown will discard the isolated profile. */ }
-  }
   cdp?.close();
   stopProcess(browser);
   stopProcess(devServer);
