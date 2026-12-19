@@ -617,3 +617,11 @@ Test-only correction `c5ec3f6c551eddcf4e4137cc139b061bf4c33247` creates and veri
 - Result: provider instrumentation on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519` is NOT_VERIFIED; actual Android instrumentation tests are NOT_RUN due to emulator/instrumentation process crash. The crash root cause is UNKNOWN pending emulator logcat.
 - The new workflow captures emulator logcat and runs the strict JUnit verifier. The verifier rejects this one-test synthetic crash report because required classes/counts are absent and a failure is present. Exact-HEAD execution of this gate is pending.
 - CircleCI on source SHA `20f3994d4e38302e3bc1bade187d8a43cb3d7519` reports 6/6 SUCCESS, but its Android job is build/JVM-unit scope and does not replace API 36 connected instrumentation.
+
+
+## Android instrumentation report gate test coverage and Python suite recovery — 2026-12-19
+
+- The earlier Publishing Contract test failure was reproduced from GitHub Actions run #50435493839: the test fixture called `results_dir.mkdir()` even though `TemporaryDirectory` had already created it. The actual fix was committed in `7c746c781467ac5153286d6088371292b6cdd031`; current repository test no longer makes the redundant call.
+- CircleCI Publishing Contract is SUCCESS on current candidate branch HEAD `4609a1ade877290d66760dfcdcb37633766fa5e7`; Test Lab Catalog and Desktop are also SUCCESS, Native Audio/Android still pending. The prior GHA log showed the remaining publishing-contract tests passed, with only the fixture setup error.
+- Expanded `tests/android_instrumentation_report_test.py` to nine cases: complete suite, process crash, JUnit failure, JUnit error, skipped test, incomplete required class, malformed XML, nonzero Gradle exit code, and missing report. Local Python validation of the advisory and instrumentation report tests: 23 tests PASS; exact-HEAD CircleCI Publishing Contract is the authoritative full-suite CI evidence.
+- Exact-HEAD GitHub Actions run #50436211342 was QUEUED at latest observation. Android instrumentation false-green guard remains NOT_VERIFIED until this run captures logcat and the JUnit report passes the strict validator. LAB-04 PARTIAL; Phase 1 BLOCKED.
