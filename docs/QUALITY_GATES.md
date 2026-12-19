@@ -1054,3 +1054,14 @@ Runs #488 and #489 completed FAILURE. Inspected Android JUnit artifacts `1724983
 - CI now publishes the assembled debug APK as `android-debug-apk-<exact-commit-sha>` for 14 days, even when a later instrumentation step fails. This makes the exact tested binary available for the still-required physical-device acceptance matrix.
 - Artifact availability is not evidence that physical validation has passed. Record device manufacturer/model, Android version/API, provider type (local/OEM/cloud/removable), selected URI metadata, import/cancel/revoke behavior, and app-private asset verification for each test.
 - Required manual matrix remains open until evidence from physical devices is attached: Android system `ACTION_OPEN_DOCUMENT`, OEM provider, cloud provider, removable storage, cancellation, unknown-size streaming, and process interruption/recovery.
+
+
+## Exact-HEAD verification — 81aab7ae088d25ad4f8d7e20dcc8ecbd225b23cc — 2026-12-19
+
+- Working branch HEAD: `81aab7ae088d25ad4f8d7e20dcc8ecbd225b23cc` (`work/cinebeat-foundation`). This supersedes earlier statements that the same source checkpoint was still running.
+- GitHub Actions run [#50452585136](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50452585136) completed SUCCESS 5/5 jobs on this exact SHA: Publishing Contract, Native DSP, Android debug build/unit/instrumentation, Test Lab Catalog, and Desktop typecheck/production build.
+- CircleCI commit statuses are 6/6 SUCCESS on the same SHA: publishing-contract, desktop, native-audio, test-lab-catalog, android, and project-interchange-verify.
+- Inspected the Desktop job log (job 155673876040): Node test suite 66/66 passed, including the regression proving `StorageManager.persist()` is invoked synchronously in the initiating call stack before awaiting and memoized thereafter. TypeScript and Vite production build passed.
+- Chromium 159.0.8154.58 smoke passed IndexedDB/Blob import, replacement cleanup, reload restoration (8,864 bytes; 100 ms), and bounded-profile quota rollback. The 42,000,044-byte WAV returned `STORAGE_QUOTA`; project audio remained null, timeline track count 0, and asset count 0. Browser persistence request returned `denied`; normal local storage remained functional. This is denied-path evidence, not proof of a persistence grant or browser-managed eviction behavior.
+- Android job and Native DSP job completed SUCCESS. Android JUnit report details are recorded only where separately inspected; this checkpoint does not add new test counts beyond the verified artifact evidence.
+- LAB-04 remains PARTIAL; Phase 1 ACTIVE/BLOCKED; Phases 2–5 LOCKED. Remaining external acceptance: physical Android system `ACTION_OPEN_DOCUMENT` and OEM/cloud/removable-storage provider/device matrix; browser-managed eviction behavior; Firefox/Safari codec/runtime parity. No merge, release, force-push, or default-branch change.
