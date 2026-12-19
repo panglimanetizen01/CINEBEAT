@@ -102,3 +102,14 @@ Record this exact source SHA and APK checksum in every physical-device evidence 
 - Artifact ZIP SHA-256: `280b7218d9107f4ef5c1ed79798901f0030ad447fc18bc4e2c23639cf844b6ab`; archive integrity passed.
 - Extracted APK size: 13,570,319 bytes; SHA-256: `0c4d79d8801d0d694244af12305dabedcec89e3d1808334331636a55a97de4ff`.
 - Use this exact APK and record the source SHA/checksum in each physical-device evidence row. Installation and physical provider tests remain NOT_RUN until evidence is captured.
+
+
+## Current physical-device candidate APK — 2026-12-19 (latest source-tested build)
+
+- Source/test commit: `f86cddbb9d31083350bbbf6c3499d52cb3e40c1c`.
+- GitHub Actions run: [#50483101089](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50483101089), SUCCESS 5/5 on that exact source SHA.
+- APK artifact: [17307378657](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50483101089/artifacts/17307378657); ZIP integrity was verified.
+- Extracted `app-debug.apk` size: 13,570,319 bytes.
+- Extracted APK SHA-256: `556ba6e7160f1928f91dfd09484f7ef769bf64be55a3a016537805bc1e2c89b2`.
+- The branch's subsequent commit `b47918061fbecdf60fde6a29353eab7080b89221` changes documentation only; it does not change APK source inputs. Use this artifact for the physical-device matrix and record source SHA plus APK checksum in every evidence row.
+- Installation and physical `ACTION_OPEN_DOCUMENT`/OEM/cloud/removable-storage provider tests remain NOT_RUN until evidence is captured. Emulator DocumentsProvider instrumentation is not a substitute.
