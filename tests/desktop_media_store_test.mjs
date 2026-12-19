@@ -322,6 +322,77 @@ test("Desktop media store maps IndexedDB quota failure and preserves the project
   assert.equal(indexedDB.databases.get("cinebeat-desktop").stores.get("assets").values.size, 0);
 });
 
+
+test("Desktop media store reports already-persistent browser storage without requesting again", async () => {
+  const { createDesktopMediaStore } = await import("../desktop/src/media/desktop-media-store.js");
+  let persistCalls = 0;
+  const store = createDesktopMediaStore({
+    indexedDB: new FakeIndexedDB(),
+    crypto: fakeCrypto(),
+    storageManager: {
+      persisted: async () => true,
+      persist: async () => { persistCalls += 1; return true; },
+    },
+  });
+  assert.equal(await store.getStoragePersistenceStatus(), "granted");
+  assert.equal(await store.requestPersistentStorage(), "granted");
+  assert.equal(persistCalls, 0);
+});
+
+test("Desktop media store requests persistent browser storage once and reports a grant", async () => {
+  const { createDesktopMediaStore } = await import("../desktop/src/media/desktop-media-store.js");
+  let persistedCalls = 0;
+  let persistCalls = 0;
+  const store = createDesktopMediaStore({
+    indexedDB: new FakeIndexedDB(),
+    crypto: fakeCrypto(),
+    storageManager: {
+      persisted: async () => { persistedCalls += 1; return false; },
+      persist: async () => { persistCalls += 1; return true; },
+    },
+  });
+  assert.equal(await store.requestPersistentStorage(), "granted");
+  assert.equal(await store.requestPersistentStorage(), "granted");
+  assert.equal(persistedCalls, 1);
+  assert.equal(persistCalls, 1);
+});
+
+test("Desktop media store reports denied persistent storage without blocking local storage", async () => {
+  const { createDesktopMediaStore } = await import("../desktop/src/media/desktop-media-store.js");
+  const store = createDesktopMediaStore({
+    indexedDB: new FakeIndexedDB(),
+    crypto: fakeCrypto(),
+    storageManager: {
+      persisted: async () => false,
+      persist: async () => false,
+    },
+  });
+  assert.equal(await store.getStoragePersistenceStatus(), "denied");
+  assert.equal(await store.requestPersistentStorage(), "denied");
+});
+
+test("Desktop media store reports unavailable persistence APIs and catches API errors", async () => {
+  const { createDesktopMediaStore } = await import("../desktop/src/media/desktop-media-store.js");
+  const unsupported = createDesktopMediaStore({
+    indexedDB: new FakeIndexedDB(),
+    crypto: fakeCrypto(),
+    storageManager: {},
+  });
+  assert.equal(await unsupported.getStoragePersistenceStatus(), "unavailable");
+  assert.equal(await unsupported.requestPersistentStorage(), "unavailable");
+
+  const rejected = createDesktopMediaStore({
+    indexedDB: new FakeIndexedDB(),
+    crypto: fakeCrypto(),
+    storageManager: {
+      persisted: async () => { throw new TypeError("storage unavailable"); },
+      persist: async () => { throw new TypeError("storage unavailable"); },
+    },
+  });
+  assert.equal(await rejected.getStoragePersistenceStatus(), "unavailable");
+  assert.equal(await rejected.requestPersistentStorage(), "unavailable");
+});
+
 test("Desktop media store fails closed when importing into a missing project", async () => {
   const { createDesktopMediaStore } = await import("../desktop/src/media/desktop-media-store.js");
   const store = createDesktopMediaStore({

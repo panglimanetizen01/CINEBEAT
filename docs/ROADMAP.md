@@ -1,5 +1,13 @@
 # CINEBEAT — Master Execution Plan
 
+## Desktop browser storage durability policy — implementation candidate
+
+- Desktop IndexedDB project/media storage now reads the browser's current persistence state and requests `navigator.storage.persist()` only from explicit project-create or audio-import user actions. The request is cached once per store instance; denied, unsupported, or throwing APIs do not block normal local project operations.
+- The UI reports whether persistent storage is granted, denied, or unavailable. Denied/unavailable states warn that browser-managed eviction may occur and advise maintaining an independent backup. A grant does not protect against users clearing site data or private-browsing session cleanup.
+- QuotaExceededError remains a separate storage-capacity failure and must continue to roll back the IndexedDB transaction without changing project references or leaving partial assets.
+- API reference: https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist and https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria.
+- Unit and Chromium smoke coverage is implemented in this candidate. Firefox/Safari codec/runtime and eviction behavior, physical Android system picker/provider matrix, and final exact-HEAD CI remain unverified. LAB-04 stays PARTIAL until all external acceptance criteria pass.
+
 ## Exact-HEAD verification — 2026-12-19 — 75da41430a8729a7352fc119a306aad808c0c3e0
 
 - GitHub Actions run [#50446618402](https://github.com/panglimanetizen01/CINEBEAT/actions/runs/50446618402) completed SUCCESS; all five jobs and all Android steps completed SUCCESS, including assemble/JVM tests, Android/Desktop interchange, SBOM generation/upload, API 36 Room instrumentation, strict JUnit verification, and report upload.

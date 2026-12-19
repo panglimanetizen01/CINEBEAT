@@ -124,6 +124,32 @@ export async function inspectAudioFile(file, options = {}) {
 export function createDesktopMediaStore(options = {}) {
   const indexedDb = options.indexedDB ?? globalThis.indexedDB;
   const cryptoProvider = options.crypto ?? globalThis.crypto;
+  const storageManager = options.storageManager ?? globalThis.navigator?.storage;
+  let persistenceRequest;
+
+  async function getStoragePersistenceStatus() {
+    if (!storageManager || typeof storageManager.persisted !== "function") return "unavailable";
+    try {
+      return await storageManager.persisted() ? "granted" : "denied";
+    } catch {
+      return "unavailable";
+    }
+  }
+
+  function requestPersistentStorage() {
+    if (!persistenceRequest) {
+      persistenceRequest = (async () => {
+        if (!storageManager || typeof storageManager.persist !== "function") return "unavailable";
+        if (await getStoragePersistenceStatus() === "granted") return "granted";
+        try {
+          return await storageManager.persist() ? "granted" : "denied";
+        } catch {
+          return "unavailable";
+        }
+      })();
+    }
+    return persistenceRequest;
+  }
 
   async function createProject(name) {
     const normalizedName = String(name ?? "").trim();
@@ -288,5 +314,12 @@ export function createDesktopMediaStore(options = {}) {
     }
   }
 
-  return Object.freeze({ createProject, importAudioForProject, listProjects, getAudioBlob });
+  return Object.freeze({
+    createProject,
+    importAudioForProject,
+    listProjects,
+    getAudioBlob,
+    getStoragePersistenceStatus,
+    requestPersistentStorage,
+  });
 }

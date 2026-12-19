@@ -25,6 +25,18 @@ const destinationLabels: Record<string, string> = {
   "spotify/spotify_music_video": "Spotify music video",
 };
 
+type StoragePersistenceStatus = "granted" | "denied" | "unavailable";
+
+function describeStoragePersistence(status: StoragePersistenceStatus): string {
+  if (status === "granted") {
+    return "Persistent browser storage is enabled; clearing site data or private browsing can still remove projects.";
+  }
+  if (status === "denied") {
+    return "The browser did not grant persistent storage. Local projects may be evicted under storage pressure; keep an independent backup.";
+  }
+  return "Persistent storage protection is unavailable in this browser context. Local projects may be evicted; keep an independent backup.";
+}
+
 function describeError(error: unknown): string {
   if (error instanceof DesktopMediaStoreError) return error.message;
   return "The local operation failed. No project or media change was confirmed.";
@@ -39,19 +51,23 @@ export default function App() {
   const [audioAssetId, setAudioAssetId] = useState<string | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("Projects and imported audio are stored locally in this browser profile.");
+  const [message, setMessage] = useState("Checking local browser storage protection…");
   useEffect(() => {
     let active = true;
-    void mediaStore.listProjects().then(projects => {
+    void Promise.all([mediaStore.listProjects(), mediaStore.getStoragePersistenceStatus()]).then(([projects, persistenceStatus]) => {
       if (!active) return;
       setProjects(projects);
-      if (projects.length === 0) return;
+      const persistenceMessage = describeStoragePersistence(persistenceStatus);
+      if (projects.length === 0) {
+        setMessage(persistenceMessage);
+        return;
+      }
       const latest = projects[0];
       setActiveProjectId(latest.projectId);
       setProjectName("Untitled project");
       setAudioName(latest.audio?.displayName ?? null);
       setAudioAssetId(latest.audio?.assetId ?? null);
-      setMessage(`Restored “${latest.name}” from local browser storage.`);
+      setMessage(`Restored “${latest.name}” from local browser storage. ${persistenceMessage}`);
     }).catch(error => {
       if (active) setMessage(describeError(error));
     });
@@ -95,13 +111,14 @@ export default function App() {
     if (!canCreate || busy) return;
     setBusy(true);
     try {
+      const persistenceStatus = await mediaStore.requestPersistentStorage();
       const project = await mediaStore.createProject(projectName);
       setActiveProjectId(project.projectId);
       setAudioName(null);
       setAudioAssetId(null);
       setProjects(current => [project, ...current.filter(item => item.projectId !== project.projectId)]);
       setProjectName("Untitled project");
-      setMessage(`Project “${project.name}” saved locally and is now active.`);
+      setMessage(`Project “${project.name}” saved locally and is now active. ${describeStoragePersistence(persistenceStatus)}`);
     } catch (error) {
       setMessage(describeError(error));
     } finally {
@@ -118,14 +135,15 @@ export default function App() {
       return;
     }
     setBusy(true);
-    setMessage("Validating audio and saving it to local browser storage…");
+    setMessage("Checking browser storage protection, validating audio, and saving locally…");
     try {
+      const persistenceStatus = await mediaStore.requestPersistentStorage();
       const project = await mediaStore.importAudioForProject(activeProjectId, file);
       setProjects(current => [project, ...current.filter(item => item.projectId !== project.projectId)]);
       setAudioName(project.audio?.displayName ?? file.name);
       setAudioAssetId(project.audio?.assetId ?? null);
       const durationSeconds = Math.round((project.audio?.durationMs ?? 0) / 1000);
-      setMessage(`Audio imported and decoded successfully (${durationSeconds}s). Project and media reference saved atomically.`);
+      setMessage(`Audio imported and decoded successfully (${durationSeconds}s). Project and media reference saved atomically. ${describeStoragePersistence(persistenceStatus)}`);
     } catch (error) {
       setMessage(describeError(error));
     } finally {

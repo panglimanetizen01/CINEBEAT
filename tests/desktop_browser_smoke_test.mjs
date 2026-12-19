@@ -176,6 +176,7 @@ try {
     for (let index = 0; index < bytes.length; index += 1) bytes[index] = Math.round(Math.sin(index * 2 * Math.PI * 440 / sampleRate) * 8000);
 
     const store = createDesktopMediaStore();
+    const storagePersistenceStatus = await store.requestPersistentStorage();
     const project = await store.createProject("Chromium IndexedDB integration");
     const firstFile = new File([wav], "browser-smoke.wav", { type: "audio/wav" });
     const first = await store.importAudioForProject(project.projectId, firstFile);
@@ -195,11 +196,13 @@ try {
       persistedBytes: persisted.size,
       decodedDurationMs: second.audio.durationMs,
       oldAssetRemoved,
+      storagePersistenceStatus,
       projectCount: (await store.listProjects()).length,
     };
   })()`);
   if (!imported?.projectId || imported.persistedBytes !== 44 + 4410 * 2 ||
-      imported.decodedDurationMs <= 0 || !imported.oldAssetRemoved || imported.projectCount !== 1) {
+      imported.decodedDurationMs <= 0 || !imported.oldAssetRemoved ||
+      !["granted", "denied", "unavailable"].includes(imported.storagePersistenceStatus) || imported.projectCount !== 1) {
     throw new Error(`Unexpected Desktop IndexedDB import result: ${JSON.stringify(imported)}`);
   }
 
